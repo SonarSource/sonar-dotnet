@@ -1,4 +1,7 @@
-﻿using System;
+// File header
+#pragma warning disable CS0219
+
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
@@ -21,10 +24,10 @@ class Noncompliant
 
     void Jagged(int[][] array)
     {
-        _ = array.[0].[0]; // Fixed
-        _ = array.[0]?.[0]; // Fixed
-        _ = array.[0].[2]; // Fixed
-        _ = array.[42].[0]; // Fixed
+        _ = array[0][0]; // Fixed
+        _ = array[0]?[0]; // Fixed
+        _ = array[0][2]; // Fixed
+        _ = array[42][0]; // Fixed
     }
 
     void Complex(FluentList fluent)

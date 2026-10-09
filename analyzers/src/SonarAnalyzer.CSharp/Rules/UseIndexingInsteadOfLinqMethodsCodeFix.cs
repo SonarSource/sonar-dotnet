@@ -14,7 +14,6 @@
  * You should have received a copy of the Sonar Source-Available License
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
-using Microsoft.CodeAnalysis.Semantics;
 using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace SonarAnalyzer.CSharp.Rules;
@@ -35,7 +34,7 @@ public sealed class UseIndexingInsteadOfLinqMethodsCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 Title,
-                _ => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(expression, Change(expression, Args(index))).WithTriviaFrom(expression))),
+                _ => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(expression, Change(expression, Args(index)).WithTriviaFrom(expression)))),
                 context.Diagnostics);
         }
         return Task.CompletedTask;
