@@ -28,6 +28,8 @@ public abstract class CreatingHashAlgorithmsBase<TSyntaxKind> : SonarDiagnosticA
     private const string HashDataName = "HashData";
     private const string HashDataAsyncName = "HashDataAsync";
     private const string TryHashDataName = "TryHashData";
+    private const string VerifyName = "Verify";
+    private const string VerifyAsyncName = "VerifyAsync";
 
     private readonly KnownType[] algorithmTypes =
     [
@@ -103,7 +105,17 @@ public abstract class CreatingHashAlgorithmsBase<TSyntaxKind> : SonarDiagnosticA
                 new MemberDescriptor(KnownType.System_Security_Cryptography_MD5, HashDataAsyncName),
                 new MemberDescriptor(KnownType.System_Security_Cryptography_SHA1, HashDataName),
                 new MemberDescriptor(KnownType.System_Security_Cryptography_SHA1, TryHashDataName),
-                new MemberDescriptor(KnownType.System_Security_Cryptography_SHA1, HashDataAsyncName)));
+                new MemberDescriptor(KnownType.System_Security_Cryptography_SHA1, HashDataAsyncName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACMD5, HashDataName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACMD5, TryHashDataName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACMD5, HashDataAsyncName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACMD5, VerifyName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACMD5, VerifyAsyncName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACSHA1, HashDataName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACSHA1, TryHashDataName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACSHA1, HashDataAsyncName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACSHA1, VerifyName),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_HMACSHA1, VerifyAsyncName)));
 
         tracker.Track(
             input,
@@ -113,7 +125,11 @@ public abstract class CreatingHashAlgorithmsBase<TSyntaxKind> : SonarDiagnosticA
                 new MemberDescriptor(KnownType.System_Security_Cryptography_CryptographicOperations, TryHashDataName),
                 new MemberDescriptor(KnownType.System_Security_Cryptography_CryptographicOperations, "HmacData"),
                 new MemberDescriptor(KnownType.System_Security_Cryptography_CryptographicOperations, "HmacDataAsync"),
-                new MemberDescriptor(KnownType.System_Security_Cryptography_CryptographicOperations, "TryHmacData")),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_CryptographicOperations, "TryHmacData"),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_CryptographicOperations, "VerifyHmac"),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_CryptographicOperations, "VerifyHmacAsync"),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_IncrementalHash, "CreateHash"),
+                new MemberDescriptor(KnownType.System_Security_Cryptography_IncrementalHash, "CreateHMAC")),
             tracker.ArgumentAtIndexIs(0, IsUnsafeAlgorithm));
 
         tracker.Track(

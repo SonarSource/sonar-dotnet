@@ -108,9 +108,9 @@ class PrimaryConstructor(string ctorParam = "MD5")
 {
     void Method(string methodParam = "MD5")
     {
-        var md5Ctor = (HashAlgorithm)CryptoConfig.CreateFromName(ctorParam); // Noncompliant 
-        var md5Method = (HashAlgorithm)CryptoConfig.CreateFromName(methodParam); // Noncompliant
-        var lambda = (string lambdaParam = "MD5") => (HashAlgorithm)CryptoConfig.CreateFromName(lambdaParam); // Noncompliant
+        var md5Ctor = (HashAlgorithm)CryptoConfig.CreateFromName(ctorParam);                                    // Noncompliant 
+        var md5Method = (HashAlgorithm)CryptoConfig.CreateFromName(methodParam);                                // Noncompliant
+        var lambda = (string lambdaParam = "MD5") => (HashAlgorithm)CryptoConfig.CreateFromName(lambdaParam);   // Noncompliant
     }
 }
 
@@ -202,16 +202,46 @@ public class CSharp15
 {
     void VerifyHmac(byte[] key, byte[] data, byte[] hash, Stream stream, CancellationToken cancellationToken)
     {
-        CryptographicOperations.VerifyHmac(HashAlgorithmName.MD5, key, data, hash);                             // FN https://sonarsource.atlassian.net/browse/NET-4911
-        CryptographicOperations.VerifyHmac(HashAlgorithmName.SHA1, key, stream, hash);                          // FN https://sonarsource.atlassian.net/browse/NET-4911
-        CryptographicOperations.VerifyHmacAsync(HashAlgorithmName.MD5, key, stream, hash, cancellationToken);   // FN https://sonarsource.atlassian.net/browse/NET-4911
-        CryptographicOperations.VerifyHmac(HashAlgorithmName.SHA256, key, data, hash);                          // Compliant
+        CryptographicOperations.VerifyHmac(HashAlgorithmName.MD5, key, data, hash);                                 // Noncompliant https://sonarsource.atlassian.net/browse/NET-4911
+        CryptographicOperations.VerifyHmac(HashAlgorithmName.SHA1, key, stream, hash);                              // Noncompliant https://sonarsource.atlassian.net/browse/NET-4911
+        CryptographicOperations.VerifyHmacAsync(HashAlgorithmName.MD5, key, stream, hash, cancellationToken);       // Noncompliant https://sonarsource.atlassian.net/browse/NET-4911
+        CryptographicOperations.VerifyHmacAsync(HashAlgorithmName.SHA1, key, stream, hash, cancellationToken);      // Noncompliant
+        CryptographicOperations.VerifyHmac(HashAlgorithmName.SHA256, key, data, hash);                              // Compliant
+        CryptographicOperations.VerifyHmacAsync(HashAlgorithmName.SHA256, key, stream, hash, cancellationToken);    // Compliant
     }
 
-    void StaticVerify(byte[] key, byte[] data, byte[] hash)
+    void StaticVerify(byte[] key, byte[] data, byte[] hash, Stream stream, CancellationToken cancellationToken)
     {
-        HMACMD5.Verify(key, data, hash);        // FN https://sonarsource.atlassian.net/browse/NET-4911
-        HMACSHA1.Verify(key, data, hash);       // FN https://sonarsource.atlassian.net/browse/NET-4911
+        HMACMD5.Verify(key, data, hash);        // Noncompliant https://sonarsource.atlassian.net/browse/NET-4911
+        HMACSHA1.Verify(key, data, hash);       // Noncompliant https://sonarsource.atlassian.net/browse/NET-4911
         HMACSHA256.Verify(key, data, hash);     // Compliant
+
+        HMACMD5.Verify(key, stream, hash);                              // Noncompliant
+        HMACSHA1.VerifyAsync(key, stream, hash, cancellationToken);     // Noncompliant
+        HMACMD5.VerifyAsync(key, stream, hash, cancellationToken);      // Noncompliant
+        HMACSHA256.VerifyAsync(key, stream, hash, cancellationToken);   // Compliant
+    }
+
+    void StaticHmacHashData(byte[] key, byte[] data, Span<byte> destination, Stream stream, CancellationToken cancellationToken)
+    {
+        HMACMD5.HashData(key, data);                                    // Noncompliant
+        HMACSHA1.HashData(key, stream);                                 // Noncompliant
+        HMACMD5.TryHashData(key, data, destination, out _);             // Noncompliant
+        HMACSHA1.TryHashData(key, data, destination, out _);            // Noncompliant
+        HMACMD5.HashDataAsync(key, stream, cancellationToken);          // Noncompliant
+        HMACSHA1.HashDataAsync(key, stream, cancellationToken);         // Noncompliant
+        HMACSHA256.HashData(key, data);                                 // Compliant
+        HMACSHA256.TryHashData(key, data, destination, out _);          // Compliant
+        HMACSHA256.HashDataAsync(key, stream, cancellationToken);       // Compliant
+    }
+
+    void IncrementalHashes(byte[] key)
+    {
+        using var md5Hash = IncrementalHash.CreateHash(HashAlgorithmName.MD5);              // Noncompliant
+        using var sha1Hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA1);            // Noncompliant
+        using var md5Hmac = IncrementalHash.CreateHMAC(HashAlgorithmName.MD5, key);         // Noncompliant
+        using var sha1Hmac = IncrementalHash.CreateHMAC(HashAlgorithmName.SHA1, key);       // Noncompliant
+        using var sha256Hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);        // Compliant
+        using var sha256Hmac = IncrementalHash.CreateHMAC(HashAlgorithmName.SHA256, key);   // Compliant
     }
 }

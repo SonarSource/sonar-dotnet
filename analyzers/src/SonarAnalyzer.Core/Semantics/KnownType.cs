@@ -641,6 +641,7 @@ public sealed partial class KnownType
     public static readonly KnownType System_Security_Cryptography_HpkeRecipient = new("System.Security.Cryptography.HpkeRecipient");
     public static readonly KnownType System_Security_Cryptography_HpkeSender = new("System.Security.Cryptography.HpkeSender");
     public static readonly KnownType System_Security_Cryptography_ICryptoTransform = new("System.Security.Cryptography.ICryptoTransform");
+    public static readonly KnownType System_Security_Cryptography_IncrementalHash = new("System.Security.Cryptography.IncrementalHash");
     public static readonly KnownType System_Security_Cryptography_KeyedHashAlgorithm = new("System.Security.Cryptography.KeyedHashAlgorithm");
     public static readonly KnownType System_Security_Cryptography_MD5 = new("System.Security.Cryptography.MD5");
     public static readonly KnownType System_Security_Cryptography_MLDsa = new("System.Security.Cryptography.MLDsa");
