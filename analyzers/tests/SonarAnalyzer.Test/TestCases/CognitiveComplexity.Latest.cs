@@ -282,7 +282,7 @@ namespace CSharp15
 {
     public class LabeledJumps
     {
-        public void LabeledContinue(int[][] grid) // Noncompliant {{Refactor this method to reduce its Cognitive Complexity from 6 to the 0 allowed.}}
+        public void LabeledContinue(int[][] grid) // Noncompliant {{Refactor this method to reduce its Cognitive Complexity from 7 to the 0 allowed.}}
         {
         outer:
             foreach (var row in grid)       // Secondary {{+1}}
@@ -291,9 +291,66 @@ namespace CSharp15
                 {
                     if (cell == 0)          // Secondary {{+3 (incl 2 for nesting)}}
                     {
-                        continue outer; // FN NET-4896
+                        continue outer;     // Secondary {{+1}} NET-4896
                     }
                 }
+            }
+        }
+
+        public void UnlabeledContinue(int[][] grid) // Noncompliant {{Refactor this method to reduce its Cognitive Complexity from 6 to the 0 allowed.}}
+        {
+            foreach (var row in grid)       // Secondary {{+1}}
+            {
+                foreach (var cell in row)   // Secondary {{+2 (incl 1 for nesting)}}
+                {
+                    if (cell == 0)          // Secondary {{+3 (incl 2 for nesting)}}
+                    {
+                        continue;
+                    }
+                }
+            }
+        }
+
+        public void LabeledBreak(int[][] grid) // Noncompliant {{Refactor this method to reduce its Cognitive Complexity from 7 to the 0 allowed.}}
+        {
+        outer:
+            for (var i = 0; i < grid.Length; i++)       // Secondary {{+1}}
+            {
+                for (var j = 0; j < grid[i].Length; j++) // Secondary {{+2 (incl 1 for nesting)}}
+                {
+                    if (grid[i][j] == 0)                // Secondary {{+3 (incl 2 for nesting)}}
+                    {
+                        break outer;                    // Secondary {{+1}}
+                    }
+                }
+            }
+        }
+
+        public void UnlabeledBreak(int[][] grid) // Noncompliant {{Refactor this method to reduce its Cognitive Complexity from 6 to the 0 allowed.}}
+        {
+            for (var i = 0; i < grid.Length; i++)       // Secondary {{+1}}
+            {
+                for (var j = 0; j < grid[i].Length; j++) // Secondary {{+2 (incl 1 for nesting)}}
+                {
+                    if (grid[i][j] == 0)                // Secondary {{+3 (incl 2 for nesting)}}
+                    {
+                        break;
+                    }
+                }
+            }
+        }
+
+        public void LabeledBreakOutOfSwitch(int[] values) // Noncompliant {{Refactor this method to reduce its Cognitive Complexity from 4 to the 0 allowed.}}
+        {
+        selector:
+            switch (values.Length)  // Secondary {{+1}}
+            {
+                case 0:
+                    foreach (var value in values)   // Secondary {{+2 (incl 1 for nesting)}}
+                    {
+                        break selector;             // Secondary {{+1}}
+                    }
+                    break;
             }
         }
     }

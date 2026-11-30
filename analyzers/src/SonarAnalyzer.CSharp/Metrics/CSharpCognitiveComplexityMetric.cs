@@ -175,7 +175,7 @@ public static class CSharpCognitiveComplexityMetric
 
         public override void VisitInvocationExpression(InvocationExpressionSyntax node)
         {
-            if (State.CurrentMethod != null
+            if (State.CurrentMethod is not null
                 && node.Expression is IdentifierNameSyntax identifierNameSyntax
                 && node.HasExactlyNArguments(State.CurrentMethod.ParameterList.Parameters.Count)
                 && string.Equals(identifierNameSyntax.Identifier.ValueText, State.CurrentMethod.Identifier.ValueText, StringComparison.Ordinal))
@@ -210,6 +210,25 @@ public static class CSharpCognitiveComplexityMetric
         {
             State.IncreaseComplexityByNestingPlusOne(node.GotoKeyword);
             base.VisitGotoStatement(node);
+        }
+
+        // Labeled break/continue get a flat +1 per the Cognitive Complexity white paper (B1, not B3), unlike goto on purpose
+        public override void VisitBreakStatement(BreakStatementSyntax node)
+        {
+            if (node.Name is not null)
+            {
+                State.IncreaseComplexityByOne(node.BreakKeyword);
+            }
+            base.VisitBreakStatement(node);
+        }
+
+        public override void VisitContinueStatement(ContinueStatementSyntax node)
+        {
+            if (node.Name is not null)
+            {
+                State.IncreaseComplexityByOne(node.ContinueKeyword);
+            }
+            base.VisitContinueStatement(node);
         }
 
         public override void VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node) =>
