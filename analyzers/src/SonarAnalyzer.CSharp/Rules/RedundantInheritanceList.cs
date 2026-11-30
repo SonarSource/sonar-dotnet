@@ -17,26 +17,26 @@
 
 using Microsoft.CodeAnalysis.Text;
 
-namespace SonarAnalyzer.CSharp.Rules
+namespace SonarAnalyzer.CSharp.Rules;
+
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class RedundantInheritanceList : SonarDiagnosticAnalyzer
 {
-    [DiagnosticAnalyzer(LanguageNames.CSharp)]
-    public sealed class RedundantInheritanceList : SonarDiagnosticAnalyzer
-    {
-        internal const string DiagnosticId = "S1939";
-        internal const string RedundantIndexKey = "redundantIndex";
-        private const string MessageEnum = "'int' should not be explicitly used as the underlying type.";
-        private const string MessageObjectBase = "'Object' should not be explicitly extended.";
-        private const string MessageAlreadyImplements = "'{0}' implements '{1}' so '{1}' can be removed from the inheritance list.";
-        private const string MessageFormat = "{0}";
+    internal const string DiagnosticId = "S1939";
+    internal const string RedundantIndexKey = "redundantIndex";
+    private const string MessageEnum = "'int' should not be explicitly used as the underlying type.";
+    private const string MessageObjectBase = "'Object' should not be explicitly extended.";
+    private const string MessageAlreadyImplements = "'{0}' implements '{1}' so '{1}' can be removed from the inheritance list.";
+    private const string MessageFormat = "{0}";
 
-        private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
+    private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
 
-        public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
 
-        protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(c =>
+    protected override void Initialize(SonarAnalysisContext context) =>
+        context.RegisterNodeAction(c =>
             {
-                if (c.IsRedundantPositionalRecordContext() || c.Node is not BaseTypeDeclarationSyntax { BaseList: { Types: { Count: > 0 } } })
+                if (c.IsRedundantPositionalRecordContext() || c.Node is not BaseTypeDeclarationSyntax { BaseList.Types.Count: > 0 })
                 {
                     return;
                 }
@@ -54,110 +54,105 @@ namespace SonarAnalyzer.CSharp.Rules
                         break;
                 }
             },
-            SyntaxKind.EnumDeclaration,
-            SyntaxKind.InterfaceDeclaration,
-            SyntaxKind.ClassDeclaration,
-            SyntaxKind.StructDeclaration,
-            SyntaxKindEx.RecordDeclaration,
-            SyntaxKindEx.RecordStructDeclaration);
+            TypeDeclarations.Of(TypeDeclarationKinds.ClassOrStructLike | TypeDeclarationKinds.Interface | TypeDeclarationKinds.Enum));
 
-        private static void ReportRedundantBaseType(SonarSyntaxNodeReportingContext context, BaseTypeDeclarationSyntax typeDeclaration, KnownType redundantType, string message)
+    private static void ReportRedundantBaseType(SonarSyntaxNodeReportingContext context, BaseTypeDeclarationSyntax typeDeclaration, KnownType redundantType, string message)
+    {
+        var baseTypeSyntax = typeDeclaration.BaseList.Types.First().Type;
+        if (context.Model.GetSymbolInfo(baseTypeSyntax).Symbol is ITypeSymbol baseTypeSymbol
+            && baseTypeSymbol.Is(redundantType))
         {
-            var baseTypeSyntax = typeDeclaration.BaseList.Types.First().Type;
-            if (context.Model.GetSymbolInfo(baseTypeSyntax).Symbol is ITypeSymbol baseTypeSymbol
-                && baseTypeSymbol.Is(redundantType))
-            {
-                var location = GetLocationWithToken(baseTypeSyntax, typeDeclaration.BaseList.Types);
-                context.ReportIssue(Rule, location, DiagnosticsProperties(0), message);
-            }
+            var location = LocationWithToken(baseTypeSyntax, typeDeclaration.BaseList.Types);
+            context.ReportIssue(Rule, location, DiagnosticsProperties(0), message);
+        }
+    }
+
+    private static void ReportRedundantInterfaces(SonarSyntaxNodeReportingContext context, BaseTypeDeclarationSyntax typeDeclaration)
+    {
+        var declaredType = context.Model.GetDeclaredSymbol(typeDeclaration);
+        if (declaredType is null)
+        {
+            return;
         }
 
-        private static void ReportRedundantInterfaces(SonarSyntaxNodeReportingContext context, BaseTypeDeclarationSyntax typeDeclaration)
+        var baseList = typeDeclaration.BaseList;
+        var interfaceTypesWithAllInterfaces = ImplementedInterfaceMappings(baseList, context.Model);
+
+        for (var i = 0; i < baseList.Types.Count; i++)
         {
-            var declaredType = context.Model.GetDeclaredSymbol(typeDeclaration);
-            if (declaredType is null)
+            var baseType = baseList.Types[i];
+            if (context.Model.GetSymbolInfo(baseType.Type).Symbol is INamedTypeSymbol { IsInterface: true } interfaceType
+                && CollidingDeclaration(declaredType, interfaceType, interfaceTypesWithAllInterfaces) is { } collidingDeclaration)
             {
-                return;
-            }
+                var location = LocationWithToken(baseType.Type, baseList.Types);
+                var message = string.Format(
+                    MessageAlreadyImplements,
+                    collidingDeclaration.ToMinimalDisplayString(context.Model, baseType.Type.SpanStart),
+                    interfaceType.ToMinimalDisplayString(context.Model, baseType.Type.SpanStart));
 
-            var baseList = typeDeclaration.BaseList;
-            var interfaceTypesWithAllInterfaces = GetImplementedInterfaceMappings(baseList, context.Model);
-
-            for (var i = 0; i < baseList.Types.Count; i++)
-            {
-                var baseType = baseList.Types[i];
-                if (context.Model.GetSymbolInfo(baseType.Type).Symbol is INamedTypeSymbol { IsInterface: true } interfaceType
-                    && CollidingDeclaration(declaredType, interfaceType, interfaceTypesWithAllInterfaces) is { } collidingDeclaration)
-                {
-                    var location = GetLocationWithToken(baseType.Type, baseList.Types);
-                    var message = string.Format(MessageAlreadyImplements,
-                        collidingDeclaration.ToMinimalDisplayString(context.Model, baseType.Type.SpanStart),
-                        interfaceType.ToMinimalDisplayString(context.Model, baseType.Type.SpanStart));
-
-                    context.ReportIssue(Rule, location, DiagnosticsProperties(i), message);
-                }
+                context.ReportIssue(Rule, location, DiagnosticsProperties(i), message);
             }
         }
+    }
 
-        private static MultiValueDictionary<INamedTypeSymbol, INamedTypeSymbol> GetImplementedInterfaceMappings(BaseListSyntax baseList, SemanticModel semanticModel) =>
-            baseList.Types
-                    .Select(baseType => semanticModel.GetSymbolInfo(baseType.Type).Symbol as INamedTypeSymbol)
-                    .WhereNotNull()
-                    .Distinct()
-                    .ToMultiValueDictionary(x => x.AllInterfaces);
+    private static MultiValueDictionary<INamedTypeSymbol, INamedTypeSymbol> ImplementedInterfaceMappings(BaseListSyntax baseList, SemanticModel model) =>
+        baseList.Types
+            .Select(x => model.GetSymbolInfo(x.Type).Symbol as INamedTypeSymbol)
+            .WhereNotNull()
+            .Distinct()
+            .ToMultiValueDictionary(x => x.AllInterfaces);
 
-        private static INamedTypeSymbol CollidingDeclaration(INamedTypeSymbol declaredType, INamedTypeSymbol interfaceType, MultiValueDictionary<INamedTypeSymbol, INamedTypeSymbol> interfaceMappings)
+    private static INamedTypeSymbol CollidingDeclaration(INamedTypeSymbol declaredType, INamedTypeSymbol interfaceType, MultiValueDictionary<INamedTypeSymbol, INamedTypeSymbol> interfaceMappings)
+    {
+        var collisionMapping = interfaceMappings.FirstOrDefault(x => x.Key.IsInterface && x.Value.Contains(interfaceType));
+        if (collisionMapping.Key is not null)
         {
-            var collisionMapping = interfaceMappings.FirstOrDefault(x => x.Key.IsInterface && x.Value.Contains(interfaceType));
-            if (collisionMapping.Key is not null)
-            {
-                return collisionMapping.Key;
-            }
-
-            var baseClassMapping = interfaceMappings.FirstOrDefault(x => x.Key.IsClass);
-            if (baseClassMapping.Key is null)
-            {
-                return null;
-            }
-
-            var canBeRemoved = CanInterfaceBeRemovedBasedOnMembers(declaredType, interfaceType);
-            return canBeRemoved ? baseClassMapping.Key : null;
+            return collisionMapping.Key;
         }
 
-        private static bool CanInterfaceBeRemovedBasedOnMembers(INamedTypeSymbol declaredType, INamedTypeSymbol interfaceType)
+        var baseClassMapping = interfaceMappings.FirstOrDefault(x => x.Key.IsClass);
+        if (baseClassMapping.Key is null)
         {
-            var allMembersOfInterface = AllInterfacesAndSelf(interfaceType).SelectMany(x => x.GetMembers()).ToImmutableArray();
+            return null;
+        }
 
-            if (!allMembersOfInterface.Any())
+        var canBeRemoved = CanInterfaceBeRemovedBasedOnMembers(declaredType, interfaceType);
+        return canBeRemoved ? baseClassMapping.Key : null;
+    }
+
+    private static bool CanInterfaceBeRemovedBasedOnMembers(INamedTypeSymbol declaredType, INamedTypeSymbol interfaceType)
+    {
+        var allMembersOfInterface = AllInterfacesAndSelf(interfaceType).SelectMany(x => x.GetMembers()).ToImmutableArray();
+
+        if (!allMembersOfInterface.Any())
+        {
+            return false;
+        }
+
+        foreach (var interfaceMember in allMembersOfInterface)
+        {
+            if (declaredType.FindImplementationForInterfaceMember(interfaceMember) is { } classMember
+                && (classMember.ContainingType.Equals(declaredType)
+                    || !classMember.ContainingType.Interfaces.Any(x => AllInterfacesAndSelf(x).Contains(interfaceType))))
             {
                 return false;
             }
-
-            foreach (var interfaceMember in allMembersOfInterface)
-            {
-                if (declaredType.FindImplementationForInterfaceMember(interfaceMember) is { } classMember
-                    && (classMember.ContainingType.Equals(declaredType)
-                        || !classMember.ContainingType.Interfaces.Any(x => AllInterfacesAndSelf(x).Contains(interfaceType))))
-                {
-                    return false;
-                }
-            }
-            return true;
-
-            static IEnumerable<INamedTypeSymbol> AllInterfacesAndSelf(INamedTypeSymbol interfaceType) =>
-                interfaceType.AllInterfaces.Concat(new[] { interfaceType });
         }
+        return true;
 
-        private static Location GetLocationWithToken(TypeSyntax type, SeparatedSyntaxList<BaseTypeSyntax> baseTypes)
-        {
-            var span = baseTypes.Count == 1 || baseTypes.First().Type != type
-                ? TextSpan.FromBounds(type.GetFirstToken().GetPreviousToken().Span.Start, type.Span.End)
-                : TextSpan.FromBounds(type.SpanStart, type.GetLastToken().GetNextToken().Span.End);
-
-            return Location.Create(type.SyntaxTree, span);
-        }
-
-        private static ImmutableDictionary<string, string> DiagnosticsProperties(int redundantIndex) =>
-            ImmutableDictionary.Create<string, string>().Add(RedundantIndexKey, redundantIndex.ToString());
+        static IEnumerable<INamedTypeSymbol> AllInterfacesAndSelf(INamedTypeSymbol interfaceType) =>
+            interfaceType.AllInterfaces.Concat([interfaceType]);
     }
+
+    private static Location LocationWithToken(TypeSyntax type, SeparatedSyntaxList<BaseTypeSyntax> baseTypes)
+    {
+        var span = baseTypes.Count == 1 || baseTypes.First().Type != type
+            ? TextSpan.FromBounds(type.GetFirstToken().GetPreviousToken().Span.Start, type.Span.End)
+            : TextSpan.FromBounds(type.SpanStart, type.GetLastToken().GetNextToken().Span.End);
+
+        return Location.Create(type.SyntaxTree, span);
+    }
+
+    private static ImmutableDictionary<string, string> DiagnosticsProperties(int redundantIndex) =>
+        ImmutableDictionary.Create<string, string>().Add(RedundantIndexKey, redundantIndex.ToString());
 }

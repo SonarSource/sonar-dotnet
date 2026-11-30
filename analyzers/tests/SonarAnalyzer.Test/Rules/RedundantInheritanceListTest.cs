@@ -56,6 +56,13 @@ namespace SonarAnalyzer.Test.Rules
             rule.AddPaths("RedundantInheritanceList.Latest.cs").WithOptions(LanguageOptions.CSharpLatest).Verify();
 
         [TestMethod]
+        public void RedundantInheritanceList_Latest_CodeFix() =>
+            codeFix.AddPaths("RedundantInheritanceList.Latest.cs")
+                .WithCodeFixedPaths("RedundantInheritanceList.Latest.Fixed.cs")
+                .WithOptions(LanguageOptions.CSharpLatest)
+                .VerifyCodeFix();
+
+        [TestMethod]
         public void RedundantInheritanceList_CodeFix() =>
             codeFix.AddPaths("RedundantInheritanceList.cs")
                 .WithCodeFixedPaths("RedundantInheritanceList.Fixed.cs")
