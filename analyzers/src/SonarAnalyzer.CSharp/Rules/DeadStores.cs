@@ -98,7 +98,6 @@ public sealed partial class DeadStores : SonarDiagnosticAnalyzer
     {
         private readonly LiveVariableAnalysisBase<TCfg, TBlock> lva;
         private readonly SonarSyntaxNodeReportingContext context;
-        private readonly ISet<ISymbol> capturedVariables;
 
         protected abstract State CreateState(TBlock block);
 
@@ -106,7 +105,6 @@ public sealed partial class DeadStores : SonarDiagnosticAnalyzer
         {
             this.context = context;
             this.lva = lva;
-            capturedVariables = lva.CapturedVariables.ToHashSet();
         }
 
         public void Analyze(IEnumerable<TBlock> blocks)
@@ -142,7 +140,7 @@ public sealed partial class DeadStores : SonarDiagnosticAnalyzer
                 owner.context.ReportIssue(Rule, location, symbol.Name);
 
             protected bool IsSymbolRelevant(ISymbol symbol) =>
-                symbol is not null && !owner.capturedVariables.Contains(symbol);
+                symbol is not null && !owner.lva.CapturedVariables.Contains(symbol);
 
             protected bool IsLocal(ISymbol symbol) =>
                 owner.IsLocal(symbol);

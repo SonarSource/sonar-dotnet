@@ -688,7 +688,7 @@ public class SonarLiveVariableAnalysisTest
             var expectedCaptured = expected.OfType<Captured>().SingleOrDefault() ?? new Captured();
             Lva.LiveIn(block).Select(x => x.Name).Should().BeEquivalentTo(expectedLiveIn.Names, block.GetType().Name);
             Lva.LiveOut(block).Select(x => x.Name).Should().BeEquivalentTo(expectedLiveOut.Names, block.GetType().Name);
-            Lva.CapturedVariables.Select(x => x.Name).Should().BeEquivalentTo(expectedCaptured.Names, block.GetType().Name);
+            Lva.CapturedVariables.All.Select(x => x.Name).Should().BeEquivalentTo(expectedCaptured.Names, block.GetType().Name);
         }
     }
 

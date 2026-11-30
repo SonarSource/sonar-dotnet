@@ -26,6 +26,7 @@ public sealed class RoslynLiveVariableAnalysis : LiveVariableAnalysisBase<Contro
     private readonly Dictionary<int, List<BasicBlockWrapper>> blockPredecessors = [];
     private readonly Dictionary<int, List<BasicBlockWrapper>> blockSuccessors = [];
     private readonly SyntaxClassifierBase syntaxClassifier;
+    private LambdaCaptures capturedByLambda;
 
     internal ImmutableDictionary<int, List<BasicBlockWrapper>> BlockPredecessors => blockPredecessors.ToImmutableDictionary();
 
@@ -62,6 +63,9 @@ public sealed class RoslynLiveVariableAnalysis : LiveVariableAnalysisBase<Contro
 
     public override bool IsLocal(ISymbol symbol) =>
         originalDeclaration.Equals(symbol?.ContainingSymbol);
+
+    protected override CapturedSymbols BuildCapturedVariables(HashSet<ISymbol> captured) =>
+        CapturedSymbols.Create(captured, capturedByLambda);
 
     protected override IEnumerable<BasicBlockWrapper> ReversedBlocks() =>
         Cfg.Blocks.Reverse();
@@ -118,20 +122,11 @@ public sealed class RoslynLiveVariableAnalysis : LiveVariableAnalysisBase<Contro
         }
     }
 
-    private static IMethodSymbol HandleLocalFunction(ISet<ISymbol> processed, IMethodSymbol method)
-    {
-        // We need ConstructedFrom because TargetMethod of a generic local function invocation is not the correct symbol (has IsDefinition=False and wrong ContainingSymbol)
-        if (method.ConstructedFrom is { MethodKind: MethodKindEx.LocalFunction, IsStatic: false } localFunction
-            && !processed.Contains(localFunction))
-        {
-            processed.Add(localFunction);
-            return localFunction;
-        }
-        else
-        {
-            return null;
-        }
-    }
+    // We need ConstructedFrom because TargetMethod of a generic local function invocation is not the correct symbol (has IsDefinition=False and wrong ContainingSymbol)
+    private static IMethodSymbol HandleLocalFunction(HashSet<ISymbol> processed, IMethodSymbol method) =>
+        method.ConstructedFrom is { MethodKind: MethodKindEx.LocalFunction, IsStatic: false } localFunction && processed.Add(localFunction)
+            ? localFunction
+            : null;
 
     private void AppendFlowCaptureReference(CaptureIdWrapper id, IEnumerable<ISymbol> symbols)
     {
@@ -303,7 +298,6 @@ public sealed class RoslynLiveVariableAnalysis : LiveVariableAnalysisBase<Contro
     private sealed class RoslynState : State
     {
         private readonly RoslynLiveVariableAnalysis owner;
-        private readonly ISet<ISymbol> capturedLocalFunctions = new HashSet<ISymbol>();
 
         public RoslynState(RoslynLiveVariableAnalysis owner) =>
             this.owner = owner;
@@ -388,39 +382,53 @@ public sealed class RoslynLiveVariableAnalysis : LiveVariableAnalysisBase<Contro
         {
             if (!anonymousFunction.Symbol.IsStatic) // Performance: No need to descent into static
             {
-                ProcessCaptured(cfg.GetAnonymousFunctionControlFlowGraph(anonymousFunction, owner.Cancel));
+                Captured.UnionWith(CapturedByLambda(cfg, anonymousFunction));
             }
         }
 
-        private void ProcessCaptured(ControlFlowGraph cfg)
+        private HashSet<ISymbol> CapturedByLambda(ControlFlowGraph cfg, IFlowAnonymousFunctionOperationWrapper anonymousFunction)
+        {
+            owner.capturedByLambda ??= [];
+            if (!owner.capturedByLambda.TryGetValue(anonymousFunction, out var captured))
+            {
+                captured = [];
+                owner.capturedByLambda.Add(anonymousFunction, captured);
+                // A fresh dedup set per top-level lambda: reusing one across sibling lambdas would attribute a shared local function's
+                // captures to only whichever lambda descends into it first, silently dropping them from the others.
+                CollectCaptured(cfg.GetAnonymousFunctionControlFlowGraph(anonymousFunction, owner.Cancel), captured, []);
+            }
+            return captured;
+        }
+
+        private void CollectCaptured(ControlFlowGraph cfg, HashSet<ISymbol> result, HashSet<ISymbol> processedLocalFunctions)
         {
             foreach (var operation in cfg.Blocks.SelectMany(x => x.OperationsAndBranchValue).SelectMany(x => x.DescendantsAndSelf()))
             {
                 var symbols = owner.ParameterOrLocalSymbols(operation);
                 if (symbols.Any())
                 {
-                    Captured.UnionWith(symbols);
+                    result.UnionWith(symbols);
                 }
                 else if (operation.AsFlowAnonymousFunction is { } flowAnonymousFunction)
                 {
-                    ProcessFlowAnonymousFunction(cfg, flowAnonymousFunction);
+                    result.UnionWith(CapturedByLambda(cfg, flowAnonymousFunction));
                 }
                 else if (operation.AsInvocation is { } invocation)
                 {
-                    ProcessCapturedLocalFunction(cfg, invocation.TargetMethod);
+                    CollectCapturedLocalFunction(cfg, invocation.TargetMethod, result, processedLocalFunctions);
                 }
                 else if (operation.AsMethodReference is { } methodReference)
                 {
-                    ProcessCapturedLocalFunction(cfg, methodReference.Method);
+                    CollectCapturedLocalFunction(cfg, methodReference.Method, result, processedLocalFunctions);
                 }
             }
         }
 
-        private void ProcessCapturedLocalFunction(ControlFlowGraph cfg, IMethodSymbol method)
+        private void CollectCapturedLocalFunction(ControlFlowGraph cfg, IMethodSymbol method, HashSet<ISymbol> result, HashSet<ISymbol> processedLocalFunctions)
         {
-            if (HandleLocalFunction(capturedLocalFunctions, method) is { } localFunction)
+            if (HandleLocalFunction(processedLocalFunctions, method) is { } localFunction)
             {
-                ProcessCaptured(cfg.FindLocalFunctionCfgInScope(localFunction, owner.Cancel));
+                CollectCaptured(cfg.FindLocalFunctionCfgInScope(localFunction, owner.Cancel), result, processedLocalFunctions);
             }
         }
 

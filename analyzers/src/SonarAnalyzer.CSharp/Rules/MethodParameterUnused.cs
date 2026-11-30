@@ -135,7 +135,7 @@ public sealed class MethodParameterUnused : MethodParameterUnusedBase
         var candidateParameters = declaration.Symbol.Parameters.Except(excludedParameters);
         if (candidateParameters.Any() && ComputeLva(declaration) is { } lva)
         {
-            ReportOnUnusedParameters(declaration, candidateParameters.Except(lva.LiveInEntryBlock).Except(lva.CapturedVariables), MessageDead, isRemovable: false);
+            ReportOnUnusedParameters(declaration, candidateParameters.Except(lva.LiveInEntryBlock).Where(x => !lva.CapturedVariables.Contains(x)), MessageDead, isRemovable: false);
         }
     }
 
@@ -272,7 +272,7 @@ public sealed class MethodParameterUnused : MethodParameterUnusedBase
     private sealed class LvaResult
     {
         public readonly IReadOnlyCollection<ISymbol> LiveInEntryBlock;
-        public readonly IReadOnlyCollection<ISymbol> CapturedVariables;
+        public readonly CapturedSymbols CapturedVariables;
 
         public LvaResult(MethodContext declaration, IControlFlowGraph cfg)
         {

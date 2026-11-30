@@ -178,12 +178,12 @@ public partial class RoslynLiveVariableAnalysisTest
     }
 
     [TestMethod]
-    [DataRow("Capturing(x => field + variable + intParameter);", DisplayName = "SimpleLambda")]
-    [DataRow("Capturing((x) => field + variable + intParameter);", DisplayName = "ParenthesizedLambda")]
-    [DataRow("Capturing(x => { Func<int> xxx = () => field + variable + intParameter; return xxx();});", DisplayName = "NestedLambda")]
-    [DataRow("VoidDelegate d = delegate { Method(field + variable + intParameter);};", DisplayName = "AnonymousMethod")]
-    [DataRow("var items = from xxx in new int[] { 42, 100 } where xxx > field + variable + intParameter select xxx;", DisplayName = "Query")]
-    public void Captured_NotLiveIn_NotLiveOut(string capturingStatement)
+    [DataRow("Capturing(x => field + variable + intParameter);", "x => field + variable + intParameter", DisplayName = "SimpleLambda")]
+    [DataRow("Capturing((x) => field + variable + intParameter);", "(x) => field + variable + intParameter", DisplayName = "ParenthesizedLambda")]
+    [DataRow("Capturing(x => { Func<int> xxx = () => field + variable + intParameter; return xxx();});", "x => { Func<int> xxx = () => field + variable + intParameter; return xxx();}", DisplayName = "NestedLambda")]
+    [DataRow("VoidDelegate d = delegate { Method(field + variable + intParameter);};", "delegate { Method(field + variable + intParameter);}", DisplayName = "AnonymousMethod")]
+    [DataRow("var items = from xxx in new int[] { 42, 100 } where xxx > field + variable + intParameter select xxx;", null, DisplayName = "Query")]
+    public void Captured_NotLiveIn_NotLiveOut(string capturingStatement, string lambdaSyntax)
     {
         /*       Entry
          *         |
@@ -208,6 +208,10 @@ public partial class RoslynLiveVariableAnalysisTest
         context.Validate("boolParameter", expectedCaptured, LiveIn("boolParameter"));
         context.Validate("Method(field, variable, intParameter);", expectedCaptured);
         context.ValidateExit(expectedCaptured);
+        if (lambdaSyntax is not null)
+        {
+            context.ValidateCapturedBySyntax(lambdaSyntax, "variable", "intParameter");
+        }
     }
 
     [TestMethod]
@@ -223,6 +227,51 @@ public partial class RoslynLiveVariableAnalysisTest
         context.ValidateEntry(LiveIn("boolParameter"), LiveOut("boolParameter"));
         context.Validate("boolParameter", LiveIn("boolParameter"));
         context.Validate("Method(0);");
+        context.ValidateCapturedBy(); // Static lambdas are never descended into, so they get no dictionary entry and By() falls back to empty.
+    }
+
+    [TestMethod]
+    public void Captured_TwoUnrelatedLambdas_ByIsolatesEachLambda()
+    {
+        var code = """
+            var first = 1;
+            var second = 2;
+            Func<int> a = () => first;
+            Func<int> b = () => second;
+            """;
+        var context = CreateContextCS(code);
+        context.Lva.CapturedVariables.All.Select(x => x.Name).Should().BeEquivalentTo(["first", "second"]);
+        context.ValidateCapturedBySyntax("() => first", "first");
+        context.ValidateCapturedBySyntax("() => second", "second");
+    }
+
+    [TestMethod]
+    public void Captured_NestedLambda_OuterIncludesInner()
+    {
+        var code = """
+            var value = 42;
+            Func<int> outer = () => { Func<int> inner = () => value; return inner(); };
+            """;
+        var context = CreateContextCS(code);
+        context.Lva.CapturedVariables.All.Select(x => x.Name).Should().BeEquivalentTo(["value"]);
+        context.ValidateCapturedBySyntax("() => value", "value");
+        context.ValidateCapturedBySyntax("() => { Func<int> inner = () => value; return inner(); }", "value");
+    }
+
+    [TestMethod]
+    public void Captured_TwoLambdas_InvokeSameLocalFunction_ByIncludesLocalFunctionCaptureForBoth()
+    {
+        // Both lambdas are in the same block and both invoke LocalFunction, which captures "captured".
+        // The local-function dedup must not leak between sibling lambdas: By() must include "captured" for both, not just the first one processed.
+        var code = """
+            var captured = 42;
+            Func<int> a = () => LocalFunction();
+            Func<int> b = () => { return LocalFunction(); };
+            int LocalFunction() => captured;
+            """;
+        var context = CreateContextCS(code);
+        context.ValidateCapturedBySyntax("() => LocalFunction()", "captured");
+        context.ValidateCapturedBySyntax("() => { return LocalFunction(); }", "captured");
     }
 
     [TestMethod]
@@ -908,6 +957,7 @@ public partial class RoslynLiveVariableAnalysisTest
         var context = new Context(code, AnalyzerLanguage.CSharp);
         context.ValidateEntry(Captured("intParameter"));
         context.Validate("() => intParameter", Captured("intParameter"));
+        context.ValidateCapturedBy("intParameter");
     }
 
     [TestMethod]
@@ -932,6 +982,7 @@ public partial class RoslynLiveVariableAnalysisTest
             """;
         var context = new Context(code, AnalyzerLanguage.CSharp);
         context.ValidateEntry(Captured("asyncHandler"));
+        context.ValidateCapturedBy("asyncHandler");
     }
 
     [TestMethod]
@@ -951,6 +1002,7 @@ public partial class RoslynLiveVariableAnalysisTest
             """;
         var context = new Context(code, AnalyzerLanguage.CSharp);
         context.ValidateEntry(Captured("intParameter"));
+        context.ValidateCapturedBy("intParameter");
     }
 
     [TestMethod]
@@ -1139,7 +1191,31 @@ public partial class RoslynLiveVariableAnalysisTest
             var expectedCaptured = expected.SingleOrDefault(x => x.Kind == ExpectedKind.Captured) ?? empty;
             Lva.LiveIn(block).Select(x => x.Name).Should().BeEquivalentTo(expectedLiveIn.Names, $"{block.Kind} #{block.Ordinal} {blockSuffix}");
             Lva.LiveOut(block).Select(x => x.Name).Should().BeEquivalentTo(expectedLiveOut.Names, $"{block.Kind} #{block.Ordinal} {blockSuffix}");
-            Lva.CapturedVariables.Select(x => x.Name).Should().BeEquivalentTo(expectedCaptured.Names, $"{block.Kind} #{block.Ordinal} {blockSuffix}");
+            Lva.CapturedVariables.All.Select(x => x.Name).Should().BeEquivalentTo(expectedCaptured.Names, $"{block.Kind} #{block.Ordinal} {blockSuffix}");
+        }
+
+        public void ValidateCapturedBy(params string[] names) =>
+            Lva.CapturedVariables.By(FlowAnonymousFunctionOperations(Cfg).Single()).Select(x => x.Name).Should().BeEquivalentTo(names);
+
+        public void ValidateCapturedBySyntax(string withSyntax, params string[] names) =>
+            Lva.CapturedVariables.By(FlowAnonymousFunctionOperation(withSyntax)).Select(x => x.Name).Should().BeEquivalentTo(names, $"By(\"{withSyntax}\")");
+
+        private IFlowAnonymousFunctionOperationWrapper FlowAnonymousFunctionOperation(string withSyntax) =>
+            FlowAnonymousFunctionOperations(Cfg).Single(x => x.Syntax.ToString() == withSyntax);
+
+        private static IEnumerable<IFlowAnonymousFunctionOperationWrapper> FlowAnonymousFunctionOperations(ControlFlowGraph cfg)
+        {
+            foreach (var operation in cfg.Blocks.SelectMany(x => x.OperationsAndBranchValue).SelectMany(x => x.DescendantsAndSelf()))
+            {
+                if (operation.AsFlowAnonymousFunction is { } anonymousFunction)
+                {
+                    yield return anonymousFunction;
+                    foreach (var nested in FlowAnonymousFunctionOperations(cfg.GetAnonymousFunctionControlFlowGraph(anonymousFunction, default)))
+                    {
+                        yield return nested;
+                    }
+                }
+            }
         }
     }
 }

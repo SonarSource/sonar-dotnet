@@ -46,6 +46,9 @@ public sealed class SonarCSharpLiveVariableAnalysis : LiveVariableAnalysisBase<I
     public static bool IsOutArgument(IdentifierNameSyntax identifier) =>
         identifier.GetFirstNonParenthesizedParent() is ArgumentSyntax argument && argument.RefOrOutKeyword.IsKind(SyntaxKind.OutKeyword);
 
+    protected override CapturedSymbols BuildCapturedVariables(HashSet<ISymbol> captured) =>
+        CapturedSymbols.Create(captured);
+
     protected override IEnumerable<Block> ReversedBlocks() =>
         Cfg.Blocks.Reverse();
 

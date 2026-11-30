@@ -479,6 +479,23 @@ public partial class RoslynLiveVariableAnalysisTest
     }
 
     [TestMethod]
+    public void LocalFunctionCapture_LambdaInsideLocalFunctionCallsThatLocalFunction_DoesNotRecurseInfinitely()
+    {
+        // Regression test: a lambda inside a local function that calls that local function used to recurse forever in CapturedByLambda.
+        var code = """
+            LocalFunction();
+
+            int LocalFunction()
+            {
+                Func<int> f = () => LocalFunction();
+                return f();
+            }
+            """;
+        var context = CreateContextCS(code);
+        context.ValidateEntry();
+    }
+
+    [TestMethod]
     public void LocalFunctionReference_FlowCapture_LiveIn()
     {
         // Local function using ?? (FlowCapture in CFG) is passed as a method reference.

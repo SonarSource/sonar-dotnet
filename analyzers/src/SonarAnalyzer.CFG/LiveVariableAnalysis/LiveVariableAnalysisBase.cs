@@ -25,7 +25,7 @@ public abstract class LiveVariableAnalysisBase<TCfg, TBlock>
     protected readonly CancellationToken Cancel;
     private readonly Dictionary<TBlock, HashSet<ISymbol>> blockLiveOut = new();
     private readonly Dictionary<TBlock, HashSet<ISymbol>> blockLiveIn = new();
-    private readonly HashSet<ISymbol> captured = [];
+    private HashSet<ISymbol> captured;
 
     public abstract bool IsLocal(ISymbol symbol);
     protected abstract TBlock ExitBlock { get; }
@@ -33,9 +33,10 @@ public abstract class LiveVariableAnalysisBase<TCfg, TBlock>
     protected abstract IEnumerable<TBlock> ReversedBlocks();
     protected abstract IEnumerable<TBlock> Successors(TBlock block);
     protected abstract IEnumerable<TBlock> Predecessors(TBlock block);
+    protected abstract CapturedSymbols BuildCapturedVariables(HashSet<ISymbol> captured);
 
     public TCfg Cfg { get; }
-    public IReadOnlyCollection<ISymbol> CapturedVariables => captured;
+    public CapturedSymbols CapturedVariables { get; private set; }
 
     protected LiveVariableAnalysisBase(TCfg cfg, ISymbol originalDeclaration, CancellationToken cancel)
     {
@@ -48,13 +49,13 @@ public abstract class LiveVariableAnalysisBase<TCfg, TBlock>
     /// LiveIn variables are alive when entering block. They are read inside the block or any of it's successors.
     /// </summary>
     public IEnumerable<ISymbol> LiveIn(TBlock block) =>
-        blockLiveIn[block].Except(captured);
+        captured is null ? blockLiveIn[block] : blockLiveIn[block].Except(captured);
 
     /// <summary>
     /// LiveOut variables are alive when exiting block. They are read in any of it's successors.
     /// </summary>
     public IEnumerable<ISymbol> LiveOut(TBlock block) =>
-        blockLiveOut[block].Except(captured);
+        captured is null ? blockLiveOut[block] : blockLiveOut[block].Except(captured);
 
     protected void Analyze()
     {
@@ -63,7 +64,11 @@ public abstract class LiveVariableAnalysisBase<TCfg, TBlock>
         foreach (var block in ReversedBlocks())
         {
             var state = ProcessBlock(block);
-            captured.UnionWith(state.Captured);
+            if (state.Captured.Count > 0)
+            {
+                captured ??= [];
+                captured.UnionWith(state.Captured);
+            }
             states.Add(block, state);
             blockLiveIn.Add(block, new HashSet<ISymbol>());
             blockLiveOut.Add(block, new HashSet<ISymbol>());
@@ -96,6 +101,7 @@ public abstract class LiveVariableAnalysisBase<TCfg, TBlock>
         {
             throw new InvalidOperationException("Out of exit block should be empty");
         }
+        CapturedVariables = BuildCapturedVariables(captured);
     }
 
     protected abstract class State
