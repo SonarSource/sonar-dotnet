@@ -15,51 +15,47 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
-namespace SonarAnalyzer.CSharp.Rules
+namespace SonarAnalyzer.CSharp.Rules;
+
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class OverrideGetHashCodeOnOverridingEquals : SonarDiagnosticAnalyzer
 {
-    [DiagnosticAnalyzer(LanguageNames.CSharp)]
-    public sealed class OverrideGetHashCodeOnOverridingEquals : SonarDiagnosticAnalyzer
-    {
-        internal const string DiagnosticId = "S1206";
-        private const string MessageFormat = "This {0} overrides '{1}' and should therefore also override '{2}'.";
+    internal const string DiagnosticId = "S1206";
+    private const string MessageFormat = "This {0} overrides '{1}' and should therefore also override '{2}'.";
 
-        private static readonly DiagnosticDescriptor rule =
-            DescriptorFactory.Create(DiagnosticId, MessageFormat);
-        public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(rule);
+    private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
 
-        protected override void Initialize(SonarAnalysisContext context)
-        {
-            context.RegisterNodeAction(
-                c =>
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
+
+    protected override void Initialize(SonarAnalysisContext context) =>
+        context.RegisterNodeAction(
+            c =>
+            {
+                var declaration = (TypeDeclarationSyntax)c.Node;
+                var typeSymbol = c.Model.GetDeclaredSymbol(declaration);
+                if (typeSymbol is null)
                 {
-                    var declaration = (TypeDeclarationSyntax)c.Node;
-                    var typeSymbol = c.Model.GetDeclaredSymbol(declaration);
-                    if (typeSymbol == null)
-                    {
-                        return;
-                    }
+                    return;
+                }
 
-                    var overridenMethods = typeSymbol.GetMembers()
-                        .OfType<IMethodSymbol>()
-                        .Where(method => method.IsObjectEquals() || method.IsObjectGetHashCode())
-                        .Select(method => method.Name)
-                        .ToList();
-                    if (overridenMethods.Count == 0 || overridenMethods.Count == 2)
-                    {
-                        return;
-                    }
+                var overridenMethods = typeSymbol.GetMembers()
+                    .OfType<IMethodSymbol>()
+                    .Where(method => method.IsObjectEquals() || method.IsObjectGetHashCode())
+                    .Select(method => method.Name)
+                    .ToList();
+                if (overridenMethods.Count is 0 or 2)
+                {
+                    return;
+                }
 
-                    c.ReportIssue(rule, declaration.Identifier, declaration.Keyword.ValueText, overridenMethods[0], GetMissingMethodName(overridenMethods[0]));
-                },
-                SyntaxKind.ClassDeclaration,
-                SyntaxKind.StructDeclaration);
-        }
+                c.ReportIssue(Rule, declaration.Identifier, declaration.Keyword.ValueText, overridenMethods[0], MissingMethodName(overridenMethods[0]));
+            },
+            // Records are excluded on purpose: the compiler already rejects overriding Equals(object) on them (CS0111) and warns on a typed Equals without GetHashCode (CS8851),
+            // while a record overriding only GetHashCode is allowed and treated as compliant.
+            TypeDeclarations.Of(TypeDeclarationKinds.Class | TypeDeclarationKinds.Struct | TypeDeclarationKinds.Union));
 
-        private static string GetMissingMethodName(string overridenMethodName)
-        {
-            return overridenMethodName == nameof(object.Equals)
-                ? nameof(object.GetHashCode)
-                : nameof(object.Equals);
-        }
-    }
+    private static string MissingMethodName(string overridenMethodName) =>
+        overridenMethodName == nameof(object.Equals)
+            ? nameof(object.GetHashCode)
+            : nameof(object.Equals);
 }
