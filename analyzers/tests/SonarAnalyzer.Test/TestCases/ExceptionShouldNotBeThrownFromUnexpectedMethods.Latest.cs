@@ -190,6 +190,96 @@ namespace CSharp15
     }
 
     [System.Runtime.CompilerServices.Union]
+    public struct PetWithThrowingProvider : System.Runtime.CompilerServices.IUnion, PetWithThrowingProvider.IUnionMembers
+    {
+        public interface IUnionMembers
+        {
+            static abstract PetWithThrowingProvider Create(Cat value);
+            static abstract PetWithThrowingProvider Create(Dog value);
+            object Value { get; }
+        }
+        private PetWithThrowingProvider(Cat value) => Value = value;
+        public static PetWithThrowingProvider Create(Cat value) => throw new Exception();               // Noncompliant NET-5314
+        public static PetWithThrowingProvider Create(Dog value) => throw new NotImplementedException(); // Compliant, allowed exception
+        public static PetWithThrowingProvider Create(Cat cat, Dog dog) => throw new Exception();        // Compliant, two parameters
+        public static PetWithThrowingProvider Create(int value) => throw new Exception();               // Compliant, not a case type
+        public object Value { get; }
+    }
+
+    public class NotAUnionWithCreate
+    {
+        public static NotAUnionWithCreate Create(Cat value) => throw new Exception();                   // Compliant, not a union
+    }
+
+    [System.Runtime.CompilerServices.Union]
+    public struct PetWithExplicitProvider : System.Runtime.CompilerServices.IUnion, PetWithExplicitProvider.IUnionMembers
+    {
+        public interface IUnionMembers
+        {
+            static abstract PetWithExplicitProvider Create(Cat value);
+            static abstract PetWithExplicitProvider Create(Dog value);
+            object Value { get; }
+        }
+        private PetWithExplicitProvider(object value) => Value = value;
+        static PetWithExplicitProvider IUnionMembers.Create(Cat value) => throw new Exception();        // Noncompliant
+        static PetWithExplicitProvider IUnionMembers.Create(Dog value) => new PetWithExplicitProvider(value);
+        public static PetWithExplicitProvider Create(Dog value) => throw new Exception();               // Compliant, conversions call the explicit implementation
+        public object Value { get; }
+    }
+
+    [System.Runtime.CompilerServices.Union]
+    public struct PetWithProviderBodies : System.Runtime.CompilerServices.IUnion, PetWithProviderBodies.IUnionMembers
+    {
+        public interface IUnionMembers
+        {
+            static PetWithProviderBodies Create(Cat value) => throw new Exception();                    // Noncompliant
+            static virtual PetWithProviderBodies Create(Dog value) => throw new Exception();            // Compliant, the union implements it
+            object Value { get; }
+        }
+        private PetWithProviderBodies(object value) => Value = value;
+        public static PetWithProviderBodies Create(Dog value) => throw new Exception();                 // Noncompliant
+        public object Value { get; }
+    }
+
+    public interface IBaseUnionMembers<TUnion>
+    {
+        static abstract TUnion Create(Cat value);
+    }
+
+    [System.Runtime.CompilerServices.Union]
+    public struct PetWithInheritedProvider : System.Runtime.CompilerServices.IUnion, PetWithInheritedProvider.IUnionMembers
+    {
+        public interface IUnionMembers : IBaseUnionMembers<PetWithInheritedProvider>
+        {
+            object Value { get; }
+        }
+        private PetWithInheritedProvider(object value) => Value = value;
+        public static PetWithInheritedProvider Create(Cat value) => throw new Exception();              // Noncompliant
+        public static PetWithInheritedProvider Create(Dog value) => throw new Exception();              // Compliant, not a provider member
+        public object Value { get; }
+    }
+
+    [System.Runtime.CompilerServices.Union]
+    public partial struct PetWithPartialProvider : System.Runtime.CompilerServices.IUnion, PetWithPartialProvider.IUnionMembers
+    {
+        public interface IUnionMembers
+        {
+            static abstract PetWithPartialProvider Create(Cat value);
+            object Value { get; }
+        }
+        private PetWithPartialProvider(object value) => Value = value;
+        public static partial PetWithPartialProvider Create(Cat value);
+        public static partial PetWithPartialProvider Create(Dog value);
+        public object Value { get; }
+    }
+
+    public partial struct PetWithPartialProvider
+    {
+        public static partial PetWithPartialProvider Create(Cat value) => throw new Exception();        // Noncompliant
+        public static partial PetWithPartialProvider Create(Dog value) => throw new Exception();        // Compliant, not a provider member
+    }
+
+    [System.Runtime.CompilerServices.Union]
     public struct PetWithUnimplementedMembers : System.Runtime.CompilerServices.IUnion
     {
         public interface IUnionMembers

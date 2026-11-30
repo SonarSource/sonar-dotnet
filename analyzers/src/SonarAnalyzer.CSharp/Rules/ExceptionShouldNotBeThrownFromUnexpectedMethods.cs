@@ -48,7 +48,7 @@ public sealed class ExceptionShouldNotBeThrownFromUnexpectedMethods : SonarDiagn
     protected override void Initialize(SonarAnalysisContext context)
     {
         context.RegisterNodeAction(
-            c => CheckForIssue<MethodDeclarationSyntax>(c, mds => IsTrackedMethod(mds, c.Model), DefaultAllowedExceptions),
+            c => CheckForIssue<MethodDeclarationSyntax>(c, mds => IsTrackedMethod(mds, c.Model) || IsUnionProviderCreateMethod(mds, c.Model), DefaultAllowedExceptions),
             SyntaxKind.MethodDeclaration);
 
         context.RegisterNodeAction(
@@ -81,11 +81,23 @@ public sealed class ExceptionShouldNotBeThrownFromUnexpectedMethods : SonarDiagn
 
     private static bool IsUnionCreationMember(ConstructorDeclarationSyntax declaration, SemanticModel model) =>
         model.GetDeclaredSymbol(declaration) is { Parameters.Length: 1, ContainingType: { IsUnion: true } type } constructor
-        && !HasUnionMemberProvider(type)
+        && UnionMemberProvider(type) is null
         && type.UnionCaseTypes.Any(x => x.Equals(constructor.Parameters[0].Type));
 
-    private static bool HasUnionMemberProvider(INamedTypeSymbol type) =>
-        type.Interfaces.Any(x => x.Name == "IUnionMembers" && type.Equals(x.ContainingType));
+    private static bool IsUnionProviderCreateMethod(MethodDeclarationSyntax declaration, SemanticModel model) =>
+        declaration.Identifier.ValueText == "Create"
+        && model.GetDeclaredSymbol(declaration) is { IsStatic: true, Parameters.Length: 1 } method
+        && DeclaringUnion(method.ContainingType) is { IsUnion: true } union
+        && UnionMemberProvider(union) is { } provider
+        && provider.AllInterfaces.Add(provider)
+            .SelectMany(x => x.GetMembers("Create"))
+            .Any(x => (method.PartialDefinitionPart ?? method).Equals(union.FindImplementationForInterfaceMember(x) ?? x));
+
+    private static INamedTypeSymbol DeclaringUnion(INamedTypeSymbol type) =>
+        type is { TypeKind: TypeKind.Interface, ContainingType: { } containingType } ? containingType : type;
+
+    private static INamedTypeSymbol UnionMemberProvider(INamedTypeSymbol type) =>
+        type.Interfaces.FirstOrDefault(x => x.Name == "IUnionMembers" && type.Equals(x.ContainingType));
 
     private static bool IsTrackedOperator(OperatorDeclarationSyntax declaration) =>
         TrackedOperators.Contains(declaration.OperatorToken.Kind());
