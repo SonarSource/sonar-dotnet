@@ -23,7 +23,13 @@ public static class TestConstants
     public const string DotNetCore220Version = "2.2.0";
     public const string WindowsLineEnding = "\r\n";
     public const string UnixLineEnding = "\n";
-    public static readonly string SdkPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "sdk");
-    public static readonly string AspNetCorePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "shared", "Microsoft.AspNetCore.App");
-    public static readonly string WindowsDesktopPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "shared", "Microsoft.WindowsDesktop.App");
+    public static readonly string SdkPath = Path.Combine(DotNetPath, "sdk");
+    public static readonly string AspNetCorePath = Path.Combine(DotNetPath, "shared", "Microsoft.AspNetCore.App");
+    public static readonly string WindowsDesktopPath = Path.Combine(DotNetPath, "shared", "Microsoft.WindowsDesktop.App");
+
+#if NETFRAMEWORK
+    private static string DotNetPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet");
+#else
+    private static string DotNetPath => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(typeof(object).Assembly.Location), "..", "..", ".."));
+#endif
 }

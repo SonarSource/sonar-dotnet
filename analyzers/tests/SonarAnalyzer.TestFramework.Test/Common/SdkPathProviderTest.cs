@@ -49,6 +49,10 @@ public class SdkPathProviderTest
     }
 
     [TestMethod]
+    public void LatestAspNetCoreSdkFolder_ContainsAssembly() =>
+        File.Exists(Path.Combine(SdkPathProvider.LatestAspNetCoreSdkFolder(), "Microsoft.AspNetCore.dll")).Should().BeTrue();
+
+    [TestMethod]
     public void LatestSdkVersion_PathDoesNotExists() =>
         FluentActions.Invoking(() => SdkPathProvider.LatestFolder("C:\\NonExistingPath", "dotnet.dll")).Should().Throw<NotSupportedException>();
 
