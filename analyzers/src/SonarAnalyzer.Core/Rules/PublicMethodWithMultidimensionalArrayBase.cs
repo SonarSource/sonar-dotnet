@@ -21,32 +21,40 @@ public abstract class PublicMethodWithMultidimensionalArrayBase<TSyntaxKind> : S
     where TSyntaxKind : struct, Enum
 {
     private const string DiagnosticId = "S2368";
-    protected override string MessageFormat => "Make this {0} private or simplify its parameters to not use multidimensional/jagged arrays.";
 
     protected abstract ImmutableArray<TSyntaxKind> SyntaxKindsOfInterest { get; }
-    protected abstract Location GetIssueLocation(SyntaxNode node);
-    protected abstract string GetType(SyntaxNode node);
+    protected abstract Location IssueLocation(SyntaxNode node);
+    protected abstract string MemberKind(SyntaxNode node);
+
+    protected override string MessageFormat => "Make this {0} private or simplify its parameters to not use multidimensional/jagged arrays.";
 
     protected PublicMethodWithMultidimensionalArrayBase() : base(DiagnosticId) { }
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer,
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
             c =>
             {
-                if (MethodSymbolOfNode(c.Model, c.Node) is { IsOverride: false, IsPubliclyAccessible: true } methodSymbol
-                    && methodSymbol.InterfaceMembers().IsEmpty
-                    && MethodHasMultidimensionalArrayParameters(methodSymbol))
+                if (IsNoncompliant(c.Model, c.Node))
                 {
-                    c.ReportIssue(SupportedDiagnostics[0], GetIssueLocation(c.Node), GetType(c.Node));
+                    c.ReportIssue(SupportedDiagnostics[0], IssueLocation(c.Node), MemberKind(c.Node));
                 }
             },
             SyntaxKindsOfInterest.ToArray());
 
-    protected virtual IMethodSymbol MethodSymbolOfNode(SemanticModel semanticModel, SyntaxNode node) =>
-        semanticModel.GetDeclaredSymbol(node) as IMethodSymbol;
+    protected virtual bool IsNoncompliant(SemanticModel model, SyntaxNode node) =>
+        IsPublicMethodWithMultidimensionalArrayParameters(MethodSymbolOfNode(model, node));
+
+    protected virtual IMethodSymbol MethodSymbolOfNode(SemanticModel model, SyntaxNode node) =>
+        model.GetDeclaredSymbol(node) as IMethodSymbol;
+
+    protected static bool IsPublicMethodWithMultidimensionalArrayParameters(IMethodSymbol methodSymbol) =>
+        methodSymbol is { IsOverride: false, IsPubliclyAccessible: true }
+        && methodSymbol.InterfaceMembers().IsEmpty
+        && MethodHasMultidimensionalArrayParameters(methodSymbol);
 
     private static bool MethodHasMultidimensionalArrayParameters(IMethodSymbol methodSymbol) =>
-        methodSymbol.IsExtensionMethod
+        methodSymbol.IsExtension && !methodSymbol.ContainingType.IsExtensionBlock
             ? methodSymbol.Parameters.Skip(1).Any(IsMultidimensionalArrayParameter)
             : methodSymbol.Parameters.Any(IsMultidimensionalArrayParameter); // Perf: Make sure the Any method of ImmutableArray is called when possible. Don't do `Skip(m.IsExtensionMethod ? 0 : 1)`
 

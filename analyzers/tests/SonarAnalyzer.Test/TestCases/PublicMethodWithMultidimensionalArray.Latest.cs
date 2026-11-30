@@ -66,6 +66,17 @@ public static class Extensions
         {
 
         }
+
+        public void Compliant(int[] array) { }
+        public static void StaticNoncompliant(int[][] matrix) { } // Noncompliant
+        public static void StaticCompliant(int[] array) { }
+    }
+
+    extension(int[][] matrix)
+    {
+        public void ReceiverIsNotChecked(int i) { }              // Compliant, like the receiver of a classic extension method
+        public void ParameterAfterReceiver(int[,] other) { }     // Noncompliant
+        public static void StaticReceiverIsNotChecked(int i) { } // Compliant
     }
 }
 
@@ -76,6 +87,33 @@ public partial class PartialConstructor
 
 namespace CSharp15
 {
-    public union UnionWithMultidimensionalArrayCaseType(int[,], string); // FN NET-4958
+    public union UnionWithMultidimensionalArrayCaseType(int[,], string); // Noncompliant {{Make this constructor private or simplify its parameters to not use multidimensional/jagged arrays.}} NET-4958
+//               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     public union UnionWithSingleDimensionalArrayCaseType(int[], string); // Compliant, not a multi-dimensional array
+
+    public union UnionWithMultidimensionalArrayAsLastCaseType(string, int[,]); // Noncompliant
+    public union UnionWithSingleDimensionalArrayAsLastCaseType(string, int[]); // Compliant
+
+    public union UnionWithJaggedArrayCaseType(int[][], string);                // Noncompliant
+    public union UnionWithOnlyMultidimensionalArrayCaseTypes(int[,], int[][]); // Noncompliant, reported once
+
+    public union GenericUnionWithMultidimensionalArrayCaseType<T>(T, T[,]);    // Noncompliant
+    public union GenericUnionWithSingleDimensionalArrayCaseType<T>(T, T[]);    // Compliant
+
+    internal union InternalUnionWithMultidimensionalArrayCaseType(int[,], string); // Compliant, not publicly accessible
+
+    public union UnionWithExplicitConstructors(string, int)                     // Compliant, the explicit constructors are reported on their own
+    {
+        public UnionWithExplicitConstructors(int[,] matrix, int i) : this(i) { } // Noncompliant
+        public UnionWithExplicitConstructors(int[] array, int i) : this(i) { }   // Compliant
+    }
+
+    public class Container
+    {
+        public union NestedPublicUnion(string, int[,]);   // Noncompliant
+        private union NestedPrivateUnion(string, int[,]); // Compliant, not publicly accessible
+    }
+
+    public partial union PartialUnion(int[,], string);                          // Noncompliant, reported only on the part declaring the case types
+    public partial union PartialUnionWithSingleDimensionalArray(int[], string); // Compliant
 }

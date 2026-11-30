@@ -26,19 +26,33 @@ public sealed class PublicMethodWithMultidimensionalArray : PublicMethodWithMult
         SyntaxKind.ClassDeclaration,
         SyntaxKind.StructDeclaration,
         SyntaxKindEx.RecordDeclaration,
-        SyntaxKindEx.RecordStructDeclaration);
+        SyntaxKindEx.RecordStructDeclaration,
+        SyntaxKindEx.UnionDeclaration);
 
     protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
     protected override ImmutableArray<SyntaxKind> SyntaxKindsOfInterest => KindsOfInterest;
 
-    protected override Location GetIssueLocation(SyntaxNode node) =>
+    protected override Location IssueLocation(SyntaxNode node) =>
         Language.Syntax.NodeIdentifier(node)?.GetLocation();
 
-    protected override string GetType(SyntaxNode node) =>
+    protected override string MemberKind(SyntaxNode node) =>
         node is MethodDeclarationSyntax ? "method" : "constructor";
 
-    protected override IMethodSymbol MethodSymbolOfNode(SemanticModel semanticModel, SyntaxNode node) =>
+    protected override bool IsNoncompliant(SemanticModel model, SyntaxNode node) =>
+        node.IsKind(SyntaxKindEx.UnionDeclaration)
+            ? DeclaresCaseTypes(node) && UnionCaseTypeConstructors(model, node).Any(IsPublicMethodWithMultidimensionalArrayParameters)
+            : base.IsNoncompliant(model, node);
+
+    protected override IMethodSymbol MethodSymbolOfNode(SemanticModel model, SyntaxNode node) =>
         node is TypeDeclarationSyntax typeDeclaration
-            ? typeDeclaration.PrimaryConstructor(semanticModel)
-            : base.MethodSymbolOfNode(semanticModel, node);
+            ? typeDeclaration.PrimaryConstructor(model)
+            : base.MethodSymbolOfNode(model, node);
+
+    private static bool DeclaresCaseTypes(SyntaxNode union) =>
+        ((TypeDeclarationSyntax)union).ParameterList() is not null;
+
+    private static IEnumerable<IMethodSymbol> UnionCaseTypeConstructors(SemanticModel model, SyntaxNode union) =>
+        model.GetDeclaredSymbol(union) is INamedTypeSymbol unionSymbol
+            ? unionSymbol.InstanceConstructors.Where(x => x.IsImplicitlyDeclared)
+            : [];
 }

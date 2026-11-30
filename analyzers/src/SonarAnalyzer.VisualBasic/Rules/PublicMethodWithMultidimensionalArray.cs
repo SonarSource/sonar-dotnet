@@ -25,11 +25,11 @@ public sealed class PublicMethodWithMultidimensionalArray : PublicMethodWithMult
     protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
     protected override ImmutableArray<SyntaxKind> SyntaxKindsOfInterest => KindsOfInterest;
 
-    protected override Location GetIssueLocation(SyntaxNode node) =>
+    protected override Location IssueLocation(SyntaxNode node) =>
         node is ConstructorBlockSyntax x
             ? x.SubNewStatement.NewKeyword.GetLocation()
             : Language.Syntax.NodeIdentifier(node)?.GetLocation();
 
-    protected override string GetType(SyntaxNode node) =>
+    protected override string MemberKind(SyntaxNode node) =>
         node is MethodStatementSyntax ? "method" : "constructor";
 }
