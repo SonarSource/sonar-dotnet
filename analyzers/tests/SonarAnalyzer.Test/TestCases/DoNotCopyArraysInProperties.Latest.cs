@@ -34,12 +34,12 @@ class TestCase
 
     public string[] Property1
     {
-        get { return [..stringArray]; } // FN NET-1677
+        get { return [..stringArray]; } // Noncompliant NET-1677
     }
 
     public string[][] Property2
     {
-        get { return [stringArray]; } // FN NET-1677
+        get { return [stringArray]; } // Compliant, the array is referenced, not copied
     }
 
     public List<string> Property3 => new(stringArray);
@@ -252,4 +252,47 @@ class CollectionExpressionArgumentsMixed
 
     public List<int> CopyFromWithElementPlusElement => [with(list), 1];                                     // Noncompliant NET-4961
     public List<int> CopyFromWithElementPlusSpread => [with(list), ..list];                                 // Noncompliant NET-4961
+}
+
+class CollectionExpressionCopies
+{
+    private string[] stringArray = new string[10];
+    private List<string> stringList = new();
+    private string name = "name";
+
+    public List<string> SpreadArrow => [..stringList];
+//                                      ^^^^^^^^^^^^ Noncompliant {{Refactor 'SpreadArrow' into a method, properties should not copy collections.}}
+
+    public string[] SpreadWithOtherElements => ["first", ..stringArray, "last"];    // Noncompliant NET-1677
+    public List<string[]> ArrayAsElement => [stringArray];                          // Compliant, the array is referenced, not copied
+    public string[] TwoSpreads => [..stringArray, ..stringList];                    // Noncompliant, reported once per collection expression
+
+    public string[] Literals => ["a", "b"];                                         // Compliant
+    public string[] StringElements => [name, name];                                 // Compliant, a string is not a copied collection
+    public string[] ElementOfArray => [stringArray[0]];                             // Compliant
+    public IEnumerable<string> ReturnsField => stringList;                          // Compliant
+    public string[] SpreadInMethod() => [..stringArray];                            // Compliant, not a property
+    public Func<string[]> SpreadInLambda => () => [..stringArray];                  // Compliant, lambda
+
+    public string[] SpreadInSetter
+    {
+        get => null;
+        set => stringArray = [..value];                                             // Compliant, setter
+    }
+
+    public string[] LazyInitialization
+    {
+        get { return stringArray ??= [..stringList]; }                              // Compliant, lazy initialization
+    }
+}
+
+class CollectionExpressionNestedCopies
+{
+    private string[] stringArray = new string[10];
+    private List<string> stringList = new();
+
+    public string[] SpreadOfToArray => [..stringArray.ToArray()];                                         // Noncompliant, reported once
+    public List<string> SpreadOfCopyConstructor => [..new List<string>(stringList)];                      // Noncompliant, reported once
+    public string[] SpreadOfClone => [..(string[])stringArray.Clone()];                                   // Noncompliant, reported once
+    public List<string> WithElementPlusSpreadOfToArray => [with(stringList), ..stringArray.ToArray()];    // Noncompliant, reported once
 }

@@ -103,10 +103,15 @@ public sealed class DoNotCopyArraysInProperties : SonarDiagnosticAnalyzer
         public override void Visit(SyntaxNode node)
         {
             if (inGetterReturn
-                && node.Kind() is SyntaxKindEx.ImplicitObjectCreationExpression or SyntaxKindEx.WithElement
+                && node.IsKind(SyntaxKindEx.ImplicitObjectCreationExpression)
                 && IsObjectCreationCopyingCollection(node))
             {
                 locations.Add(node.GetLocation());
+            }
+            if (inGetterReturn && node.IsKind(SyntaxKindEx.CollectionExpression) && CopyingElement(node) is { } copyingElement)
+            {
+                locations.Add(copyingElement.GetLocation());
+                return;
             }
             if (node.IsKind(SyntaxKindEx.LocalFunctionStatement))
             {
@@ -141,6 +146,14 @@ public sealed class DoNotCopyArraysInProperties : SonarDiagnosticAnalyzer
         {
             // Filter lazy initialization
         }
+
+        private SyntaxNode CopyingElement(SyntaxNode collectionExpression) =>
+            ((CollectionExpressionSyntaxWrapper)collectionExpression).Elements
+                .Select(x => x.WrappedInstance)
+                .FirstOrDefault(x => x.IsKind(SyntaxKindEx.WithElement) ? IsObjectCreationCopyingCollection(x) : IsCopyingElement(x));
+
+        private static bool IsCopyingElement(SyntaxNode node) =>
+            node.IsKind(SyntaxKindEx.SpreadElement);
 
         private bool IsObjectCreationCopyingCollection(SyntaxNode node) =>
             model.GetSymbolInfo(node).Symbol is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters.Length: > 0 } constructor
