@@ -35,6 +35,10 @@ public class ValueTypeShouldImplementIEquatableTest
         builderCS.AddPaths("ValueTypeShouldImplementIEquatable.CSharp10.cs").WithOptions(LanguageOptions.FromCSharp10).VerifyNoIssues();
 
     [TestMethod]
+    public void ValueTypeShouldImplementIEquatable_CSharpLatest() =>
+        builderCS.AddPaths("ValueTypeShouldImplementIEquatable.Latest.cs").WithOptions(LanguageOptions.CSharpLatest).Verify();
+
+    [TestMethod]
     public void ValueTypeShouldImplementIEquatable_VB() =>
         builderVB.AddPaths("ValueTypeShouldImplementIEquatable.vb").Verify();
 }
