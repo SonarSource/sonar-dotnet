@@ -94,8 +94,7 @@ public sealed class DoNotUseLiteralBoolInAssertions : SonarDiagnosticAnalyzer
                 return false;
             }
             var nonBoolLiteral = IsBooleanLiteral(arguments[0]) ? arguments[1] : arguments[0];
-            var nonBoolType = model.GetTypeInfo(nonBoolLiteral.Expression);
-            return nonBoolType.Type?.OriginalDefinition.Is(KnownType.System_Nullable_T) ?? false;
+            return model.GetTypeInfo(nonBoolLiteral.Expression).Type?.NullableUnderlyingType() is { IsUnion: false };
         }
         else
         {

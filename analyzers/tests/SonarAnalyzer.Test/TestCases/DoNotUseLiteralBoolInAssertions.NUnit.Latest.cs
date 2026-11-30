@@ -20,8 +20,8 @@ namespace Tests.Diagnostics
             ClassicAssert.AreEqual(true, value);            // Noncompliant, a boxed bool is compared with a boxed union, always fails
             ClassicAssert.AreEqual(true, custom);           // Noncompliant
             ClassicAssert.AreEqual(true, nullable);         // Compliant, boxing unwraps the nullable
-            ClassicAssert.AreEqual(true, nullableValue);    // FN NET-5153, a nullable union boxes to the union, so this always fails too
-            ClassicAssert.AreEqual(true, nullableCustom);   // FN NET-5153
+            ClassicAssert.AreEqual(true, nullableValue);    // Noncompliant NET-5153, a nullable union boxes to the union, so this always fails too
+            ClassicAssert.AreEqual(true, nullableCustom);   // Noncompliant NET-5153
         }
     }
 }

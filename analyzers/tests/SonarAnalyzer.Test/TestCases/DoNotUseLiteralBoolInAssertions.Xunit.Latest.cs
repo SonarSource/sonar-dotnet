@@ -42,10 +42,11 @@ namespace Tests.Diagnostics
             Assert.StrictEqual(true, value);    // Compliant
         }
 
-        public void ObjectOverload(BoolOrString value, BoolOrString? nullableValue)
+        public void ObjectOverload(BoolOrString value, bool? nullable, BoolOrString? nullableValue)
         {
             Assert.Same(true, value);           // Noncompliant, a boxed bool is never the same reference as a boxed union
-            Assert.Same(true, nullableValue);   // FN NET-5153, a nullable union boxes to the union, so this always fails too
+            Assert.Same(true, nullable);        // Compliant, boxing unwraps the nullable
+            Assert.Same(true, nullableValue);   // Noncompliant NET-5153, a nullable union boxes to the union, so this always fails too
         }
     }
 }
