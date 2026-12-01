@@ -83,6 +83,13 @@ public record VerifierBuilder
     public VerifierBuilder AddSnippet(string snippet, string fileName = null) =>
         this with { Snippets = Snippets.Add(new(snippet, fileName)) };
 
+    /// <summary>
+    /// Compiles the C# snippet into a separate assembly and references it, so its symbols are seen as coming from metadata and not from source.
+    /// The snippet must be C#, regardless of the language of the code under test.
+    /// </summary>
+    public VerifierBuilder AddMetadataSnippet(string snippet, params MetadataReference[] additionalReferences) =>
+        AddReferences([TestCompiler.CompileToReferenceCS(snippet, additionalReferences)]);
+
     public VerifierBuilder AddAdditionalSourceFiles(params string[] additionalSourceFiles) =>
         this with { AdditionalSourceFiles = AdditionalSourceFiles.Concat(additionalSourceFiles).ToImmutableArray() };
 

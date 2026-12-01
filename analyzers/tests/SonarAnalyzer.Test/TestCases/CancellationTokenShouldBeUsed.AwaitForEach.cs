@@ -225,7 +225,7 @@ public class EnumeratorCancellationCases
 
     public async Task Noncompliant(CancellationToken token) // Secondary
     {
-        await foreach (var item in GetItemsAsyncUndecorated(token)) // Noncompliant — parameter is not decorated with [EnumeratorCancellation], the token is not actually wired for cancellation
+        await foreach (var item in GetItemsAsyncUndecorated(token)) // Noncompliant FP NET-5074 - parameter is not decorated with [EnumeratorCancellation], but a token passed at the call is still honored by the iterator body
         {
         }
     }

@@ -29,4 +29,37 @@ public class CancellationTokenShouldBeUsedAwaitForEachTest
     [TestMethod]
     public void CancellationTokenShouldBeUsed_AwaitForEach_CS() =>
         builder.AddPaths("CancellationTokenShouldBeUsed.AwaitForEach.cs").Verify();
+
+#if NET // IAsyncEnumerable is not available in the net48 references and CSharpLatest is not tested there
+
+    [TestMethod]
+    public void CancellationTokenShouldBeUsed_AwaitForEach_MetadataProducer_CS() =>
+        builder
+            // Models a reference assembly: the producer takes the token, but the [EnumeratorCancellation] attribute is not visible.
+            .AddMetadataSnippet("""
+                using System.Collections.Generic;
+                using System.Threading;
+
+                public static class MetadataProducer
+                {
+                    public static IAsyncEnumerable<int> GetItemsAsync(CancellationToken token = default) => throw null;
+                }
+                """)
+            .AddSnippet("""
+                using System.Threading;
+                using System.Threading.Tasks;
+
+                public class MetadataProducerCases
+                {
+                    public async Task Noncompliant_MetadataProducer(CancellationToken token) // Secondary
+                    {
+                        await foreach (var item in MetadataProducer.GetItemsAsync(token)) // Noncompliant FP NET-5074 - the attribute may exist on the implementation, we cannot tell from metadata
+                        {
+                        }
+                    }
+                }
+                """)
+            .Verify();
+
+#endif
 }
