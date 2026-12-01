@@ -7,6 +7,6 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.22" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.22" PrivateAssets="all" />
-		<PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.22" />
+		<PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.34" />
 	</ItemGroup>
 </Project>
