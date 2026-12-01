@@ -51,15 +51,15 @@ public class CancellationTokenShouldBeUsedAwaitForEachTest
 
                 public class MetadataProducerCases
                 {
-                    public async Task Noncompliant_MetadataProducer(CancellationToken token) // Secondary
+                    public async Task Compliant_MetadataProducer(CancellationToken token)
                     {
-                        await foreach (var item in MetadataProducer.GetItemsAsync(token)) // Noncompliant FP NET-5074 - the attribute may exist on the implementation, we cannot tell from metadata
+                        await foreach (var item in MetadataProducer.GetItemsAsync(token)) // Compliant NET-5074 - the attribute is not visible in metadata, a token passed at the call is honored regardless
                         {
                         }
                     }
                 }
                 """)
-            .Verify();
+            .VerifyNoIssues();
 
 #endif
 }

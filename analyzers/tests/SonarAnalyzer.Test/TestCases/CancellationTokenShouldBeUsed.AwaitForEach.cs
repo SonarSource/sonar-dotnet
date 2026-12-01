@@ -223,9 +223,9 @@ public class EnumeratorCancellationCases
         await Local(GetItemsAsyncUndecorated());
     }
 
-    public async Task Noncompliant(CancellationToken token) // Secondary
+    public async Task Compliant_UndecoratedParameter(CancellationToken token)
     {
-        await foreach (var item in GetItemsAsyncUndecorated(token)) // Noncompliant FP NET-5074 - parameter is not decorated with [EnumeratorCancellation], but a token passed at the call is still honored by the iterator body
+        await foreach (var item in GetItemsAsyncUndecorated(token)) // Compliant NET-5074 — parameter is not decorated with [EnumeratorCancellation], but a token passed at the call is honored by the iterator body
         {
         }
     }
@@ -312,6 +312,13 @@ public class ConfigureAwaitCases
         }
     }
 
+    public async Task Compliant_UndecoratedParameterUnderConfigureAwait(CancellationToken token)
+    {
+        await foreach (var item in EnumeratorCancellationCases.GetItemsAsyncUndecorated(token).ConfigureAwait(false)) // Compliant NET-5074 — token passed at the call, underneath ConfigureAwait
+        {
+        }
+    }
+
     public async Task Compliant_ConfigureAwaitStoredInVariable(CancellationToken token)
     {
         var items = Producer.GetItemsAsync().ConfigureAwait(false); // Compliant — ConfiguredCancelableAsyncEnumerable<T> may already carry a token applied upstream, unlike IAsyncEnumerable<T>
@@ -330,11 +337,19 @@ public class LookalikeMethodCases
         public IAsyncEnumerator<int> GetAsyncEnumerator(CancellationToken token = default) => null;
         public FakeConfiguredAsyncEnumerable WithCancellation(CancellationToken token) => this; // does not actually wire the token
         public FakeConfiguredAsyncEnumerable ConfigureAwait(bool continueOnCapturedContext) => this;
+        public FakeConfiguredAsyncEnumerable WithCancellation(TimeSpan timeout) => this;
     }
 
-    public async Task Noncompliant_LookalikeWithCancellation(CancellationToken token) // Secondary
+    public async Task Compliant_LookalikeWithCancellation(CancellationToken token)
     {
-        await foreach (var item in new FakeConfiguredAsyncEnumerable().WithCancellation(token)) // Noncompliant — not the real TaskAsyncEnumerableExtensions.WithCancellation
+        await foreach (var item in new FakeConfiguredAsyncEnumerable().WithCancellation(token)) // Compliant NET-5074 — not the real WithCancellation, but a token is passed to a CancellationToken parameter of the called method
+        {
+        }
+    }
+
+    public async Task Noncompliant_LookalikeWithCancellationWithoutToken(CancellationToken token) // Secondary
+    {
+        await foreach (var item in new FakeConfiguredAsyncEnumerable().WithCancellation(TimeSpan.Zero)) // Noncompliant — not the real WithCancellation, and no token is passed
         {
         }
     }

@@ -35,7 +35,7 @@ public sealed partial class CancellationTokenShouldBeUsed
         if (CommonForEachStatementSyntaxWrapper.IsInstance(context.Node)
             && (CommonForEachStatementSyntaxWrapper)context.Node is { AwaitKeyword.RawKind: (int)SyntaxKind.AwaitKeyword, Expression: { } foreachExpression }
             && UnwrapConfiguredAsyncEnumerable(context.Model, (ExpressionSyntax)foreachExpression.RemoveParentheses()) is { } sourceExpression
-            && !IsAlreadyCancellableViaEnumeratorCancellationAttribute(context.Model, sourceExpression)
+            && !IsTokenPassedToProducer(context.Model, sourceExpression)
             && context.Model.GetTypeInfo(sourceExpression, context.Cancel).Type is { } expressionType
             && (expressionType.Is(KnownType.System_Collections_Generic_IAsyncEnumerable_T) || expressionType.Implements(KnownType.System_Collections_Generic_IAsyncEnumerable_T)))
         {
@@ -85,14 +85,12 @@ public sealed partial class CancellationTokenShouldBeUsed
     private static bool IsDefaultArgument(InvocationExpressionSyntax invocation) =>
         invocation.ArgumentList.Arguments[0].Expression.RemoveParentheses() is { RawKind: (int)SyntaxKind.DefaultExpression or (int)SyntaxKindEx.DefaultLiteralExpression };
 
-    // The compiler-generated GetAsyncEnumerator(CancellationToken) override keeps an already-supplied [EnumeratorCancellation]
-    // argument even without WithCancellation - see rspec Exceptions. The producer call might be stored in a variable
-    // before the loop rather than inlined - ResolveAssignedValue looks through that.
-    private static bool IsAlreadyCancellableViaEnumeratorCancellationAttribute(SemanticModel model, ExpressionSyntax expression) =>
+    // A token passed to a CancellationToken parameter of the producer is used by it, with or without [EnumeratorCancellation] - see rspec Exceptions.
+    // The producer call might be stored in a variable before the loop rather than inlined - ResolveAssignedValue looks through that.
+    private static bool IsTokenPassedToProducer(SemanticModel model, ExpressionSyntax expression) =>
         ResolveAssignedValue(expression) is InvocationExpressionSyntax invocation
         && model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method
-        && method.Parameters.FirstOrDefault(x => x.HasAttribute(KnownType.System_Runtime_CompilerServices_EnumeratorCancellationAttribute)) is { } cancellationParameter
-        && new CSharpMethodParameterLookup(invocation.ArgumentList, method).TryGetNonParamsSyntax(cancellationParameter, out _);
+        && HasExplicitCancellationTokenArgument(invocation, method);
 
     // Walks back through simple, unambiguous reassignments/declarations only - bails out (stops) on loops or branches
     // where the value could differ, so this never turns a real issue into a missed one with any confidence loss.
