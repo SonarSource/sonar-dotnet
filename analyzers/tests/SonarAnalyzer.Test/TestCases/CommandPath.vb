@@ -11,7 +11,7 @@ Public Class Program
     Public Property PropertyRW As Process = Process.Start("file.exe")   ' Noncompliant
     Public Property PropertyUnused As Process       ' For coverage
 
-    Public Sub Invocations(Password As SecureString)
+    Public Sub Invocations(Password As SecureString, UnknownFileName As String)
         Dim CompliantVariable As String = "C:\file.exe"
         Dim NoncompliantVariable As String = "file.exe"
         Dim NothingVariable As String = Nothing
@@ -36,6 +36,11 @@ Public Class Program
         Process.Start("file.exe", "arguments")          ' Noncompliant
         Process.Start("file.exe", "arguments", "userName", Password, "domain")  ' Noncompliant
         Process.Start("file.exe", "userName", Password, "domain")               ' Noncompliant
+        Process.Start(arguments:="arguments", fileName:="file.exe")       ' Noncompliant
+        Process.Start(arguments:="arguments", fileName:="C:\file.exe")    ' Compliant NET-5287
+        Process.Start(arguments:="arguments", fileName:=NoncompliantVariable)   ' Noncompliant
+        Process.Start(arguments:="arguments", fileName:=CompliantVariable)
+        Process.Start(arguments:="arguments", fileName:=UnknownFileName)
         Process.Start(NoncompliantField)                ' Noncompliant
         Process.Start(NoncompliantVariable)             ' Noncompliant
         StartInfo = New ProcessStartInfo("file.exe")                ' Noncompliant

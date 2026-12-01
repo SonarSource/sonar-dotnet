@@ -12,7 +12,7 @@ public class Program
     public Process PropertyRO => Process.Start("file.exe");                 // Noncompliant
     public Process PropertyUnused { get; set; }     // For coverage
 
-    public void Invocations(SecureString password)
+    public void Invocations(SecureString password, string unknownFileName)
     {
         var compliantVariable = @"C:\file.exe";
         var noncompliantVariable = @"file.exe";
@@ -38,6 +38,11 @@ public class Program
         Process.Start("file.exe", "arguments");         // Noncompliant
         Process.Start("file.exe", "arguments", "userName", password, "domain"); // Noncompliant
         Process.Start("file.exe", "userName", password, "domain");              // Noncompliant
+        Process.Start(arguments: "arguments", fileName: "file.exe");      // Noncompliant
+        Process.Start(arguments: "arguments", fileName: @"C:\file.exe");  // Compliant NET-5287
+        Process.Start(arguments: "arguments", fileName: noncompliantVariable);  // Noncompliant
+        Process.Start(arguments: "arguments", fileName: compliantVariable);
+        Process.Start(arguments: "arguments", fileName: unknownFileName);
         Process.Start(noncompliantField);               // Noncompliant
         Process.Start(noncompliantVariable);            // Noncompliant
         new ProcessStartInfo("file.exe");               // Noncompliant

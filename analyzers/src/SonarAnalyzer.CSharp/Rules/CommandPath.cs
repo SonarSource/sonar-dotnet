@@ -15,15 +15,10 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
-using SonarAnalyzer.Core.Trackers;
-
 namespace SonarAnalyzer.CSharp.Rules;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CommandPath : CommandPathBase<SyntaxKind>
 {
     protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
-
-    protected override string FirstArgument(InvocationContext context) =>
-        ((InvocationExpressionSyntax)context.Node).ArgumentList.Get(0).FindStringConstant(context.Model);
 }

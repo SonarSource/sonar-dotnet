@@ -27,8 +27,6 @@ public abstract class CommandPathBase<TSyntaxKind> : SonarDiagnosticAnalyzer<TSy
 
     private readonly Regex validPath = new(@"^(\.{0,2}[\\/]|\w+:)", RegexOptions.None, Constants.DefaultRegexTimeout);
 
-    protected abstract string FirstArgument(InvocationContext context);
-
     protected override string MessageFormat => "Use an absolute path for this command.";
 
     protected CommandPathBase() : base(DiagnosticId) { }
@@ -46,7 +44,7 @@ public abstract class CommandPathBase<TSyntaxKind> : SonarDiagnosticAnalyzer<TSy
                 new MemberDescriptor(KnownType.System_Diagnostics_Process, "RunAndCaptureText"),
                 new MemberDescriptor(KnownType.System_Diagnostics_Process, "RunAndCaptureTextAsync"),
                 new MemberDescriptor(KnownType.System_Diagnostics_Process, "StartAndForget")),
-            x => IsInvalid(FirstArgument(x)));
+            x => inv.ConstArgumentForParameter(x, "fileName") is string value && IsInvalid(value));
 
         var pa = Language.Tracker.PropertyAccess;
         pa.Track(
