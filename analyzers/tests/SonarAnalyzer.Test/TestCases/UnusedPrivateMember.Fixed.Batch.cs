@@ -264,6 +264,21 @@ public sealed class GoodException : Exception
     }
 }
 
+// https://sonarsource.atlassian.net/browse/NET-5267
+[Serializable]
+public sealed class ByRefSerializationLikeCtor : ISerializable
+{
+    private readonly string name;
+
+    private ByRefSerializationLikeCtor(SerializationInfo info, StreamingContext context) // Compliant because of the serialization
+    {
+        name = info.GetString("name");
+    }
+
+    public void GetObjectData(SerializationInfo info, StreamingContext context) =>
+        info.AddValue("name", name);
+}
+
 public class FieldAccess
 {
     private object field1;

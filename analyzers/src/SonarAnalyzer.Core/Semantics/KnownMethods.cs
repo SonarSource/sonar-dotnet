@@ -138,7 +138,8 @@ public static class KnownMethods
         && methodSymbol.MethodKind == MethodKind.Constructor
         && methodSymbol.Parameters.Length == 2
         && methodSymbol.Parameters[0].Type.Is(KnownType.System_Runtime_Serialization_SerializationInfo)
-        && methodSymbol.Parameters[1].Type.Is(KnownType.System_Runtime_Serialization_StreamingContext);
+        && methodSymbol.Parameters[1].Type.Is(KnownType.System_Runtime_Serialization_StreamingContext)
+        && methodSymbol.Parameters.All(x => x.RefKind == RefKind.None);
 
     public static bool IsArrayClone(this IMethodSymbol methodSymbol) =>
         methodSymbol is not null

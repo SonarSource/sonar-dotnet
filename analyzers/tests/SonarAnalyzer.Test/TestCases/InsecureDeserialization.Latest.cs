@@ -1,6 +1,55 @@
 ﻿using System;
 using System.Runtime.Serialization;
 
+namespace CSharp7_2
+{
+    [Serializable]
+    public class InCtorValidatesButDeserializationCtorDoesNot : ISerializable
+    {
+        public string Name { get; }
+
+        public InCtorValidatesButDeserializationCtorDoesNot(string name) // Noncompliant
+        {
+            Name = name ?? string.Empty;
+        }
+
+        protected InCtorValidatesButDeserializationCtorDoesNot(SerializationInfo info, StreamingContext context)
+        {
+            Name = info.GetString("Name");
+        }
+
+        protected InCtorValidatesButDeserializationCtorDoesNot(SerializationInfo info, in StreamingContext context) // Noncompliant
+        {
+            Name = info.GetString("Name") ?? string.Empty;
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+    }
+
+    [Serializable]
+    public class DeserializationCtorValidatesNextToInCtor : ISerializable
+    {
+        public string Name { get; }
+
+        public DeserializationCtorValidatesNextToInCtor(string name)
+        {
+            Name = name ?? string.Empty;
+        }
+
+        protected DeserializationCtorValidatesNextToInCtor(SerializationInfo info, StreamingContext context)
+        {
+            Name = info.GetString("Name") ?? string.Empty;
+        }
+
+        protected DeserializationCtorValidatesNextToInCtor(SerializationInfo info, in StreamingContext context)
+        {
+            Name = info.GetString("Name") ?? string.Empty;
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+    }
+}
+
 namespace CSharp9
 {
     [Serializable]
@@ -290,6 +339,54 @@ public partial class PartialConstructor
 {
     internal string Name { get; private set; }
     public partial PartialConstructor(string name);
+}
+
+[Serializable]
+public partial class PartialDeserializationCtor : ISerializable
+{
+    protected partial PartialDeserializationCtor(SerializationInfo info, StreamingContext context);
+    protected partial PartialDeserializationCtor(SerializationInfo info, StreamingContext context) { }
+    public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+}
+
+[Serializable]
+public partial class PartialDeserializationCtorValidates : ISerializable
+{
+    internal string Name { get; private set; }
+
+    public PartialDeserializationCtorValidates(string name)
+    {
+        Name = name ?? string.Empty;
+    }
+
+    protected partial PartialDeserializationCtorValidates(SerializationInfo info, StreamingContext context);
+
+    protected partial PartialDeserializationCtorValidates(SerializationInfo info, StreamingContext context)
+    {
+        Name = info.GetString("Name") ?? string.Empty;
+    }
+
+    public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+}
+
+[Serializable]
+public partial class PartialDeserializationCtorDoesNotValidate : ISerializable
+{
+    internal string Name { get; private set; }
+
+    public PartialDeserializationCtorDoesNotValidate(string name) // Noncompliant
+    {
+        Name = name ?? string.Empty;
+    }
+
+    protected partial PartialDeserializationCtorDoesNotValidate(SerializationInfo info, StreamingContext context);
+
+    protected partial PartialDeserializationCtorDoesNotValidate(SerializationInfo info, StreamingContext context)
+    {
+        Name = info.GetString("Name");
+    }
+
+    public void GetObjectData(SerializationInfo info, StreamingContext context) { }
 }
 
 namespace CSharp15

@@ -1004,6 +1004,42 @@ namespace CSharp7
         public int ExpressionBodiedPropertyWithPrivateGetter { private get => 1; set => _ = value; } // Noncompliant
         public int ExpressionBodiedPropertyWithPrivateSetter { get => 1; private set => _ = value; } // Noncompliant
     }
+
+    // https://sonarsource.atlassian.net/browse/NET-5267
+    [Serializable]
+    public sealed class UnusedInSerializationLikeCtor : ISerializable
+    {
+        private readonly string name;
+
+        private UnusedInSerializationLikeCtor(SerializationInfo info, StreamingContext context) // Compliant, called by the runtime
+        {
+            name = info.GetString("name");
+        }
+
+        private UnusedInSerializationLikeCtor(SerializationInfo info, in StreamingContext context) // Noncompliant {{Remove the unused private constructor 'UnusedInSerializationLikeCtor'.}}
+        {
+            name = info.GetString("name");
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) =>
+            info.AddValue("name", name);
+    }
+
+    [Serializable]
+    public sealed class UsedInSerializationLikeCtor : ISerializable
+    {
+        private readonly string name;
+
+        private UsedInSerializationLikeCtor(SerializationInfo info, StreamingContext context) : this(info, in context) { }
+
+        private UsedInSerializationLikeCtor(SerializationInfo info, in StreamingContext context) // Compliant, called by the serialization constructor
+        {
+            name = info.GetString("name");
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) =>
+            info.AddValue("name", name);
+    }
 }
 
 // https://sonarsource.atlassian.net/browse/NET-675

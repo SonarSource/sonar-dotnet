@@ -413,4 +413,135 @@ namespace Tests.Diagnostics
             set => Name = value;
         }
     }
+
+    // https://sonarsource.atlassian.net/browse/NET-5267
+    [Serializable]
+    public class TwoDeserializationCtors : ISerializable
+    {
+        public TwoDeserializationCtors(string name) { }
+
+        protected TwoDeserializationCtors(SerializationInfo info, StreamingContext context) { }
+
+        protected TwoDeserializationCtors(SerializationInfo info, ref StreamingContext context) { }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+    }
+
+    [Serializable]
+    public class ByRefCtorValidatesButDeserializationCtorDoesNot : ISerializable
+    {
+        public string Name { get; }
+
+        public ByRefCtorValidatesButDeserializationCtorDoesNot(string name) // Noncompliant
+        {
+            Name = name ?? string.Empty;
+        }
+
+        protected ByRefCtorValidatesButDeserializationCtorDoesNot(SerializationInfo info, StreamingContext context)
+        {
+            Name = info.GetString("Name");
+        }
+
+        protected ByRefCtorValidatesButDeserializationCtorDoesNot(SerializationInfo info, ref StreamingContext context) // Noncompliant
+        {
+            Name = info.GetString("Name") ?? string.Empty;
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+    }
+
+    [Serializable]
+    public class DeserializationCtorValidatesNextToByRefCtor : ISerializable
+    {
+        public string Name { get; }
+
+        public DeserializationCtorValidatesNextToByRefCtor(string name)
+        {
+            Name = name ?? string.Empty;
+        }
+
+        protected DeserializationCtorValidatesNextToByRefCtor(SerializationInfo info, StreamingContext context)
+        {
+            Name = info.GetString("Name") ?? string.Empty;
+        }
+
+        protected DeserializationCtorValidatesNextToByRefCtor(SerializationInfo info, ref StreamingContext context)
+        {
+            Name = info.GetString("Name") ?? string.Empty;
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+    }
+
+    [Serializable]
+    public class OuterClassWithNestedStruct : ISerializable
+    {
+        public string Name { get; }
+
+        public OuterClassWithNestedStruct(string name) // Noncompliant
+        {
+            Name = name ?? string.Empty;
+        }
+
+        protected OuterClassWithNestedStruct(SerializationInfo info, StreamingContext context)
+        {
+            Name = info.GetString("Name");
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+
+        [Serializable]
+        public struct NestedStruct : ISerializable
+        {
+            public string Name { get; }
+
+            public NestedStruct(string name)
+            {
+                Name = name ?? string.Empty;
+            }
+
+            private NestedStruct(SerializationInfo info, StreamingContext context)
+            {
+                Name = info.GetString("Name") ?? string.Empty;
+            }
+
+            public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+        }
+    }
+
+    [Serializable]
+    public struct OuterStructWithNestedClass : ISerializable
+    {
+        public string Name { get; }
+
+        public OuterStructWithNestedClass(string name)
+        {
+            Name = name ?? string.Empty;
+        }
+
+        private OuterStructWithNestedClass(SerializationInfo info, StreamingContext context)
+        {
+            Name = info.GetString("Name") ?? string.Empty;
+        }
+
+        public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+
+        [Serializable]
+        public class NestedClass : ISerializable
+        {
+            public string Name { get; }
+
+            public NestedClass(string name) // Noncompliant
+            {
+                Name = name ?? string.Empty;
+            }
+
+            protected NestedClass(SerializationInfo info, StreamingContext context)
+            {
+                Name = info.GetString("Name");
+            }
+
+            public void GetObjectData(SerializationInfo info, StreamingContext context) { }
+        }
+    }
 }

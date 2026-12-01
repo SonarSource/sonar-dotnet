@@ -122,7 +122,7 @@ public sealed class InsecureDeserialization : SonarDiagnosticAnalyzer
             constructorsInfo.Where(predicate);
 
         public bool HasDeserializationCtorWithConditionalStatements() =>
-            DeserializationConstructor() is { HasConditionalConstructs: true };
+            constructorsInfo.Any(x => x is { IsDeserializationConstructor: true, HasConditionalConstructs: true });
 
         public override void VisitConstructorDeclaration(ConstructorDeclarationSyntax node)
         {
@@ -163,15 +163,8 @@ public sealed class InsecureDeserialization : SonarDiagnosticAnalyzer
             return conditionalsWalker.HasParametersUsedInConditionalConstructs;
         }
 
-        private ConstructorInfo DeserializationConstructor() =>
-            constructorsInfo.SingleOrDefault(x => x.IsDeserializationConstructor);
-
-        private bool IsDeserializationConstructor(BaseMethodDeclarationSyntax declaration) =>
-            // A deserialization ctor has the following parameters: (SerializationInfo information, StreamingContext context)
-            // See https://docs.microsoft.com/en-us/dotnet/api/system.runtime.serialization.iserializable?view=netcore-3.1#remarks
-            declaration.ParameterList.Parameters.Count == 2
-            && declaration.ParameterList.Parameters[0].IsDeclarationKnownType(KnownType.System_Runtime_Serialization_SerializationInfo, model)
-            && declaration.ParameterList.Parameters[1].IsDeclarationKnownType(KnownType.System_Runtime_Serialization_StreamingContext, model);
+        private bool IsDeserializationConstructor(ConstructorDeclarationSyntax declaration) =>
+            model.GetDeclaredSymbol(declaration).IsSerializationConstructor();
 
         private static ImmutableArray<ISymbol> ConstructorParameterSymbols(BaseMethodDeclarationSyntax node, SemanticModel model) =>
             node.ParameterList.Parameters

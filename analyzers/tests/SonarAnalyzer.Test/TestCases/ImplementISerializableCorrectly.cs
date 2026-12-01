@@ -297,4 +297,23 @@ namespace Tests.Diagnostics
         //        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Secondary {{Call 'base(SerializationInfo, StreamingContext)' on the serialization constructor.}}
         { }
     }
+
+    // https://sonarsource.atlassian.net/browse/NET-5267
+    [Serializable]
+    public class OnlyByRefSerializationCtor : ISerializable
+    //           ^^^^^^^^^^^^^^^^^^^^^^^^^^ Noncompliant
+    //     ^^^^^                            Secondary@-1 {{Add a 'protected' constructor 'OnlyByRefSerializationCtor(SerializationInfo, StreamingContext)'.}}
+    {
+        public OnlyByRefSerializationCtor() { }
+        protected OnlyByRefSerializationCtor(SerializationInfo info, ref StreamingContext context) { }
+        public virtual void GetObjectData(SerializationInfo info, StreamingContext context) { }
+    }
+
+    [Serializable]
+    public class PublicByRefCtorBeforeSerializationCtor : ISerializable
+    {
+        public PublicByRefCtorBeforeSerializationCtor(SerializationInfo info, ref StreamingContext context) { }
+        protected PublicByRefCtorBeforeSerializationCtor(SerializationInfo info, StreamingContext context) { }
+        public virtual void GetObjectData(SerializationInfo info, StreamingContext context) { }
+    }
 }

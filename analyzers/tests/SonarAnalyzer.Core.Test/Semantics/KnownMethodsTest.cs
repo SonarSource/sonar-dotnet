@@ -53,6 +53,24 @@ public class KnownMethodsTest
         KnownMethods.IsSerializationConstructor(null).Should().BeFalse();
 
     [TestMethod]
+    [DataRow("SerializationInfo info, StreamingContext context", true)]
+    [DataRow("SerializationInfo info, ref StreamingContext context", false)]
+    [DataRow("SerializationInfo info, in StreamingContext context", false)]
+    [DataRow("SerializationInfo info, ref readonly StreamingContext context", false)]
+    [DataRow("ref SerializationInfo info, StreamingContext context", false)]
+    public void IsSerializationConstructor_RequiresByValueParameters(string parameters, bool expected)
+    {
+        var snippet = new SnippetCompiler($$"""
+            using System.Runtime.Serialization;
+            public class Sample
+            {
+                public Sample({{parameters}}) { }
+            }
+            """);
+        snippet.TypeByMetadataName("Sample").Constructors.Single().IsSerializationConstructor().Should().Be(expected);
+    }
+
+    [TestMethod]
     public void IsArrayClone_Null_ShouldBeFalse() =>
         KnownMethods.IsArrayClone(null).Should().BeFalse();
 
