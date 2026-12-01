@@ -361,3 +361,29 @@ public class LookalikeMethodCases
         }
     }
 }
+
+// ─── Static local functions and static lambdas ──────────────────────────────────────────────────────────────────────────
+// The token of the enclosing member is reported although a static local function or lambda cannot capture it. The same limitation as S8949 has; the rule description explains how to fix it by adding a parameter.
+
+public class StaticLocalFunctionCases
+{
+    public async Task Method(CancellationToken token) // Secondary [local, lambda]
+    {
+        static async Task StaticLocal()
+        {
+            await foreach (var item in Producer.GetItemsAsync()) // Noncompliant [local]
+            {
+            }
+        }
+
+        Func<Task> staticLambda = static async () =>
+        {
+            await foreach (var item in Producer.GetItemsAsync()) // Noncompliant [lambda]
+            {
+            }
+        };
+
+        await StaticLocal();
+        await staticLambda();
+    }
+}
