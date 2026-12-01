@@ -443,6 +443,17 @@ namespace Tests.Diagnostics
         }
     }
 
+    public class CapturedKeySize
+    {
+        private int size = 512;
+
+        public void Method()
+        {
+            size = 4096;
+            Action action = () => new RSACryptoServiceProvider(size); // Compliant - the captured variable resolves to the assignment, not to the field initializer
+        }
+    }
+
     public class CustomCryptography : RSA
     {
         public void UseCompliantKeyLength()

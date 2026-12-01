@@ -61,4 +61,8 @@ public class VisualBasicAssignmentFinder : AssignmentFinder
                        SyntaxKind.DoLoopWhileBlock,
                        SyntaxKind.DoUntilLoopBlock,
                        SyntaxKind.DoWhileLoopBlock);
+
+    protected override bool IsShadowedByParameter(SyntaxNode node, string identifierName) =>
+        node is LambdaExpressionSyntax lambda
+        && lambda.SubOrFunctionHeader.ParameterList?.Parameters.Any(x => identifierName.Equals(x.Identifier.Identifier.ValueText, StringComparison.OrdinalIgnoreCase)) is true;
 }

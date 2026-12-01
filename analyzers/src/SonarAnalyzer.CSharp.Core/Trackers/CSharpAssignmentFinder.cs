@@ -67,6 +67,11 @@ public class CSharpAssignmentFinder : AssignmentFinder
     protected override bool IsLoop(SyntaxNode node) =>
         node?.Kind() is SyntaxKind.ForStatement or SyntaxKind.ForEachStatement or SyntaxKind.WhileStatement or SyntaxKind.DoStatement;
 
+    protected override bool IsShadowedByParameter(SyntaxNode node, string identifierName) =>
+        node is SimpleLambdaExpressionSyntax simpleLambda
+            ? simpleLambda.Parameter.Identifier.ValueText == identifierName
+            : node.ParameterList()?.Parameters.Any(x => x.Identifier.ValueText == identifierName) is true;
+
     /// <summary>
     /// If <paramref name="identifierName"/> is mutated inside <paramref name="mutation"/> then
     /// the expression representing the new value is returned. The returned expression might be

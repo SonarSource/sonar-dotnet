@@ -57,6 +57,12 @@ namespace Tests.Diagnostics
             command.CommandText = constQuery;
         }
 
+        public void MicrosoftDataSqlClient_VariableCapturedByLambda(SqlConnection connection, string userInput)
+        {
+            string query = $"SELECT * FROM table WHERE id = '{userInput}'"; // Secondary [captured]
+            System.Action action = () => new SqlCommand(query, connection); // Noncompliant [captured]
+        }
+
         public void MicrosoftDataSqlClient_AssignmentStatement(SqlConnection connection, string userInput)
         {
             string localQuery;

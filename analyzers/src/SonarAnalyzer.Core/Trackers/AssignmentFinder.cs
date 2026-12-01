@@ -23,13 +23,25 @@ public abstract class AssignmentFinder
     protected abstract bool IsAssignmentToIdentifier(SyntaxNode node, string identifierName, bool anyAssignmentKind, out SyntaxNode rightExpression);
     protected abstract bool IsIdentifierDeclaration(SyntaxNode node, string identifierName, out SyntaxNode initializer);
     protected abstract bool IsLoop(SyntaxNode node);
+    protected abstract bool IsShadowedByParameter(SyntaxNode node, string identifierName);
     protected abstract SyntaxNode GetTopMostContainingMethod(SyntaxNode node);
 
+    /// <summary>
+    /// A cheap, name-based estimate for simple linear code. Assignments (including deconstruction), '++'/'--', address-of and 'ref'/'out' arguments before the use are taken into account.
+    /// Writes after the use, writes through aliases and shadowing by non-parameter declarations (foreach, pattern, 'out var', catch) are not seen, see NET-5274.
+    /// A variable captured by a lambda or local function is assumed not to change between the creation of the function and its use.
+    /// </summary>
     public PrecedingAssignment FindLinearPrecedingAssignment(string identifierName, SyntaxNode current)
     {
         var method = GetTopMostContainingMethod(current);
         while (current != method && current?.Parent is not null)
         {
+            // A parameter of the enclosing lambda or local function that shadows the name is an unrelated symbol, its value comes from the caller.
+            if (IsShadowedByParameter(current, identifierName))
+            {
+                return PrecedingAssignment.None.Instance;
+            }
+
             if (IsLoop(current) && ContainsNestedAssignmentToIdentifier(current))
             {
                 return PrecedingAssignment.Uncertain.Instance; // There's assignment inside this loop, value can be altered by each iteration
