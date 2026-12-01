@@ -131,6 +131,6 @@ public class TargetTypedNew
     public void Method()
     {
         _ = new TargetTypedNew("", null, null); // Noncompliant
-        TargetTypedNew target = new("", null, null); // FN NET-4937
+        TargetTypedNew target = new("", null, null); // Noncompliant NET-4937
     }
 }

@@ -28,17 +28,13 @@ public sealed class InvocationResolvesToOverrideWithParams : SonarDiagnosticAnal
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterNodeAction(
-            c =>
-            {
-                var node = c.Node;
-                var argumentList = (node as InvocationExpressionSyntax)?.ArgumentList
-                                    ?? ((ObjectCreationExpressionSyntax)node).ArgumentList;
-                CheckCall(c, node, argumentList);
-            },
+            c => CheckCall(c, c.Node, c.Node.ArgumentList()),
             SyntaxKind.InvocationExpression,
-            SyntaxKind.ObjectCreationExpression);
+            SyntaxKind.ObjectCreationExpression,
+            SyntaxKindEx.ImplicitObjectCreationExpression,
+            SyntaxKindEx.WithElement);
 
-    private static void CheckCall(SonarSyntaxNodeReportingContext context, SyntaxNode node, ArgumentListSyntax argumentList)
+    private static void CheckCall(SonarSyntaxNodeReportingContext context, SyntaxNode node, BaseArgumentListSyntax argumentList)
     {
         if (argumentList is { Arguments.Count: > 0 }
             && context.Model.GetSymbolInfo(node).Symbol is IMethodSymbol method
@@ -57,7 +53,7 @@ public sealed class InvocationResolvesToOverrideWithParams : SonarDiagnosticAnal
             && MethodAccessibleWithinType(method, context.ContainingSymbol.ContainingType);
     }
 
-    private static ITypeSymbol[] ArgumentTypes(SonarSyntaxNodeReportingContext context, ArgumentListSyntax argumentList) =>
+    private static ITypeSymbol[] ArgumentTypes(SonarSyntaxNodeReportingContext context, BaseArgumentListSyntax argumentList) =>
         argumentList.Arguments
             .Select(x => context.Model.GetTypeInfo(x.Expression))
             .Select(x => x.Type ?? x.ConvertedType) // Action and Func won't always resolve properly with Type
@@ -69,7 +65,7 @@ public sealed class InvocationResolvesToOverrideWithParams : SonarDiagnosticAnal
             .OfType<IMethodSymbol>()
             .Where(x => !x.IsVararg && x.MethodKind == method.MethodKind && !x.Equals(method) && x.Parameters.Any() && !x.Parameters.Last().IsParams);
 
-    private static bool IsInvocationWithExplicitArray(ArgumentListSyntax argumentList, IMethodSymbol invokedMethodSymbol, SemanticModel semanticModel)
+    private static bool IsInvocationWithExplicitArray(BaseArgumentListSyntax argumentList, IMethodSymbol invokedMethodSymbol, SemanticModel model)
     {
         var lookup = new CSharpMethodParameterLookup(argumentList, invokedMethodSymbol);
         var parameters = argumentList.Arguments.Select(Valid).ToArray();
@@ -77,12 +73,12 @@ public sealed class InvocationResolvesToOverrideWithParams : SonarDiagnosticAnal
 
         IParameterSymbol Valid(ArgumentSyntax argument) =>
             lookup.TryGetSymbol(argument, out var parameter)
-            && (!parameter.IsParams || semanticModel.GetTypeInfo(argument.Expression).Type is IArrayTypeSymbol)
+            && (!parameter.IsParams || model.GetTypeInfo(argument.Expression).Type is IArrayTypeSymbol)
                 ? parameter
                 : null;
     }
 
-    private static bool ArgumentsMatchParameters(ArgumentListSyntax argumentList, ITypeSymbol[] argumentTypes, IMethodSymbol possibleOtherMethod, SemanticModel semanticModel)
+    private static bool ArgumentsMatchParameters(BaseArgumentListSyntax argumentList, ITypeSymbol[] argumentTypes, IMethodSymbol possibleOtherMethod, SemanticModel model)
     {
         var lookup = new CSharpMethodParameterLookup(argumentList, possibleOtherMethod);
         var parameters = argumentList.Arguments.Select((argument, index) => Valid(argument, argumentTypes[index])).ToArray();
@@ -90,7 +86,7 @@ public sealed class InvocationResolvesToOverrideWithParams : SonarDiagnosticAnal
 
         IParameterSymbol Valid(ArgumentSyntax argument, ITypeSymbol type) =>
             lookup.TryGetSymbol(argument, out var parameter)
-            && ((type is INamedTypeSymbol && semanticModel.ClassifyConversion(argument.Expression, parameter.Type).IsImplicit)
+            && ((type is INamedTypeSymbol && model.ClassifyConversion(argument.Expression, parameter.Type).IsImplicit)
                 || (type is not INamedTypeSymbol && parameter.Type.IsReferenceType))
                 ? parameter
                 : null;

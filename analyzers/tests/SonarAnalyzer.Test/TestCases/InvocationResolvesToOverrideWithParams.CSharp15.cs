@@ -16,6 +16,6 @@ public class CollectionWithArguments : IEnumerable<int>
     public void Method()
     {
         _ = new CollectionWithArguments("", null, null); // Noncompliant
-        CollectionWithArguments collection = [with("", null, null), 1]; // FN NET-4937
+        CollectionWithArguments collection = [with("", null, null), 1]; // Noncompliant NET-4937
     }
 }
