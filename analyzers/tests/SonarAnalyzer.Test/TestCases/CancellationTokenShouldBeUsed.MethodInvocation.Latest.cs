@@ -146,31 +146,31 @@ public class AlreadyConfiguredWithCancellationCases
         }
     }
 
-    public async Task Noncompliant_UndecoratedProducer_WithCancellationDoesNotWireAnything(CancellationToken token) // Secondary
+    public async Task Compliant_UndecoratedProducer_WithCancellation(CancellationToken token)
     {
-        // CS8425 on the declaration is a different signal at a different location; WithCancellation here is a confirmed no-op (probed at runtime).
-        await foreach (var item in GetItemsAsyncUndecorated().WithCancellation(token)) // Noncompliant {{Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+        // Whether WithCancellation takes effect is the producer's business (the attribute is not even visible in reference assemblies), S8949 does not look at it. CS8425 on the declaration is a different signal.
+        await foreach (var item in GetItemsAsyncUndecorated().WithCancellation(token)) // Compliant NET-5211
         {
         }
     }
 
-    // A non-iterator (no 'yield') wrapper can never carry [EnumeratorCancellation] - its body runs eagerly, before any later WithCancellation.
+    // A non-iterator wrapper around an [EnumeratorCancellation] iterator: the chained token reaches the inner iterator through GetAsyncEnumerator.
     public static IAsyncEnumerable<int> AcquireStream(CancellationToken token = default) => GetItemsAsync(token);
 
-    public async Task Noncompliant_NonIteratorWrapper_EagerBodyNeverSeesTheChainedToken(CancellationToken token) // Secondary
+    public async Task Compliant_NonIteratorWrapper_WithCancellation(CancellationToken token)
     {
-        await foreach (var item in AcquireStream().WithCancellation(token)) // Noncompliant {{Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+        await foreach (var item in AcquireStream().WithCancellation(token)) // Compliant NET-5211
         {
         }
     }
 
-    // Separate overloads, not a default parameter: the attribute lives on a sibling that never runs for this call - must check the resolved overload, not the method group.
+    // Separate overloads: the attribute lives on a sibling. S8949 does not look at the attribute, so the chained WithCancellation is honored for either overload.
     public static async IAsyncEnumerable<int> GetItemsOverloaded() { yield return 1; await Task.Yield(); }
     public static async IAsyncEnumerable<int> GetItemsOverloaded([EnumeratorCancellation] CancellationToken token) { yield return 1; await Task.Yield(); }
 
-    public async Task Noncompliant_SeparateOverload_SiblingAttributeDoesNotApply(CancellationToken token) // Secondary
+    public async Task Compliant_SeparateOverload_WithCancellation(CancellationToken token)
     {
-        await foreach (var item in GetItemsOverloaded().WithCancellation(token)) // Noncompliant {{Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+        await foreach (var item in GetItemsOverloaded().WithCancellation(token)) // Compliant NET-5211
         {
         }
     }

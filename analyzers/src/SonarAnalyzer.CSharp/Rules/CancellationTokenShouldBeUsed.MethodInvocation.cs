@@ -40,7 +40,7 @@ public sealed partial class CancellationTokenShouldBeUsed
     {
         var invocation = (InvocationExpressionSyntax)nodeContext.Node;
         if (nodeContext.Model.GetSymbolInfo(invocation, nodeContext.Cancel).Symbol is IMethodSymbol method
-            && !IsAlreadyConfiguredWithCancellation(nodeContext.Model, invocation, method, nodeContext.Cancel))
+            && !IsAlreadyConfiguredWithCancellation(nodeContext.Model, invocation, nodeContext.Cancel))
         {
             if (HasCancellationTokenArgument(nodeContext, invocation, method, ctSource))
             {
@@ -92,15 +92,10 @@ public sealed partial class CancellationTokenShouldBeUsed
             [ctSource.DeclarationToken?.ToSecondaryLocation()],
             string.Format(messageFormat, ctSource.Expression));
 
-    // Already configured via .WithCancellation(...)/.ConfigureAwait(...)/.ToBlockingEnumerable(...) further down the chain, only if every CT parameter is attributed - see S9426's AnalyzeAwaitForEach.
-    private static bool IsAlreadyConfiguredWithCancellation(SemanticModel model, InvocationExpressionSyntax invocation, IMethodSymbol method, CancellationToken cancel)
+    // Already configured via .WithCancellation(...)/.ConfigureAwait(...)/.ToBlockingEnumerable(...) further down the chain.
+    // [EnumeratorCancellation] is deliberately not checked: reference assemblies do not contain it and a call site never needs it, so whether the token takes effect is the producer's business.
+    private static bool IsAlreadyConfiguredWithCancellation(SemanticModel model, InvocationExpressionSyntax invocation, CancellationToken cancel)
     {
-        var ctParameters = method.Parameters.Where(x => x.Type.NullableUnderlyingTypeOrSelf().Is(KnownType.System_Threading_CancellationToken)).ToList();
-        if (ctParameters.Count == 0 || ctParameters.Any(x => !x.HasAttribute(KnownType.System_Runtime_CompilerServices_EnumeratorCancellationAttribute)))
-        {
-            return false;
-        }
-
         var current = invocation;
         while (OuterInvocation(current) is { } outerInvocation
             && model.GetSymbolInfo(outerInvocation, cancel).Symbol is IMethodSymbol outerMethod

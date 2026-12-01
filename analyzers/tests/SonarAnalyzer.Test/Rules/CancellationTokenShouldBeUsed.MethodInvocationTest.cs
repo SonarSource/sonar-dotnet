@@ -79,6 +79,52 @@ public class CancellationTokenShouldBeUsedMethodInvocationTest
     public void CancellationTokenShouldBeUsed_Latest_CS() =>
         builderLatest.AddPaths("CancellationTokenShouldBeUsed.MethodInvocation.Latest.cs").Verify();
 
+#if NET // IAsyncEnumerable is not available in the net48 references
+
+    // A producer from a reference assembly doesn't show [EnumeratorCancellation] (reference assemblies strip it), so a chained WithCancellation must be assumed to take effect.
+    [TestMethod]
+    public void CancellationTokenShouldBeUsed_MetadataProducer_WithCancellation()
+    {
+        var library = TestCompiler.CompileToReferenceCS("""
+            using System.Collections.Generic;
+            using System.Threading;
+            public static class Lib
+            {
+                public static IAsyncEnumerable<int> Items(CancellationToken token = default) => null;
+            }
+            """);
+        builderLatest
+            .AddReferences([library])
+            .AddSnippet("""
+                using System.Collections.Generic;
+                using System.Threading;
+                using System.Threading.Tasks;
+                public class C
+                {
+                    public async Task Compliant_WithCancellation(CancellationToken token)
+                    {
+                        await foreach (var item in Lib.Items().WithCancellation(token)) { }                      // Compliant
+                        await foreach (var item in Lib.Items().WithCancellation(token).ConfigureAwait(false)) { } // Compliant
+                    }
+
+                    public async Task Noncompliant_NotConfigured(CancellationToken token) // Secondary
+                    {
+                        await foreach (var item in Lib.Items()) { } // Noncompliant
+                    }
+
+                    public async Task Noncompliant_WithCancellationDefault(CancellationToken token) // Secondary [items, withCancellation]
+                    {
+                        await foreach (var item in Lib.Items().WithCancellation(default)) { }
+                        //                             ^^^^^ Noncompliant [items]
+                        //                                     ^^^^^^^^^^^^^^^^ Noncompliant@-1 [withCancellation]
+                    }
+                }
+                """)
+            .Verify();
+    }
+
+#endif
+
     // ─── Noncompliant: member CT sources (field / property) ──────────────────
     // Secondary location points to the member declaration line of the snippet.
     [TestMethod]
