@@ -73,6 +73,49 @@ public static class ITypeSymbolExtensions
             }
         }
 
+        /// <summary>
+        /// The type itself, plus, for a type parameter, all types it is constrained to (transitively).
+        /// Depth-first, in declaration order, without duplicates.
+        /// Needed because Roslyn exposes neither <c>BaseType</c> nor <c>AllInterfaces</c> for type parameters.
+        /// </summary>
+        public IEnumerable<ITypeSymbol> SelfAndTransitiveConstraintTypes
+        {
+            get
+            {
+                if (symbol is null)
+                {
+                    yield break;
+                }
+
+                if (symbol is not ITypeParameterSymbol)
+                {
+                    yield return symbol;
+                    yield break;
+                }
+
+                var visited = new HashSet<ITypeSymbol>();
+                var pending = new Stack<ITypeSymbol>();
+                pending.Push(symbol);
+                while (pending.Count > 0)
+                {
+                    var current = pending.Pop();
+                    if (!visited.Add(current))
+                    {
+                        continue;
+                    }
+
+                    yield return current;
+                    if (current is ITypeParameterSymbol typeParameter)
+                    {
+                        foreach (var constraintType in typeParameter.ConstraintTypes.Reverse())  // Reverse to visit them in declaration order
+                        {
+                            pending.Push(constraintType);
+                        }
+                    }
+                }
+            }
+        }
+
         public bool Is(TypeKind typeKind) =>
             symbol?.TypeKind == typeKind;
 
@@ -205,6 +248,50 @@ public static class ITypeSymbolExtensions
         public bool DerivesOrImplementsAny(ImmutableArray<KnownType> baseTypes) =>
             symbol.ImplementsAny(baseTypes) || symbol.DerivesFromAny(baseTypes);
 
+        /// <summary>
+        /// True if the predicate holds for the type or any type nested in it: array elements, pointed-at types,
+        /// type arguments (tuple elements included), containing types and function pointer signatures.
+        /// Does not look into type parameter constraints, base types or interfaces.
+        /// </summary>
+        public bool AnyStructuralType(Func<ITypeSymbol, bool> predicate) =>
+            symbol is not null
+            && (predicate(symbol)
+                || symbol switch
+                {
+                    IArrayTypeSymbol array => array.ElementType.AnyStructuralType(predicate),
+                    IPointerTypeSymbol pointer => pointer.PointedAtType.AnyStructuralType(predicate),
+                    INamedTypeSymbol named => StructuralTypeArguments(named).Any(x => x.AnyStructuralType(predicate)) || named.ContainingType.AnyStructuralType(predicate),
+                    { TypeKind: TypeKindEx.FunctionPointer } => FunctionPointerTypes(symbol).Any(x => x.AnyStructuralType(predicate)),
+                    _ => false,
+                });
+
+        /// <summary>
+        /// True if the type parameter appears anywhere in the type, see <see cref="AnyStructuralType"/>.
+        /// Compared with <c>Equals</c>, so a constructed member's type parameter differs from the one on its <c>OriginalDefinition</c>.
+        /// </summary>
+        public bool ContainsTypeParameter(ITypeParameterSymbol typeParameter) =>
+            symbol.AnyStructuralType(x => x.Equals(typeParameter));
+
+        /// <summary>
+        /// True if both types have the same structure. Type parameters are compared with <paramref name="typeParametersMatch"/>
+        /// (see <see cref="TypeParameterEquivalence"/>); everything else by symbol equality or recursively. Function pointers also need the same ref kinds.
+        /// Ignores tuple element names, nullable annotations and function pointer calling conventions.
+        /// Error types only match themselves.
+        /// </summary>
+        public bool IsStructurallyEquivalentTo(ITypeSymbol other, TypeParameterEquivalence.Match typeParametersMatch) =>
+            symbol is null || other is null
+                ? symbol is null && other is null
+                : symbol.Equals(other)
+                    || symbol switch
+                    {
+                        ITypeParameterSymbol x => other is ITypeParameterSymbol y && typeParametersMatch(x, y),
+                        IArrayTypeSymbol x => other is IArrayTypeSymbol y && x.Rank == y.Rank && x.ElementType.IsStructurallyEquivalentTo(y.ElementType, typeParametersMatch),
+                        IPointerTypeSymbol x => other is IPointerTypeSymbol y && x.PointedAtType.IsStructurallyEquivalentTo(y.PointedAtType, typeParametersMatch),
+                        INamedTypeSymbol { TypeKind: not TypeKind.Error } x => other is INamedTypeSymbol y && AreStructurallyEquivalent(x, y, typeParametersMatch),
+                        { TypeKind: TypeKindEx.FunctionPointer } x => other.TypeKind == TypeKindEx.FunctionPointer && AreFunctionPointersEquivalent(x, other, typeParametersMatch),
+                        _ => false,
+                    };
+
         private bool Implements(ISymbol type) =>
             symbol is not null
             && symbol.AllInterfaces.Any(x => type.IsDefinition ? x.OriginalDefinition.Equals(type) : x.Equals(type));
@@ -225,6 +312,43 @@ public static class ITypeSymbolExtensions
                 ITypeSymbol x => x,
                 _ => null,
             };
+    }
+
+    // Parameter types in order, then the return type, like the type arguments of the function pointer.
+    private static IEnumerable<ITypeSymbol> FunctionPointerTypes(ITypeSymbol functionPointer)
+    {
+        var signature = IFunctionPointerTypeSymbolWrapper.From(functionPointer).Signature;
+        return signature.Parameters.Select(x => x.Type).Append(signature.ReturnType);
+    }
+
+    private static bool AreFunctionPointersEquivalent(ITypeSymbol first, ITypeSymbol second, TypeParameterEquivalence.Match typeParametersMatch)
+    {
+        var firstSignature = IFunctionPointerTypeSymbolWrapper.From(first).Signature;
+        var secondSignature = IFunctionPointerTypeSymbolWrapper.From(second).Signature;
+        return firstSignature.Parameters.Length == secondSignature.Parameters.Length
+            && firstSignature.RefKind == secondSignature.RefKind
+            && firstSignature.ReturnType.IsStructurallyEquivalentTo(secondSignature.ReturnType, typeParametersMatch)
+            && firstSignature.Parameters.Zip(secondSignature.Parameters, (a, b) => a.RefKind == b.RefKind && a.Type.IsStructurallyEquivalentTo(b.Type, typeParametersMatch)).All(x => x);
+    }
+
+    // Tuples are their own OriginalDefinition in VB and expose their element types instead of type arguments there.
+    private static ImmutableArray<ITypeSymbol> StructuralTypeArguments(INamedTypeSymbol named) =>
+        named.IsTupleType
+            ? named.TupleElements.Select(x => x.Type).ToImmutableArray()
+            : named.TypeArguments;
+
+    private static bool AreStructurallyEquivalent(INamedTypeSymbol first, INamedTypeSymbol second, TypeParameterEquivalence.Match typeParametersMatch)
+    {
+        if (first.IsTupleType != second.IsTupleType || (!first.IsTupleType && !first.OriginalDefinition.Equals(second.OriginalDefinition)))
+        {
+            return false;
+        }
+
+        var firstArguments = StructuralTypeArguments(first);
+        var secondArguments = StructuralTypeArguments(second);
+        return firstArguments.Length == secondArguments.Length
+            && firstArguments.Zip(secondArguments, (a, b) => a.IsStructurallyEquivalentTo(b, typeParametersMatch)).All(x => x)
+            && first.ContainingType.IsStructurallyEquivalentTo(second.ContainingType, typeParametersMatch);
     }
 
     private static ITypeSymbol NullableTypeArgument(ITypeSymbol type) =>
