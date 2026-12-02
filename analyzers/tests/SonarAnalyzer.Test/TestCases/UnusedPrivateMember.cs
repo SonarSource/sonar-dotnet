@@ -463,7 +463,7 @@ public sealed class PublicClass : IPublicInterface
 
 class DictionaryWrapper
 {
-    private readonly Dictionary<string, object> lookup = [];
+    private readonly Dictionary<string, object> lookup = new Dictionary<string, object>();
 
     public object this[string key]
     {

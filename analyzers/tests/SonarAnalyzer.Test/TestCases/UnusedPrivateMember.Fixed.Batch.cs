@@ -370,6 +370,32 @@ public sealed class PublicClass : IPublicInterface
     }
 }
 
+class DictionaryWrapper
+{
+    private readonly Dictionary<string, object> lookup = new Dictionary<string, object>();
+
+    public object this[string key]
+    {
+        get
+        {
+            if (!lookup.TryGetValue(key, out var value))
+            {
+                value = new object();
+                lookup[key] = value;
+            }
+            return value;
+        }
+        private set => lookup[key] = value; // Compliant: The setter is used by Load().
+    }
+
+    public static DictionaryWrapper Load()
+    {
+        var collection = new DictionaryWrapper();
+        collection["answer"] = 42;
+        return collection;
+    }
+}
+
 // https://github.com/SonarSource/sonar-dotnet/issues/8342
 class Repro_8342
 {
