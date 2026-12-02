@@ -33,4 +33,11 @@ public class ArgumentSpecifiedForCallerInfoParameterTest
         builder.AddPaths("ArgumentSpecifiedForCallerInfoParameter.Latest.cs")
             .WithOptions(LanguageOptions.CSharpLatest)
             .Verify();
+
+    [TestMethod]
+    public void ArgumentSpecifiedForCallerInfoParameter_CodeFix() =>
+        builder.WithCodeFix<ArgumentSpecifiedForCallerInfoParameterCodeFix>()
+            .AddPaths("ArgumentSpecifiedForCallerInfoParameter.ToFix.cs")
+            .WithCodeFixedPaths("ArgumentSpecifiedForCallerInfoParameter.Fixed.cs")
+            .VerifyCodeFix();
 }

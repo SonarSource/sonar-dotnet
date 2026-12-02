@@ -20,7 +20,7 @@ namespace SonarAnalyzer.CSharp.Rules;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ArgumentSpecifiedForCallerInfoParameter : SonarDiagnosticAnalyzer
 {
-    private const string DiagnosticId = "S3236";
+    internal const string DiagnosticId = "S3236";
     private const string MessageFormat = "Remove this argument from the method call; it hides the caller information.";
 
     private static readonly ImmutableArray<KnownType> CallerInfoAttributesToReportOn =
