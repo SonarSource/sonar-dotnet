@@ -523,10 +523,10 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
 
     private void TryStoreExtensionIndexerUsage(ExpressionSyntax node)
     {
-        if (hasExtensionBlockIndexers)
+        if (hasIndexers || hasExtensionBlockIndexers)
         {
             var symbols = Symbols(node);
-            if (symbols.Any(IsExtensionBlockIndexer))
+            if (symbols.Any(x => x is IPropertySymbol { IsIndexer: true }))
             {
                 StoreIndexerUsage(node, symbols);
             }

@@ -372,20 +372,10 @@ public sealed class PublicClass : IPublicInterface
 
 class DictionaryWrapper
 {
-    private readonly Dictionary<string, object> lookup = new Dictionary<string, object>();
-
     public object this[string key]
     {
-        get
-        {
-            if (!lookup.TryGetValue(key, out var value))
-            {
-                value = new object();
-                lookup[key] = value;
-            }
-            return value;
-        }
-        private set => lookup[key] = value; // Compliant: The setter is used by Load().
+        get => null;
+        private set { } // Compliant: The setter is used by Load().
     }
 
     public static DictionaryWrapper Load()
@@ -394,6 +384,18 @@ class DictionaryWrapper
         collection["answer"] = 42;
         return collection;
     }
+}
+
+class DictionaryWrapperInitializer
+{
+    public object this[string key]
+    {
+        get => null;
+        private set { } // Compliant: The setter is used by Create().
+    }
+
+    public static DictionaryWrapperInitializer Create() =>
+        new DictionaryWrapperInitializer { ["answer"] = 42 };
 }
 
 // https://github.com/SonarSource/sonar-dotnet/issues/8342
