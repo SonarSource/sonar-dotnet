@@ -411,7 +411,43 @@ namespace CSharp15
         } = Make() ? 1 : 2;                                                     // Secondary {{+1}}
     }
 
-    public class MissedPrimaryCtorBase(bool f) : ProbeBase(f ? 1 : 2)           // FN NET-5301 (primary constructor base-call arguments are not analyzed)
+    public class ComplexPrimaryCtorBase(bool f) : ProbeBase(f ? 1 : 2)  // Noncompliant {{Refactor this primary constructor to reduce its Cognitive Complexity from 1 to the 0 allowed.}} - NET-5301
+                                                                        // Secondary@-1 {{+1}}
     {
     }
+
+    public class SimplePrimaryCtorBase(int i) : ProbeBase(i)
+    {
+    }
+
+    public class NestedPrimaryCtorBase(bool a, bool b) : ProbeBase(a    // Noncompliant {{Refactor this primary constructor to reduce its Cognitive Complexity from 3 to the 0 allowed.}} - NET-5301
+        ? (b                                                            // Secondary {{+1}}
+            ? 1                                                         // Secondary {{+2 (incl 1 for nesting)}}
+            : 2)
+        : 3)
+    {
+    }
+
+    public class QualifiedPrimaryCtorBase(bool f) : CSharp15.ProbeBase(f ? 1 : 2)   // Noncompliant {{Refactor this primary constructor to reduce its Cognitive Complexity from 1 to the 0 allowed.}} - NET-5301
+                                                                                    // Secondary@-1 {{+1}}
+    {
+    }
+
+    public class GenericProbeBase<T> { public GenericProbeBase(T value) { } }
+
+    public class LambdaPrimaryCtorBase() : GenericProbeBase<Func<bool, int>>(x => x ? 1 : 2)    // Noncompliant {{Refactor this primary constructor to reduce its Cognitive Complexity from 2 to the 0 allowed.}} - NET-5301
+                                                                                                // Secondary@-1 {{+2 (incl 1 for nesting)}}
+    {
+    }
+
+    public class SimpleGenericPrimaryCtorBase(int i) : GenericProbeBase<int>(i)
+    {
+    }
+
+    public record RecordProbeBase(int X);
+
+    public record ComplexPrimaryRecordBase(bool F) : RecordProbeBase(F ? 1 : 2);    // Noncompliant {{Refactor this primary constructor to reduce its Cognitive Complexity from 1 to the 0 allowed.}} - NET-5301
+                                                                                    // Secondary@-1 {{+1}}
+
+    public record SimplePrimaryRecordBase(int I) : RecordProbeBase(I);
 }

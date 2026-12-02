@@ -84,6 +84,22 @@ public sealed class CognitiveComplexity : CognitiveComplexityBase<SyntaxKind>
                     Threshold),
             SyntaxKind.ConstructorDeclaration);
 
+        context.RegisterNodeAction(c =>
+            {
+                // Roslyn visits PrimaryConstructorBaseType twice, with the type and with the primary constructor as ContainingSymbol. Only the constructor one is analyzed.
+                if (!c.IsRedundantPrimaryConstructorBaseTypeContext())
+                {
+                    CheckComplexity<SyntaxNode>(
+                        c,
+                        x => x.ArgumentList(),
+                        DeclaringTypeIdentifierLocation,
+                        CSharpCognitiveComplexityMetric.GetComplexity,
+                        "primary constructor",
+                        Threshold);
+                }
+            },
+            SyntaxKindEx.PrimaryConstructorBaseType);
+
         context.RegisterNodeAction(
             c => CheckComplexity<DestructorDeclarationSyntax>(
                     c,
@@ -153,4 +169,7 @@ public sealed class CognitiveComplexity : CognitiveComplexityBase<SyntaxKind>
             },
             SyntaxKindEx.LocalFunctionStatement);
     }
+
+    private static Location DeclaringTypeIdentifierLocation(SyntaxNode primaryConstructorBaseType) =>
+        primaryConstructorBaseType.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>().Identifier.GetLocation();
 }
