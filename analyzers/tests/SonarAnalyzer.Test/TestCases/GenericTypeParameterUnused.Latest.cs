@@ -167,7 +167,58 @@ public closed record class Tree<T>; // Compliant NET-4811
 
 public record class Leaf<T>(T Value) : Tree<T>;
 
-public closed class ClosedClass<T>; // Compliant
+public closed class ClosedClass<T>; // Noncompliant {{'T' is not used in the class.}} NET-5091
+
+public closed class Result<TValue, TUnused>;                  // Noncompliant {{'TUnused' is not used in the class.}} NET-5091
+public sealed class Ok<TValue>(TValue Value) : Result<TValue, int>;
+
+public closed class Box<T>;                                   // Compliant, the derived type wraps its type parameter, so the closed type is skipped
+public sealed class ListBox<U> : Box<System.Collections.Generic.List<U>>;
+
+public closed class MixedBox<T>;                              // Compliant, one derived type forwards T
+public sealed class ConcreteMixedBox : MixedBox<int>;
+public sealed class ForwardingMixedBox<U> : MixedBox<U>;
+
+public class Outer<V>
+{
+    public V Value;
+    public sealed class Inner;
+}
+
+public closed class NestedBox<T>;                             // Compliant, the derived type wraps its type parameter in a nested type, so the closed type is skipped
+public sealed class NestedForwarding<U> : NestedBox<Outer<U>.Inner>;
+
+public closed class ArrayBox<T>;                              // Compliant, the derived type wraps its type parameter in an array, so the closed type is skipped
+public sealed class ArrayForwarding<U> : ArrayBox<U[]>;
+
+public closed class DynamicBox<T>;                            // Noncompliant {{'T' is not used in the class.}} NET-5091
+public sealed class DynamicDerived : DynamicBox<dynamic>;
+
+public closed class Hierarchy<T>;                             // Noncompliant {{'T' is not used in the class.}} NET-5091
+public class HierarchyMid : Hierarchy<int>;
+public sealed class HierarchyLeaf : HierarchyMid;
+
+public closed class PairList<A, B>;                           // FN, accepted: B is unused, but the wrapped derived type is not representable
+public sealed class WrapList<U> : PairList<System.Collections.Generic.List<U>, int>;
+
+public closed class PairArr<A, B>;                            // FN, accepted: same with an array element
+public sealed class WrapArr<U> : PairArr<U[], int>;
+
+public closed class PairNest<A, B>;                           // FN, accepted: same with a nested type of a generic type
+public sealed class WrapNest<U> : PairNest<Outer<U>.Inner, int>;
+
+public closed class Multi<A, B>;                              // FN, accepted: the plain derived type is listed, but the wrapped one makes the list incomplete
+public sealed class MultiPlain<U> : Multi<U, int>;
+public sealed class MultiWrapped<U> : Multi<System.Collections.Generic.List<U>, int>;
+
+public closed class Res<TValue, TUnused>;                     // FN, accepted: a derived type wraps TValue
+public sealed class OkWrapped<V> : Res<System.Collections.Generic.List<V>, int>;
+
+public closed class Single<T>;                                // Compliant
+public sealed class SingleWrapped<U> : Single<System.Collections.Generic.List<U>>;
+
+public closed class OtherSlot<A, B>;                          // Compliant, every type parameter is used
+public sealed class OtherSlotD<U, W> : OtherSlot<U, System.Collections.Generic.List<W>>;
 
 public partial union PartialUnionUsedInOtherPart<T>(Cat, Dog);  // Compliant, T is used in the other part
 

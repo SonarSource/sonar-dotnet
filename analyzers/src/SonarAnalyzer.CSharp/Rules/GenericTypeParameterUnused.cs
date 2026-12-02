@@ -48,7 +48,7 @@ public sealed class GenericTypeParameterUnused : SonarDiagnosticAnalyzer
 
         context.RegisterNodeAction(c =>
             {
-                if (!c.IsRedundantPositionalRecordContext() && c.ContainingSymbol is not ITypeSymbol { IsClosed: true })
+                if (!c.IsRedundantPositionalRecordContext())
                 {
                     CheckGenericTypeParameters(c, c.ContainingSymbol);
                 }
@@ -65,6 +65,17 @@ public sealed class GenericTypeParameterUnused : SonarDiagnosticAnalyzer
         }
         var typeParameterNames = info.Parameters.Parameters.Select(x => x.Identifier.Text).ToArray();
         var usedTypeParameters = UsedTypeParameters(c, symbol.DeclaringSyntaxReferences.Select(x => x.GetSyntax(c.Cancel)), typeParameterNames).ToHashSet();
+        if (symbol is INamedTypeSymbol { IsClosed: true } closedType)
+        {
+            var derivedTypes = closedType.GetClosedDerivedTypeInfo(c.Cancel);
+            if (!derivedTypes.IsComplete)
+            {
+                // FN: wrapped derived types are not representable as a type symbol, so the closed type is skipped. Accepted, very rare, no ticket.
+                return;
+            }
+            // A closed type can only be derived in the same assembly. A type parameter that a derived type passes its own type parameter to cannot be removed.
+            usedTypeParameters.UnionWith(TypeParametersUsedByDerivedTypes(closedType, derivedTypes.ClosedDerivedTypes));
+        }
         foreach (var typeParameter in typeParameterNames.Where(x => !usedTypeParameters.Contains(x)))
         {
             c.ReportIssue(Rule, info.Parameters.Parameters.First(x => x.Identifier.Text == typeParameter), typeParameter, info.ContainerName);
@@ -99,6 +110,13 @@ public sealed class GenericTypeParameterUnused : SonarDiagnosticAnalyzer
             .Where(x => x is { Kind: SymbolKind.TypeParameter })
             .Select(x => x.Name)
             .ToList();
+
+    private static IEnumerable<string> TypeParametersUsedByDerivedTypes(INamedTypeSymbol closedType, ImmutableArray<INamedTypeSymbol> derivedTypes) =>
+        derivedTypes
+            .Select(x => x.BaseType)
+            .Where(x => x is not null && x.OriginalDefinition.Equals(closedType))
+            .SelectMany(x => closedType.TypeParameters.Where((_, i) => x.TypeArguments[i].AnyStructuralType(y => y is ITypeParameterSymbol)))
+            .Select(x => x.Name);
 
     private sealed record ParametersInfo(TypeParameterListSyntax Parameters, string ContainerName);
 }
