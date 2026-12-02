@@ -1,70 +1,169 @@
 <h2>Why is this an issue?</h2>
 <p>Enumerating an <code>IAsyncEnumerable&lt;T&gt;</code> with <code>await foreach</code> does not automatically propagate a
-<code>CancellationToken</code> that is available in the enclosing scope. Async-iterator methods only receive a forwarded cancellation token through
-the compiler-generated plumbing triggered by <code>IAsyncEnumerable&lt;T&gt;.GetAsyncEnumerator(CancellationToken)</code>, which
-<code>WithCancellation(token)</code> calls under the hood.</p>
-<p>Without an explicit <code>WithCancellation(token)</code> at the consumption site, that plumbing never runs, and the enumeration cannot be cancelled
-even if the producer method correctly supports cancellation: it continues running after cancellation is requested, wasting resources.</p>
-<p>This is silent: no compiler warning is raised for this case. The compiler only warns (<a
-href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/foreach-diagnostics#enumeratorcancellation-attribute-usage">CS8425</a>)
-about the opposite, producer-side mistake of declaring a <code>CancellationToken</code> parameter on an async-iterator method without decorating it
-with <code>[EnumeratorCancellation]</code> — it does not inspect <code>await foreach</code> call sites.</p>
+<code>CancellationToken</code> that is available in the enclosing scope. When the sequence is received from elsewhere, for example as a parameter, a
+field or the result of a library call, the only way to hand the token to it is <code>WithCancellation(token)</code>, which passes it to
+<code>GetAsyncEnumerator(token)</code>.</p>
+<p>Without it, the enumeration cannot be cancelled: it continues running after cancellation is requested, wasting resources.</p>
 <h3>Exceptions</h3>
-<p>The rule does not flag an <code>await foreach</code> loop that already calls <code>.WithCancellation(…​)</code> — except when the argument is a
-bare <code>default</code>, which is not treated as a deliberate cancellation opt-out (unlike an explicitly passed
-<code>CancellationToken.None</code>).</p>
-<p>The rule also does not flag a call that already passes some <code>CancellationToken</code> directly into a parameter of the producer method
-decorated with <code>[EnumeratorCancellation]</code>, e.g. <code>GetItemsAsync(token)</code> where <code>GetItemsAsync</code> is declared as
-<code>IAsyncEnumerable&lt;T&gt; GetItemsAsync([EnumeratorCancellation] CancellationToken token = default)</code>. In that case, the compiler-generated
-<code>GetAsyncEnumerator(CancellationToken)</code> override keeps the already-supplied value when called with the default token, so the enumeration is
-already cancellable without <code>WithCancellation</code>.</p>
-<p>Both exceptions above still apply when the enumerated expression is further wrapped in a trailing <code>.ConfigureAwait(false)</code> (a common
-idiom in library code, to avoid capturing the synchronization context on every <code>await</code> in the loop), in either order, e.g.
-<code>GetItemsAsync().WithCancellation(token).ConfigureAwait(false)</code> or
-<code>GetItemsAsync().ConfigureAwait(false).WithCancellation(token)</code> are both treated as compliant, as is
-<code>GetItemsAsync(token).ConfigureAwait(false)</code> when the token parameter of <code>GetItemsAsync</code> is decorated with
-<code>[EnumeratorCancellation]</code>.</p>
+<p>The rule does not flag an <code>await foreach</code> loop when:</p>
+<ul>
+  <li>the enumerated expression already calls <code>.WithCancellation(…​)</code>, with any argument other than a bare <code>default</code>.
+  <code>default</code> does not cancel anything and is not treated as an opt-out; pass <code>CancellationToken.None</code> to opt out explicitly.</li>
+  <li>the enumerated expression is a producer call that already passes a <code>CancellationToken</code> to a <code>CancellationToken</code> parameter,
+  e.g. <code>GetItemsAsync(token)</code>. The producer uses that token, so the enumeration is already cancellable without
+  <code>WithCancellation</code>.</li>
+  <li>the enumerated expression is a local variable assigned, in the same method and without intervening branches, from a producer call that receives
+  a <code>CancellationToken</code>.</li>
+  <li>the enumerated expression is already of type <code>ConfiguredCancelableAsyncEnumerable&lt;T&gt;</code>, for example a variable holding the
+  result of <code>.ConfigureAwait(false)</code>, because the token may have been applied before.</li>
+</ul>
+<p>Chained <code>.ConfigureAwait(…​)</code> calls are ignored when looking for <code>WithCancellation</code>, so
+<code>source.WithCancellation(token).ConfigureAwait(false)</code> and <code>source.ConfigureAwait(false).WithCancellation(token)</code> are both
+compliant.</p>
 <h2>How to fix it</h2>
-<p>Pass the accessible <code>CancellationToken</code> to the enumeration via <code>WithCancellation</code>.</p>
+<p>Pass the accessible <code>CancellationToken</code> to the enumeration with <code>WithCancellation</code>.</p>
 <h3>Code examples</h3>
 <h4>Noncompliant code example</h4>
 <pre data-diff-id="1" data-diff-type="noncompliant">
-public async Task ProcessAsync(CancellationToken token = default)
+public async Task ProcessAsync(IAsyncEnumerable&lt;Order&gt; orders, CancellationToken token)
 {
-    await foreach (var item in GetItemsAsync()) // Noncompliant - pass 'token' to allow cancellation
+    await foreach (var order in orders) // Noncompliant
     {
-        Process(item);
+        Process(order);
     }
 }
 </pre>
 <h4>Compliant solution</h4>
 <pre data-diff-id="1" data-diff-type="compliant">
-public async Task ProcessAsync(CancellationToken token = default)
+public async Task ProcessAsync(IAsyncEnumerable&lt;Order&gt; orders, CancellationToken token)
 {
-    await foreach (var item in GetItemsAsync().WithCancellation(token))
+    await foreach (var order in orders.WithCancellation(token))
     {
-        Process(item);
+        Process(order);
     }
 }
 </pre>
+<h4>Noncompliant code example</h4>
 <pre data-diff-id="2" data-diff-type="noncompliant">
-await foreach (var item in GetItemsAsync().WithCancellation(default)) // Noncompliant - not a deliberate opt-out
+public async Task ProcessAsync(IAsyncEnumerable&lt;Order&gt; orders, CancellationToken token)
+{
+    await foreach (var order in orders.WithCancellation(default)) // Noncompliant
+    {
+        Process(order);
+    }
+}
 </pre>
+<h4>Compliant solution</h4>
 <pre data-diff-id="2" data-diff-type="compliant">
-await foreach (var item in GetItemsAsync().WithCancellation(CancellationToken.None)) // Compliant - deliberate opt-out
+public async Task ProcessAsync(IAsyncEnumerable&lt;Order&gt; orders, CancellationToken token)
+{
+    await foreach (var order in orders.WithCancellation(CancellationToken.None)) // Compliant - explicit opt-out
+    {
+        Process(order);
+    }
+}
 </pre>
+<p>When the noncompliant loop is inside a <code>static</code> local function or <code>static</code> lambda, the token cannot be captured from the
+enclosing scope. Instead, extend the parameter list to accept a <code>CancellationToken</code> and pass it from the call site.</p>
+<h4>Noncompliant code example</h4>
+<pre data-diff-id="3" data-diff-type="noncompliant">
+public async Task ProcessAsync(IAsyncEnumerable&lt;Order&gt; orders, CancellationToken token)
+{
+    await ProcessOrdersAsync(orders);
+
+    static async Task ProcessOrdersAsync(IAsyncEnumerable&lt;Order&gt; orders)
+    {
+        await foreach (var order in orders) // Noncompliant
+        {
+            Process(order);
+        }
+    }
+}
+</pre>
+<h4>Compliant solution</h4>
+<pre data-diff-id="3" data-diff-type="compliant">
+public async Task ProcessAsync(IAsyncEnumerable&lt;Order&gt; orders, CancellationToken token)
+{
+    await ProcessOrdersAsync(orders, token);
+
+    static async Task ProcessOrdersAsync(IAsyncEnumerable&lt;Order&gt; orders, CancellationToken token)
+    {
+        await foreach (var order in orders.WithCancellation(token))
+        {
+            Process(order);
+        }
+    }
+}
+</pre>
+<h3>How does this work?</h3>
+<p>The rule raises when an <code>await foreach</code> loop enumerates a sequence without handing it the <code>CancellationToken</code> that is
+available in the enclosing scope. Cancelling that token then has no effect on the enumeration, which keeps running until it finishes. To see what
+<code>WithCancellation</code> changes, the example below follows a token from the caller into an async iterator. It uses two different tokens so each
+one can be followed.</p>
+<pre>
+// A compiler-generated async iterator
+static async IAsyncEnumerable&lt;Order&gt; GetOrdersAsync([EnumeratorCancellation] CancellationToken iteratorToken = default)
+{
+    for (var i = 0; i &lt; 10; i++)
+    {
+        await Task.Delay(100, iteratorToken); // cancelled when argumentToken or loopToken is cancelled
+        yield return new Order(i);
+    }
+}
+
+async Task ProcessAsync(CancellationToken argumentToken, CancellationToken loopToken)
+{
+    var orders = GetOrdersAsync(argumentToken);
+    await foreach (var order in orders.WithCancellation(loopToken))
+    {
+        Process(order);
+    }
+}
+</pre>
+<ol>
+  <li><code>GetOrdersAsync(argumentToken)</code> does not run the method body. It only creates the iterator and remembers <code>argumentToken</code>
+  as the value for <code>iteratorToken</code>.</li>
+  <li><code>orders.WithCancellation(loopToken)</code> wraps <code>orders</code> in a <code>ConfiguredCancelableAsyncEnumerable&lt;T&gt;</code> that
+  remembers <code>loopToken</code>. Nothing is cancelled or checked at this point.</li>
+  <li>When the loop starts, it calls <code>orders.GetAsyncEnumerator(loopToken)</code>. This is the only place where <code>loopToken</code> is handed
+  to the sequence. The loop does not check <code>loopToken</code> itself between items.</li>
+  <li>The generated <code>GetAsyncEnumerator</code> now decides what <code>iteratorToken</code> holds:
+    <ul>
+      <li>If the parameter is decorated with <code>[EnumeratorCancellation]</code>, it also receives <code>loopToken</code>. Because
+      <code>argumentToken</code> was passed as well, the generated code links the two with
+      <code>CancellationTokenSource.CreateLinkedTokenSource</code>, so the iterator is cancelled when either one is cancelled.</li>
+      <li>If the parameter is not decorated, or the iterator has no such parameter, <code>loopToken</code> has nowhere to go and is discarded.
+      <code>WithCancellation</code> then has no effect on that iterator. Only <code>argumentToken</code> remains, and only if the parameter
+      exists.</li>
+    </ul></li>
+</ol>
+<p>The compiler does not insert cancellation checks into the iterator body. The iterator observes cancellation only where your code uses
+<code>iteratorToken</code>, as <code>Task.Delay</code> does here.</p>
+<p>The compiler reports the undecorated case on the iterator’s declaration (<a
+href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/foreach-diagnostics#enumeratorcancellation-attribute-usage">CS8425</a>).
+It does not look at call sites.</p>
+<p>Without <code>WithCancellation</code>, step 3 calls <code>orders.GetAsyncEnumerator(default)</code>, so <code>loopToken</code> never reaches the
+iterator. Cancelling it, for example because the caller was cancelled, does not stop the enumeration. That is the situation the rule reports: a token
+is in scope (here <code>loopToken</code>), but the loop does not hand it to the sequence. For a sequence you receive from elsewhere, such as a
+parameter, a field or the result of a library call, adding <code>.WithCancellation(loopToken)</code> is the fix.</p>
+<p>The rule only checks that a token is handed over, not that the producer uses it. The attribute is not visible on producers from reference
+assemblies, so whether <code>WithCancellation</code> takes effect depends on the producer, as the steps above show.</p>
 <h2>Resources</h2>
 <h3>Documentation</h3>
 <ul>
   <li>Microsoft Learn - <a
+  href="https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.taskasyncenumerableextensions.withcancellation">TaskAsyncEnumerableExtensions.WithCancellation Method</a></li>
+  <li>Microsoft Learn - <a
   href="https://learn.microsoft.com/en-us/dotnet/api/system.runtime.compilerservices.enumeratorcancellationattribute">EnumeratorCancellationAttribute
   Class</a></li>
-  <li>Microsoft Learn - <a href="https://learn.microsoft.com/en-us/dotnet/csharp/iterators">Iterators - C#</a></li>
   <li>Microsoft Learn - <a
   href="https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/generate-consume-asynchronous-stream">Generate and consume async
   streams</a></li>
   <li>dotnet/csharplang - <a href="https://github.com/dotnet/csharplang/blob/main/proposals/csharp-8.0/async-streams.md">Async Streams
   proposal</a></li>
+</ul>
+<h3>Related rules</h3>
+<ul>
   <li>{rule:csharpsquid:S8949} - The overload accepting a 'CancellationToken' should be used</li>
 </ul>
 
