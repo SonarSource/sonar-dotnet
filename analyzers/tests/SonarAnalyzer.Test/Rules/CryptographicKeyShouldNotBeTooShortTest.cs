@@ -28,13 +28,9 @@ public class CryptographicKeyShouldNotBeTooShortTest
     public void CryptographicKeyShouldNotBeTooShort() =>
         builder.AddPaths("CryptographicKeyShouldNotBeTooShort.cs").Verify();
 
-#if NETFRAMEWORK
-
     [TestMethod]
     public void CryptographicKeyShouldNotBeTooShort_NetFramework() =>
-        builder.AddPaths("CryptographicKeyShouldNotBeTooShort.BeforeNet7.cs").Verify();
-
-#else
+        builder.AddPaths("CryptographicKeyShouldNotBeTooShort.BeforeNet7.cs").WithNetFrameworkOnly().Verify();
 
     [TestMethod]
     public void CryptographicKeyShouldNotBeTooShort_CS_Latest() =>
@@ -42,8 +38,6 @@ public class CryptographicKeyShouldNotBeTooShortTest
             .WithOptions(LanguageOptions.CSharpLatest)
             .WithTopLevelStatements()
             .Verify();
-
-#endif
 
     private static IEnumerable<MetadataReference> AdditionalReferences() =>
         MetadataReferenceFacade.SystemSecurityCryptography

@@ -18,115 +18,111 @@
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
-namespace SonarAnalyzer.CSharp.Rules
+namespace SonarAnalyzer.CSharp.Rules;
+
+[DiagnosticAnalyzer(LanguageNames.CSharp)]
+public sealed class CryptographicKeyShouldNotBeTooShort : SonarDiagnosticAnalyzer
 {
-    [DiagnosticAnalyzer(LanguageNames.CSharp)]
-    public sealed class CryptographicKeyShouldNotBeTooShort : SonarDiagnosticAnalyzer
+    private const string DiagnosticId = "S4426";
+    private const string MessageFormat = "Use a key length of at least {0} bits for {1} cipher algorithm.{2}";
+    private const string UselessAssignmentInfo = " This assignment does not update the underlying key size.";
+
+    private const int MinimalCommonKeyLength = 2048;
+    private const int MinimalEllipticCurveKeyLength = 224;
+    private static readonly Regex NamedEllipticCurve = new("^(secp|sect|prime|c2tnb|c2pnb|brainpoolP|B-|K-|P-)(?<KeyLength>\\d+)", RegexOptions.IgnoreCase, Constants.DefaultRegexTimeout);
+
+    private static readonly ImmutableArray<KnownType> BouncyCastleCurveClasses =
+        ImmutableArray.Create(
+            KnownType.Org_BouncyCastle_Asn1_Nist_NistNamedCurves,
+            KnownType.Org_BouncyCastle_Asn1_Sec_SecNamedCurves,
+            KnownType.Org_BouncyCastle_Asn1_TeleTrust_TeleTrusTNamedCurves,
+            KnownType.Org_BouncyCastle_Asn1_X9_ECNamedCurveTable,
+            KnownType.Org_BouncyCastle_Asn1_X9_X962NamedCurves);
+
+    private static readonly ImmutableArray<KnownType> SystemSecurityCryptographyDsaRsa =
+        ImmutableArray.Create(
+            KnownType.System_Security_Cryptography_DSA,
+            KnownType.System_Security_Cryptography_RSA);
+
+    private static readonly ImmutableArray<KnownType> SystemSecurityCryptographyCurveClasses =
+        ImmutableArray.Create(
+            KnownType.System_Security_Cryptography_ECDiffieHellman,
+            KnownType.System_Security_Cryptography_ECDsa,
+            KnownType.System_Security_Cryptography_ECAlgorythm);
+
+    private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
+
+    protected override void Initialize(SonarAnalysisContext context)
     {
-        private const string DiagnosticId = "S4426";
-        private const string MessageFormat = "Use a key length of at least {0} bits for {1} cipher algorithm.{2}";
-        private const string UselessAssignmentInfo = " This assignment does not update the underlying key size.";
-
-        private const int MinimalCommonKeyLength = 2048;
-        private const int MinimalEllipticCurveKeyLength = 224;
-        private readonly Regex namedEllipticCurve = new("^(secp|sect|prime|c2tnb|c2pnb|brainpoolP|B-|K-|P-)(?<KeyLength>\\d+)",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase, Constants.DefaultRegexTimeout);
-
-        private static readonly ImmutableArray<KnownType> BouncyCastleCurveClasses =
-            ImmutableArray.Create(
-                KnownType.Org_BouncyCastle_Asn1_Nist_NistNamedCurves,
-                KnownType.Org_BouncyCastle_Asn1_Sec_SecNamedCurves,
-                KnownType.Org_BouncyCastle_Asn1_TeleTrust_TeleTrusTNamedCurves,
-                KnownType.Org_BouncyCastle_Asn1_X9_ECNamedCurveTable,
-                KnownType.Org_BouncyCastle_Asn1_X9_X962NamedCurves);
-
-        private static readonly ImmutableArray<KnownType> SystemSecurityCryptographyDsaRsa =
-            ImmutableArray.Create(
-                KnownType.System_Security_Cryptography_DSA,
-                KnownType.System_Security_Cryptography_RSA);
-
-        private static readonly ImmutableArray<KnownType> SystemSecurityCryptographyCurveClasses =
-            ImmutableArray.Create(
-                KnownType.System_Security_Cryptography_ECDiffieHellman,
-                KnownType.System_Security_Cryptography_ECDsa,
-                KnownType.System_Security_Cryptography_ECAlgorythm);
-
-        private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
-
-        public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
-
-        protected override void Initialize(SonarAnalysisContext context)
-        {
-            context.RegisterNodeAction(
-                c =>
-                {
-                    var invocation = (InvocationExpressionSyntax)c.Node;
-                    var containingType = new Lazy<ITypeSymbol>(() => c.Model.GetSymbolInfo(invocation).Symbol?.ContainingType);
-
-                    switch (GetMethodName(invocation))
-                    {
-                        case "Create":
-                            CheckAlgorithmCreation(c, containingType.Value, invocation);
-                            break;
-                        case "GenerateKey":
-                            CheckSystemSecurityEllipticCurve(c, containingType.Value, invocation, invocation.ArgumentList);
-                            break;
-                        case "GetByName":
-                            CheckBouncyCastleEllipticCurve(c, containingType.Value, invocation);
-                            break;
-                        case "Init":
-                            CheckBouncyCastleParametersGenerators(c, containingType.Value, invocation);
-                            break;
-                        default:
-                            // Current method is not related to any cryptographic method of interest
-                            break;
-                    }
-                },
-                SyntaxKind.InvocationExpression);
-
-            context.RegisterNodeAction(
-                c =>
-                {
-                    var objectCreation = ObjectCreationFactory.Create(c.Node);
-                    var containingType = objectCreation.TypeSymbol(c.Model);
-                    CheckSystemSecurityEllipticCurve(c, containingType, objectCreation.Expression, objectCreation.ArgumentList);
-                    CheckSystemSecurityCryptographyAlgorithms(c, containingType, objectCreation);
-                    CheckBouncyCastleKeyGenerationParameters(c, containingType, objectCreation);
-                },
-                SyntaxKind.ObjectCreationExpression, SyntaxKindEx.ImplicitObjectCreationExpression);
-
-            context.RegisterNodeAction(
-                c =>
-                {
-                    var assignment = (AssignmentExpressionSyntax)c.Node;
-                    if (GetPropertyName(assignment.Left) == nameof(AsymmetricAlgorithm.KeySize)
-                        && assignment.Left is MemberAccessExpressionSyntax { Expression: { } expression }
-                        && c.Model.GetTypeInfo(expression).Type is ITypeSymbol containingType)
-                    {
-                        // Using the KeySize setter on DSACryptoServiceProvider/RSACryptoServiceProvider does not actually change the underlying key size
-                        // https://docs.microsoft.com/en-us/dotnet/api/system.security.cryptography.dsacryptoserviceprovider.keysize
-                        // https://docs.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsacryptoserviceprovider.keysize
-                        if (containingType.IsAny(KnownType.System_Security_Cryptography_DSACryptoServiceProvider, KnownType.System_Security_Cryptography_RSACryptoServiceProvider))
-                        {
-                            c.ReportIssue(Rule, assignment, MinimalCommonKeyLength.ToString(), CipherName(containingType), UselessAssignmentInfo);
-                        }
-                        else
-                        {
-                            CheckGenericDsaRsaCryptographyAlgorithms(c, containingType, assignment, assignment.Right);
-                        }
-                    }
-                },
-                SyntaxKind.SimpleAssignmentExpression);
-        }
-
-        private void CheckAlgorithmCreation(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, InvocationExpressionSyntax invocation)
-        {
-            var firstParam = invocation.ArgumentList.Get(0);
-            if (firstParam == null || containingType == null)
+        context.RegisterNodeAction(
+            c =>
             {
-                return;
-            }
+                var invocation = (InvocationExpressionSyntax)c.Node;
+                var containingType = new Lazy<ITypeSymbol>(() => c.Model.GetSymbolInfo(invocation, c.Cancel).Symbol?.ContainingType);
 
+                switch (MethodName(invocation))
+                {
+                    case "Create":
+                        CheckAlgorithmCreation(c, containingType.Value, invocation);
+                        break;
+                    case "GenerateKey":
+                        CheckSystemSecurityEllipticCurve(c, containingType.Value, invocation, invocation.ArgumentList);
+                        break;
+                    case "GetByName":
+                        CheckBouncyCastleEllipticCurve(c, containingType.Value, invocation);
+                        break;
+                    case "Init":
+                        CheckBouncyCastleParametersGenerators(c, containingType.Value, invocation);
+                        break;
+                    default:
+                        // Current method is not related to any cryptographic method of interest
+                        break;
+                }
+            },
+            SyntaxKind.InvocationExpression);
+
+        context.RegisterNodeAction(
+            c =>
+            {
+                var objectCreation = ObjectCreationFactory.Create(c.Node);
+                var containingType = objectCreation.TypeSymbol(c.Model);
+                CheckSystemSecurityEllipticCurve(c, containingType, objectCreation.Expression, objectCreation.ArgumentList);
+                CheckSystemSecurityCryptographyAlgorithms(c, containingType, objectCreation);
+                CheckBouncyCastleKeyGenerationParameters(c, containingType, objectCreation);
+            },
+            SyntaxKind.ObjectCreationExpression,
+            SyntaxKindEx.ImplicitObjectCreationExpression);
+
+        context.RegisterNodeAction(
+            c =>
+            {
+                var assignment = (AssignmentExpressionSyntax)c.Node;
+                if (PropertyName(assignment.Left) == nameof(AsymmetricAlgorithm.KeySize)
+                    && assignment.Left is MemberAccessExpressionSyntax { Expression: { } expression }
+                    && c.Model.GetTypeInfo(expression).Type is ITypeSymbol containingType)
+                {
+                    // Using the KeySize setter on DSACryptoServiceProvider/RSACryptoServiceProvider does not actually change the underlying key size
+                    // https://docs.microsoft.com/en-us/dotnet/api/system.security.cryptography.dsacryptoserviceprovider.keysize
+                    // https://docs.microsoft.com/en-us/dotnet/api/system.security.cryptography.rsacryptoserviceprovider.keysize
+                    if (containingType.IsAny(KnownType.System_Security_Cryptography_DSACryptoServiceProvider, KnownType.System_Security_Cryptography_RSACryptoServiceProvider))
+                    {
+                        c.ReportIssue(Rule, assignment, MinimalCommonKeyLength.ToString(), CipherName(containingType), UselessAssignmentInfo);
+                    }
+                    else
+                    {
+                        CheckGenericDsaRsaCryptographyAlgorithms(c, containingType, assignment, assignment.Right);
+                    }
+                }
+            },
+            SyntaxKind.SimpleAssignmentExpression);
+    }
+
+    private static void CheckAlgorithmCreation(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, InvocationExpressionSyntax invocation)
+    {
+        if (containingType is not null && invocation.ArgumentList.Get(0) is { } firstParam)
+        {
             if (containingType.IsAny(SystemSecurityCryptographyDsaRsa) && IsInvalidCommonKeyLength(c, firstParam))
             {
                 c.ReportIssue(Rule, invocation, MinimalCommonKeyLength.ToString(), CipherName(containingType), string.Empty);
@@ -136,107 +132,99 @@ namespace SonarAnalyzer.CSharp.Rules
                 CheckSystemSecurityEllipticCurve(c, containingType, invocation, invocation.ArgumentList);
             }
         }
-
-        private void CheckBouncyCastleEllipticCurve(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, InvocationExpressionSyntax invocation)
-        {
-            var firstParam = invocation.ArgumentList.Get(0);
-            if (firstParam == null || containingType == null || !containingType.IsAny(BouncyCastleCurveClasses))
-            {
-                return;
-            }
-
-            if (firstParam.FindStringConstant(c.Model) is { } curveId)
-            {
-                CheckCurveNameKeyLength(c, invocation, curveId);
-            }
-        }
-
-        private void CheckSystemSecurityEllipticCurve(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, SyntaxNode syntaxElement, ArgumentListSyntax argumentList)
-        {
-            var firstParam = argumentList.Get(0);
-            if (firstParam == null || containingType == null || !containingType.DerivesFromAny(SystemSecurityCryptographyCurveClasses))
-            {
-                return;
-            }
-
-            if (c.Model.GetSymbolInfo(firstParam).Symbol is { } paramSymbol)
-            {
-                CheckCurveNameKeyLength(c, syntaxElement, paramSymbol.Name);
-            }
-        }
-
-        private void CheckCurveNameKeyLength(SonarSyntaxNodeReportingContext c, SyntaxNode syntaxElement, string curveName)
-        {
-            var match = namedEllipticCurve.SafeMatch(curveName);
-            if (match.Success && int.TryParse(match.Groups["KeyLength"].Value, out var keyLength) && keyLength < MinimalEllipticCurveKeyLength)
-            {
-                c.ReportIssue(Rule, syntaxElement, MinimalEllipticCurveKeyLength.ToString(), "EC", string.Empty);
-            }
-        }
-
-        private static void CheckSystemSecurityCryptographyAlgorithms(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, IObjectCreation objectCreation)
-        {
-            // DSACryptoServiceProvider is always noncompliant as it has a max key size of 1024
-            // RSACryptoServiceProvider() and RSACryptoServiceProvider(System.Security.Cryptography.CspParameters) constructors are noncompliants as they have a default key size of 1024
-            if (containingType.Is(KnownType.System_Security_Cryptography_DSACryptoServiceProvider)
-                || (containingType.Is(KnownType.System_Security_Cryptography_RSACryptoServiceProvider) && HasDefaultSize(c, objectCreation.ArgumentList)))
-            {
-                c.ReportIssue(Rule, objectCreation.Expression, MinimalCommonKeyLength.ToString(), CipherName(containingType), string.Empty);
-            }
-            else
-            {
-                var firstParam = objectCreation.ArgumentList.Get(0);
-                CheckGenericDsaRsaCryptographyAlgorithms(c, containingType, objectCreation.Expression, firstParam);
-            }
-        }
-
-        private static bool HasDefaultSize(SonarSyntaxNodeReportingContext c, ArgumentListSyntax argumentList) =>
-            argumentList == null
-            || argumentList.Arguments.Count == 0
-            || (argumentList.Arguments.Count == 1
-                && c.Model.GetTypeInfo(argumentList.Arguments[0].Expression).Type is ITypeSymbol type
-                && type.Is(KnownType.System_Security_Cryptography_CspParameters));
-
-        private static void CheckGenericDsaRsaCryptographyAlgorithms(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, SyntaxNode syntaxElement, SyntaxNode keyLengthSyntax)
-        {
-            if (containingType.DerivesFromAny(SystemSecurityCryptographyDsaRsa) && keyLengthSyntax != null && IsInvalidCommonKeyLength(c, keyLengthSyntax))
-            {
-                c.ReportIssue(Rule, syntaxElement, MinimalCommonKeyLength.ToString(), CipherName(containingType), string.Empty);
-            }
-        }
-
-        private static void CheckBouncyCastleParametersGenerators(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, InvocationExpressionSyntax invocation)
-        {
-            if (invocation.ArgumentList.Get(0) is { } firstParam
-                && containingType != null
-                && containingType.IsAny(KnownType.Org_BouncyCastle_Crypto_Generators_DHParametersGenerator, KnownType.Org_BouncyCastle_Crypto_Generators_DsaParametersGenerator)
-                && IsInvalidCommonKeyLength(c, firstParam))
-            {
-                var cipherAlgorithmName = containingType.Is(KnownType.Org_BouncyCastle_Crypto_Generators_DHParametersGenerator) ? "DH" : "DSA";
-                c.ReportIssue(Rule, invocation, MinimalCommonKeyLength.ToString(), cipherAlgorithmName, string.Empty);
-            }
-        }
-
-        private static void CheckBouncyCastleKeyGenerationParameters(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, IObjectCreation objectCreation)
-        {
-            if (objectCreation.ArgumentList.Get(2) is { } keyLengthParam
-                && containingType.Is(KnownType.Org_BouncyCastle_Crypto_Parameters_RsaKeyGenerationParameters)
-                && IsInvalidCommonKeyLength(c, keyLengthParam))
-            {
-                c.ReportIssue(Rule, objectCreation.Expression, MinimalCommonKeyLength.ToString(), "RSA", string.Empty);
-            }
-        }
-
-        private static bool IsInvalidCommonKeyLength(SonarSyntaxNodeReportingContext c, SyntaxNode keyLengthSyntax) =>
-            keyLengthSyntax.FindConstantValue(c.Model) is int keyLength && keyLength < MinimalCommonKeyLength;
-
-        private static string GetMethodName(InvocationExpressionSyntax invocationExpression) =>
-            invocationExpression.Expression.GetIdentifier()?.ValueText;
-
-        private static string GetPropertyName(ExpressionSyntax expression) =>
-            expression.GetIdentifier() is { } nameSyntax ? nameSyntax.ValueText : null;
-
-        private static string CipherName(ITypeSymbol containingType) =>
-            containingType.Is(KnownType.System_Security_Cryptography_DSA) || containingType.DerivesFrom(KnownType.System_Security_Cryptography_DSA) ? "DSA" : "RSA";
     }
+
+    private static void CheckBouncyCastleEllipticCurve(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, InvocationExpressionSyntax invocation)
+    {
+        if (containingType is not null && invocation.ArgumentList.Get(0) is { } firstParam
+            && containingType.IsAny(BouncyCastleCurveClasses)
+            && firstParam.FindStringConstant(c.Model) is { } curveId)
+        {
+            CheckCurveNameKeyLength(c, invocation, curveId);
+        }
+    }
+
+    private static void CheckSystemSecurityEllipticCurve(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, SyntaxNode syntaxElement, ArgumentListSyntax argumentList)
+    {
+        if (containingType is not null && argumentList.Get(0) is { } firstParam
+            && containingType.DerivesFromAny(SystemSecurityCryptographyCurveClasses)
+            && c.Model.GetSymbolInfo(firstParam, c.Cancel).Symbol is { } paramSymbol)
+        {
+            CheckCurveNameKeyLength(c, syntaxElement, paramSymbol.Name);
+        }
+    }
+
+    private static void CheckCurveNameKeyLength(SonarSyntaxNodeReportingContext c, SyntaxNode syntaxElement, string curveName)
+    {
+        var match = NamedEllipticCurve.SafeMatch(curveName);
+        if (match.Success && int.TryParse(match.Groups["KeyLength"].Value, out var keyLength) && keyLength < MinimalEllipticCurveKeyLength)
+        {
+            c.ReportIssue(Rule, syntaxElement, MinimalEllipticCurveKeyLength.ToString(), "EC", string.Empty);
+        }
+    }
+
+    private static void CheckSystemSecurityCryptographyAlgorithms(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, IObjectCreation objectCreation)
+    {
+        // DSACryptoServiceProvider is always noncompliant as it has a max key size of 1024
+        // RSACryptoServiceProvider() and RSACryptoServiceProvider(System.Security.Cryptography.CspParameters) constructors are noncompliants as they have a default key size of 1024
+        if (containingType.Is(KnownType.System_Security_Cryptography_DSACryptoServiceProvider)
+            || (containingType.Is(KnownType.System_Security_Cryptography_RSACryptoServiceProvider) && HasDefaultSize(c, objectCreation.ArgumentList)))
+        {
+            c.ReportIssue(Rule, objectCreation.Expression, MinimalCommonKeyLength.ToString(), CipherName(containingType), string.Empty);
+        }
+        else
+        {
+            var firstParam = objectCreation.ArgumentList.Get(0);
+            CheckGenericDsaRsaCryptographyAlgorithms(c, containingType, objectCreation.Expression, firstParam);
+        }
+    }
+
+    private static bool HasDefaultSize(SonarSyntaxNodeReportingContext c, ArgumentListSyntax argumentList) =>
+        argumentList is null
+        || argumentList.Arguments.Count == 0
+        || (argumentList.Arguments.Count == 1
+            && c.Model.GetTypeInfo(argumentList.Arguments[0].Expression).Type is ITypeSymbol type
+            && type.Is(KnownType.System_Security_Cryptography_CspParameters));
+
+    private static void CheckGenericDsaRsaCryptographyAlgorithms(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, SyntaxNode syntaxElement, SyntaxNode keyLengthSyntax)
+    {
+        if (containingType.DerivesFromAny(SystemSecurityCryptographyDsaRsa) && keyLengthSyntax is not null && IsInvalidCommonKeyLength(c, keyLengthSyntax))
+        {
+            c.ReportIssue(Rule, syntaxElement, MinimalCommonKeyLength.ToString(), CipherName(containingType), string.Empty);
+        }
+    }
+
+    private static void CheckBouncyCastleParametersGenerators(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, InvocationExpressionSyntax invocation)
+    {
+        if (invocation.ArgumentList.Get(0) is { } firstParam
+            && containingType is not null
+            && containingType.IsAny(KnownType.Org_BouncyCastle_Crypto_Generators_DHParametersGenerator, KnownType.Org_BouncyCastle_Crypto_Generators_DsaParametersGenerator)
+            && IsInvalidCommonKeyLength(c, firstParam))
+        {
+            var cipherAlgorithmName = containingType.Is(KnownType.Org_BouncyCastle_Crypto_Generators_DHParametersGenerator) ? "DH" : "DSA";
+            c.ReportIssue(Rule, invocation, MinimalCommonKeyLength.ToString(), cipherAlgorithmName, string.Empty);
+        }
+    }
+
+    private static void CheckBouncyCastleKeyGenerationParameters(SonarSyntaxNodeReportingContext c, ITypeSymbol containingType, IObjectCreation objectCreation)
+    {
+        if (objectCreation.ArgumentList.Get(2) is { } keyLengthParam
+            && containingType.Is(KnownType.Org_BouncyCastle_Crypto_Parameters_RsaKeyGenerationParameters)
+            && IsInvalidCommonKeyLength(c, keyLengthParam))
+        {
+            c.ReportIssue(Rule, objectCreation.Expression, MinimalCommonKeyLength.ToString(), "RSA", string.Empty);
+        }
+    }
+
+    private static bool IsInvalidCommonKeyLength(SonarSyntaxNodeReportingContext c, SyntaxNode keyLengthSyntax) =>
+        keyLengthSyntax.FindConstantValue(c.Model) is int keyLength && keyLength < MinimalCommonKeyLength;
+
+    private static string MethodName(InvocationExpressionSyntax invocationExpression) =>
+        invocationExpression.Expression.GetIdentifier()?.ValueText;
+
+    private static string PropertyName(ExpressionSyntax expression) =>
+        expression.GetIdentifier() is { } nameSyntax ? nameSyntax.ValueText : null;
+
+    private static string CipherName(ITypeSymbol containingType) =>
+        containingType.Is(KnownType.System_Security_Cryptography_DSA) || containingType.DerivesFrom(KnownType.System_Security_Cryptography_DSA) ? "DSA" : "RSA";
 }
