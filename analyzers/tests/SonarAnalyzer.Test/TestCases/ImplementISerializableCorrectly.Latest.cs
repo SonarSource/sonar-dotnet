@@ -365,6 +365,40 @@ public class SomeClass(Serializable serializableField) : Serializable
     }
 }
 
+namespace CSharp14
+{
+    // https://sonarsource.atlassian.net/browse/NET-5308
+    [Serializable]
+    public partial class PartialSerializationConstructorCallingBase : Serializable // Compliant, the implementing part calls base(info, context)
+    {
+        public PartialSerializationConstructorCallingBase() { }
+        protected partial PartialSerializationConstructorCallingBase(SerializationInfo info, StreamingContext context);
+        protected partial PartialSerializationConstructorCallingBase(SerializationInfo info, StreamingContext context) : base(info, context) { }
+    }
+
+    [Serializable]
+    public partial class PartialSerializationConstructorNotCallingBase : Serializable // Noncompliant [ctorImpl] {{Update this implementation of 'ISerializable' to conform to the recommended serialization pattern. Call 'base(SerializationInfo, StreamingContext)' on the serialization constructor.}}
+    {
+        public PartialSerializationConstructorNotCallingBase() { }
+        protected partial PartialSerializationConstructorNotCallingBase(SerializationInfo info, StreamingContext context);
+        protected partial PartialSerializationConstructorNotCallingBase(SerializationInfo info, StreamingContext context) { } // Secondary [ctorImpl] {{Call 'base(SerializationInfo, StreamingContext)' on the serialization constructor.}}
+    }
+
+    [Serializable]
+    public partial class PartialSerializationConstructorCallingBaseInOtherPart : Serializable // Compliant
+    {
+        public PartialSerializationConstructorCallingBaseInOtherPart() { }
+        protected partial PartialSerializationConstructorCallingBaseInOtherPart(SerializationInfo info, StreamingContext context);
+    }
+
+    [Serializable]
+    public partial class PartialSerializationConstructorNotCallingBaseInOtherPart : Serializable // Noncompliant [ctorSplitDefinition]
+    {
+        public PartialSerializationConstructorNotCallingBaseInOtherPart() { }
+        protected partial PartialSerializationConstructorNotCallingBaseInOtherPart(SerializationInfo info, StreamingContext context); // Secondary [ctorSplitDefinition]
+    }
+}
+
 namespace CSharp15
 {
     public union SerializableUnion(int, string) : ISerializable

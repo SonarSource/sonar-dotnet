@@ -9,3 +9,16 @@ namespace Tests.Diagnostics.PartialMethods
         public override partial void GetObjectData(SerializationInfo info, StreamingContext context) { }  // Secondary [4] {{Invoke 'base.GetObjectData(SerializationInfo, StreamingContext)' in 'GetObjectData'.}}
     }
 }
+
+namespace CSharp14
+{
+    public partial class PartialSerializationConstructorCallingBaseInOtherPart // Compliant
+    {
+        protected partial PartialSerializationConstructorCallingBaseInOtherPart(SerializationInfo info, StreamingContext context) : base(info, context) { }
+    }
+
+    public partial class PartialSerializationConstructorNotCallingBaseInOtherPart // Noncompliant [ctorSplitImplementation]
+    {
+        protected partial PartialSerializationConstructorNotCallingBaseInOtherPart(SerializationInfo info, StreamingContext context) { } // Secondary [ctorSplitImplementation]
+    }
+}

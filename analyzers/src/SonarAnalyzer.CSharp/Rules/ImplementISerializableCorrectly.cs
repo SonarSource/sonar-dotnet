@@ -147,7 +147,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 .Any(x => x.IsKind(SyntaxKind.SimpleMemberAccessExpression) && x.Expression.IsKind(SyntaxKind.BaseExpression) && x.Name.Identifier.ValueText == nameof(ISerializable.GetObjectData));
 
         private static bool IsCallingBaseConstructor(IMethodSymbol constructorSymbol) =>
-            constructorSymbol.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is ConstructorDeclarationSyntax { Initializer: { ThisOrBaseKeyword: { RawKind: (int)SyntaxKind.BaseKeyword } } };
+            constructorSymbol.ImplementationSyntax is ConstructorDeclarationSyntax { Initializer: { ThisOrBaseKeyword: { RawKind: (int)SyntaxKind.BaseKeyword } } };
 
         private static bool ImplementsISerializable(ITypeSymbol typeSymbol) =>
             typeSymbol is { IsPubliclyAccessible: true }
