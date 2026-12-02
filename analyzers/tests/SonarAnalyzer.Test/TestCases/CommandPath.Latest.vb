@@ -1,4 +1,4 @@
-Imports System.Diagnostics
+﻿Imports System.Diagnostics
 Imports System.Threading.Tasks
 
 Public Class ProcessRunMethods
@@ -32,6 +32,34 @@ Public Class ProcessRunMethods
         Process.StartAndForget(StartInfo)
         Process.Run(New ProcessStartInfo("file.exe"))                           ' Noncompliant
         Process.Run(New ProcessStartInfo("C:\file.exe"))
+    End Function
+
+    Public Async Function NamedArguments(startInfo As ProcessStartInfo, fileName As String) As Task
+        Const relativeFileName As String = "file.exe"
+        Process.Run(startInfo:=New ProcessStartInfo("file.exe"))                            ' Noncompliant
+        Process.Run(startInfo:=startInfo)
+        Await Process.RunAsync(startInfo:=New ProcessStartInfo("file.exe"))                 ' Noncompliant
+        Await Process.RunAsync(startInfo:=startInfo)
+        Process.RunAndCaptureText(startInfo:=New ProcessStartInfo("file.exe"))              ' Noncompliant
+        Process.RunAndCaptureText(startInfo:=startInfo)
+        Await Process.RunAndCaptureTextAsync(startInfo:=New ProcessStartInfo("file.exe"))   ' Noncompliant
+        Await Process.RunAndCaptureTextAsync(startInfo:=startInfo)
+        Process.StartAndForget(startInfo:=New ProcessStartInfo("file.exe"))                 ' Noncompliant
+        Process.StartAndForget(startInfo:=startInfo)
+        Process.Run("file.exe", arguments:={"arg"})                                         ' Noncompliant
+        Process.Run("C:\file.exe", arguments:={"arg"})
+        Process.Run(arguments:={"arg"}, fileName:=relativeFileName)                         ' Noncompliant - NET-5288
+        Process.Run(arguments:={"arg"}, fileName:=fileName)
+        Process.Run(arguments:={"arg"}, fileName:="file.exe")                               ' Noncompliant - NET-5288
+        Process.Run(arguments:={"arg"}, fileName:="C:\file.exe")
+        Await Process.RunAsync(arguments:={"arg"}, fileName:="file.exe")                    ' Noncompliant - NET-5288
+        Await Process.RunAsync(arguments:={"arg"}, fileName:="C:\file.exe")
+        Process.RunAndCaptureText(arguments:={"arg"}, fileName:="file.exe")                 ' Noncompliant - NET-5288
+        Process.RunAndCaptureText(arguments:={"arg"}, fileName:="/usr/bin/file")
+        Await Process.RunAndCaptureTextAsync(arguments:={"arg"}, fileName:="file.exe")      ' Noncompliant - NET-5288
+        Await Process.RunAndCaptureTextAsync(arguments:={"arg"}, fileName:="./file.exe")
+        Process.StartAndForget(arguments:=Nothing, fileName:="file.exe")                    ' Noncompliant - NET-5288
+        Process.StartAndForget(arguments:=Nothing, fileName:="/usr/bin/file")
     End Function
 
 End Class

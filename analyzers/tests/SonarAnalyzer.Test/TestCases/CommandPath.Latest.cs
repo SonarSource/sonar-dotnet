@@ -74,4 +74,33 @@ class ProcessRunMethods
         Process.Run(new ProcessStartInfo("file.exe"));                          // Noncompliant
         Process.StartAndForget(new ProcessStartInfo { FileName = "file.exe" }); // Noncompliant
     }
+
+    async Task NamedArguments(ProcessStartInfo startInfo, string fileName)
+    {
+        const string relativeFileName = "file.exe";
+        Process.Run(startInfo: new ProcessStartInfo("file.exe"));                           // Noncompliant
+        Process.Run(startInfo: startInfo);
+        await Process.RunAsync(startInfo: new ProcessStartInfo("file.exe"));                // Noncompliant
+        await Process.RunAsync(startInfo: startInfo);
+        Process.RunAndCaptureText(startInfo: new ProcessStartInfo("file.exe"));             // Noncompliant
+        Process.RunAndCaptureText(startInfo: startInfo);
+        await Process.RunAndCaptureTextAsync(startInfo: new ProcessStartInfo("file.exe"));  // Noncompliant
+        await Process.RunAndCaptureTextAsync(startInfo: startInfo);
+        Process.StartAndForget(startInfo: new ProcessStartInfo("file.exe"));                // Noncompliant
+        Process.StartAndForget(startInfo: startInfo);
+        Process.Run("file.exe", arguments: ["arg"]);                                        // Noncompliant
+        Process.Run(@"C:\file.exe", arguments: ["arg"]);
+        Process.Run(arguments: ["arg"], fileName: relativeFileName);                        // Noncompliant - NET-5288
+        Process.Run(arguments: ["arg"], fileName: fileName);
+        Process.Run(arguments: ["arg"], fileName: "file.exe");                              // Noncompliant - NET-5288
+        Process.Run(arguments: ["arg"], fileName: @"C:\file.exe");
+        await Process.RunAsync(arguments: ["arg"], fileName: "file.exe");                   // Noncompliant - NET-5288
+        await Process.RunAsync(arguments: ["arg"], fileName: @"C:\file.exe");
+        Process.RunAndCaptureText(arguments: ["arg"], fileName: "file.exe");                // Noncompliant - NET-5288
+        Process.RunAndCaptureText(arguments: ["arg"], fileName: "/usr/bin/file");
+        await Process.RunAndCaptureTextAsync(arguments: ["arg"], fileName: "file.exe");     // Noncompliant - NET-5288
+        await Process.RunAndCaptureTextAsync(arguments: ["arg"], fileName: "./file.exe");
+        Process.StartAndForget(arguments: null, fileName: "file.exe");                      // Noncompliant - NET-5288
+        Process.StartAndForget(arguments: null, fileName: "/usr/bin/file");
+    }
 }
