@@ -120,6 +120,41 @@ public class MemberSourceCases
     }
 }
 
+// ─── Member/parameter CT sources: a direct CancellationToken should win over a source that merely wraps one ──
+
+public class ShutdownTokenHolder
+{
+    public CancellationToken Shutdown => default(CancellationToken);
+}
+
+public class MemberSourceOrderCases
+{
+    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder(); // Secondary
+    private readonly CancellationToken _token;
+
+    public async Task Noncompliant()
+    {
+        await foreach (var item in Producer.GetItemsAsync()) // Noncompliant {{Pass the 'this._holder.Shutdown' to this 'await foreach' via 'WithCancellation' to allow cancellation of the operation.}} Imprecise message NET-5339
+        {
+            _token.ThrowIfCancellationRequested();
+        }
+    }
+}
+
+public class MemberSourceOrderDirectFirstCases
+{
+    private readonly CancellationToken _token; // Secondary
+    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder();
+
+    public async Task Noncompliant()
+    {
+        await foreach (var item in Producer.GetItemsAsync()) // Noncompliant {{Pass the 'this._token' to this 'await foreach' via 'WithCancellation' to allow cancellation of the operation.}}
+        {
+            _token.ThrowIfCancellationRequested();
+        }
+    }
+}
+
 // ─── Deconstructing 'await foreach' — 'var (a, b)' parses as ForEachVariableStatementSyntax, not ForEachStatementSyntax,
 // exercising the SyntaxKindEx.ForEachVariableStatement / CommonForEachStatementSyntaxWrapper path specifically ──────
 

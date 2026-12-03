@@ -184,6 +184,52 @@ public class ParameterPrecedenceOverMemberCases
     }
 }
 
+// ─── Member/parameter CT sources: a direct CancellationToken should win over a source that merely wraps one ──
+
+public class ShutdownTokenHolder
+{
+    public CancellationToken Shutdown => default(CancellationToken);
+}
+
+public class MemberSourceOrderCases
+{
+    private readonly Dependency _dep = new Dependency();
+    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder(); // Secondary
+    private readonly CancellationToken _token;
+
+    public void Method()
+    {
+        _dep.Do(); // Noncompliant {{Pass the 'this._holder.Shutdown' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}} Imprecise message NET-5339
+    }
+}
+
+public class MemberSourceOrderDirectFirstCases
+{
+    private readonly Dependency _dep = new Dependency();
+    private readonly CancellationToken _token; // Secondary
+    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder();
+
+    public void Method()
+    {
+        _dep.Do(); // Noncompliant {{Pass the 'this._token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+}
+
+public class ParameterSourceOrderCases
+{
+    private readonly Dependency _dep = new Dependency();
+
+    public void WrapperFirst(ShutdownTokenHolder holder, CancellationToken token) // Secondary
+    {
+        _dep.Do(); // Noncompliant {{Pass the 'holder.Shutdown' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}} Imprecise message NET-5339
+    }
+
+    public void DirectFirst(CancellationToken token, ShutdownTokenHolder holder) // Secondary
+    {
+        _dep.Do(); // Noncompliant {{Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+}
+
 // ─── Non-CT parameter shadows CT member ──────────────────────────────────────
 // A non-CT parameter with the same name as a CT field/property does NOT take
 // precedence; FindParameterCtSource skips non-CT params, so the member is used.
