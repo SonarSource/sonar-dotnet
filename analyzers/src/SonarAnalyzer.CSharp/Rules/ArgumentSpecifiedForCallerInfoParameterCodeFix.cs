@@ -1,4 +1,4 @@
-/*
+﻿/*
  * SonarAnalyzer for .NET
  * Copyright (C) SonarSource Sàrl
  * mailto:info AT sonarsource DOT com
@@ -26,7 +26,8 @@ public sealed class ArgumentSpecifiedForCallerInfoParameterCodeFix : SonarCodeFi
 
     protected override Task RegisterCodeFixesAsync(SyntaxNode root, SonarCodeFixContext context)
     {
-        if (root.FindNode(context.Diagnostics.First().Location.SourceSpan, getInnermostNodeForTie: true).FirstAncestorOrSelf<ArgumentSyntax>() is { } argument)
+        if (root.FindNode(context.Diagnostics.First().Location.SourceSpan, getInnermostNodeForTie: true).FirstAncestorOrSelf<ArgumentSyntax>() is { } argument
+            && CanBeRemoved(argument))
         {
             context.RegisterCodeFix(
                 Title,
@@ -35,4 +36,8 @@ public sealed class ArgumentSpecifiedForCallerInfoParameterCodeFix : SonarCodeFi
         }
         return Task.CompletedTask;
     }
+
+    private static bool CanBeRemoved(ArgumentSyntax argument) =>
+        argument is { Parent: ArgumentListSyntax argumentList }
+        && (argument.NameColon is not null || argumentList.Arguments.SkipWhile(x => x != argument).Skip(1).All(x => x.NameColon is not null));
 }
