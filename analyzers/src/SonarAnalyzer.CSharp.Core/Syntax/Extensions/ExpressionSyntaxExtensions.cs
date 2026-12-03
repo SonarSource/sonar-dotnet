@@ -267,6 +267,45 @@ public static class ExpressionSyntaxExtensions
                 || (innerExpression is PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKindEx.SuppressNullableWarningExpression, Operand: { } supressionOperand }
                     && supressionOperand.WithoutEnclosingParentheses is { RawKind: (int)SyntaxKindEx.DefaultLiteralExpression }));
 
+        /// <summary>
+        /// Lazily walks a member access chain to the left, one receiver per step, starting with the expression itself without its wrappers.
+        /// Unlike <see cref="LeftMostInMemberAccess"/>, the caller decides where to stop.
+        /// <list type="bullet">
+        /// <item>Parentheses, null-forgiving <c>!</c> and conditional access <c>?.</c> are stripped from every returned expression,
+        /// so <c>(a!)</c> returns <c>a</c> and <c>a?.b</c> returns the member binding <c>.b</c>.</item>
+        /// <item>An invocation steps to the receiver of the invoked member: <c>a.M()</c> returns <c>a.M()</c>, then <c>a</c>.</item>
+        /// <item>An element access steps to the accessed expression: <c>a[0]</c> returns <c>a[0]</c>, then <c>a</c>.</item>
+        /// <item>A member or element binding steps to the receiver of its <c>?.</c>: <c>a?.b?.c</c> returns <c>.c</c>, <c>.b</c>, then <c>a</c>.</item>
+        /// </list>
+        /// The walk ends at an expression without a receiver, like <c>a</c>, <c>this</c> or <c>M()</c>.
+        /// </summary>
+        public IEnumerable<ExpressionSyntax> ReceiversToTheLeftAndSelf()
+        {
+            for (var current = expression.WithoutReceiverWrappers(); current is not null; current = current.ReceiverToTheLeft().WithoutReceiverWrappers())
+            {
+                yield return current;
+            }
+        }
+
+        private ExpressionSyntax WithoutReceiverWrappers() =>
+            expression switch
+            {
+                ParenthesizedExpressionSyntax { Expression: { } inner } => inner.WithoutReceiverWrappers(),
+                PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKindEx.SuppressNullableWarningExpression, Operand: { } operand } => operand.WithoutReceiverWrappers(),
+                ConditionalAccessExpressionSyntax { WhenNotNull: { } whenNotNull } => whenNotNull.WithoutReceiverWrappers(),
+                _ => expression,
+            };
+
+        private ExpressionSyntax ReceiverToTheLeft() =>
+            expression switch
+            {
+                MemberAccessExpressionSyntax memberAccess => memberAccess.Expression,
+                InvocationExpressionSyntax invocation => invocation.Expression.LeftOfDot,
+                ElementAccessExpressionSyntax elementAccess => elementAccess.Expression,
+                { RawKind: (int)SyntaxKind.MemberBindingExpression or (int)SyntaxKind.ElementBindingExpression } => expression.GetParentConditionalAccessExpression()?.Expression,
+                _ => null,
+            };
+
         private bool IsOn(SyntaxKind onKind) =>
             expression switch
             {

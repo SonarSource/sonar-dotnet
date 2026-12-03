@@ -165,29 +165,19 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
             base.VisitIfStatement(node);
         }
 
-        private ValueTaskVariable? ConsumedVariable(ExpressionSyntax expression)
-        {
-            var receiver = WithoutParenthesesAndNullForgiving(expression);
-            while (receiver is InvocationExpressionSyntax invocation && IsAwaiterOrConfigureAwait(invocation))
-            {
-                receiver = WithoutParenthesesAndNullForgiving(invocation.Expression.LeftOfDot);
-            }
+        private ValueTaskVariable? ConsumedVariable(ExpressionSyntax expression) =>
+            expression.ReceiversToTheLeftAndSelf().FirstOrDefault(x => !IsAwaiterOrConfigureAwait(x)) is { } receiver
+            && model.GetSymbolInfo(receiver).Symbol is { Kind: SymbolKind.Field or SymbolKind.Local or SymbolKind.Parameter or SymbolKind.Property } symbol
+            && symbol.SymbolType.IsAny(ValueTaskTypes)
+            && receiver.GetIdentifier() is { } identifier
+            && (symbol.Kind != SymbolKind.Property || symbol.IsAutoProperty())
+                ? new ValueTaskVariable(symbol, identifier)
+                : null;
 
-            return receiver is not null
-                && model.GetSymbolInfo(receiver).Symbol is { Kind: SymbolKind.Field or SymbolKind.Local or SymbolKind.Parameter or SymbolKind.Property } symbol
-                && symbol.SymbolType.IsAny(ValueTaskTypes)
-                && receiver.GetIdentifier() is { } identifier
-                && (symbol.Kind != SymbolKind.Property || symbol.IsAutoProperty())
-                    ? new ValueTaskVariable(symbol, identifier)
-                    : null;
-        }
-
-        private bool IsAwaiterOrConfigureAwait(InvocationExpressionSyntax invocation) =>
-            invocation.IsMethodInvocation(ValueTaskTypes, nameof(Task.GetAwaiter), model)
-            || invocation.IsMethodInvocation(ValueTaskTypes, nameof(Task.ConfigureAwait), model);
-
-        private static ExpressionSyntax WithoutParenthesesAndNullForgiving(ExpressionSyntax expression) =>
-            expression?.WithoutEnclosingParentheses.WithoutNullForgiving;
+        private bool IsAwaiterOrConfigureAwait(ExpressionSyntax expression) =>
+            expression is InvocationExpressionSyntax invocation
+            && (invocation.IsMethodInvocation(ValueTaskTypes, nameof(Task.GetAwaiter), model)
+                || invocation.IsMethodInvocation(ValueTaskTypes, nameof(Task.ConfigureAwait), model));
 
         private void AddUnverifiedConsumption(ValueTaskVariable variable)
         {

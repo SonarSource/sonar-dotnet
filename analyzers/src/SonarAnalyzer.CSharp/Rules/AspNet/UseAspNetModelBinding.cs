@@ -238,20 +238,9 @@ public sealed class UseAspNetModelBinding : SonarDiagnosticAnalyzer<SyntaxKind>
     private static bool IsOriginatingFromParameter(SemanticModel semanticModel, ExpressionSyntax expression) =>
         MostLeftOfDottedChain(expression) is { } mostLeft && semanticModel.GetSymbolInfo(mostLeft).Symbol is IParameterSymbol;
 
-    private static ExpressionSyntax MostLeftOfDottedChain(ExpressionSyntax root)
-    {
-        var current = root.GetRootConditionalAccessExpression()?.Expression ?? root;
-        while (current.Kind() is SyntaxKind.SimpleMemberAccessExpression or SyntaxKind.ElementAccessExpression)
-        {
-            current = current switch
-            {
-                MemberAccessExpressionSyntax { Expression: { } left } => left,
-                ElementAccessExpressionSyntax { Expression: { } left } => left,
-                _ => throw new InvalidOperationException("Unreachable"),
-            };
-        }
-        return current;
-    }
+    private static ExpressionSyntax MostLeftOfDottedChain(ExpressionSyntax root) =>
+        root.ReceiversToTheLeftAndSelf().FirstOrDefault(x =>
+            x is not (MemberAccessExpressionSyntax or MemberBindingExpressionSyntax or ElementAccessExpressionSyntax or ElementBindingExpressionSyntax));
 
     private static ExpressionSyntax GetExpressionOfArgumentParent(ArgumentSyntax argument) =>
         argument switch

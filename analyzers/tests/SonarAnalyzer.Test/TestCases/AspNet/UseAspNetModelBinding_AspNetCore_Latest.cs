@@ -165,6 +165,15 @@ public class OverridesController : Controller
         _ = context.Request.Form?["id"][0][0];  
         _ = context.Request.Form?["id"][0]?[0]; 
         _ = context.Request.Form["id"][0]?[0];  
+
+        _ = context.Request.Form!["id"];
+        _ = context.Request!.Form["id"];
+        _ = (context.Request).Form["id"];
+        _ = (context?.Request).Form["id"];
+        _ = context.Request.Form!.TryGetValue("id", out _);
+
+        _ = context.RequestOf().Form["id"];  // Noncompliant: a method call result does not originate from the parameter
+        _ = context?.RequestOf().Form["id"]; // Noncompliant
     }
     private void Undecidable(HttpRequest request)
     {
@@ -214,4 +223,9 @@ public class PocoController : IActionFilter, IAsyncActionFilter
         _ = context.HttpContext.Request.Form["id"]; // Compliant: Model binding is not supported here
         return Task.CompletedTask;
     }
+}
+
+public static class HttpContextExtensions
+{
+    public static HttpRequest RequestOf(this HttpContext context) => context.Request;
 }
