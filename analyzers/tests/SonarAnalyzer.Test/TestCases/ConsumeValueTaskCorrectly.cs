@@ -375,7 +375,8 @@ namespace Tests.Diagnostics
 
         public static DifferentSyntaxes operator -(DifferentSyntaxes b, DifferentSyntaxes c)
         {
-            c.valueTask.GetAwaiter().GetResult(); // FN https://sonarsource.atlassian.net/browse/NET-5306
+            c.valueTask.GetAwaiter().GetResult(); // Noncompliant https://sonarsource.atlassian.net/browse/NET-5306
+//            ^^^^^^^^^
             return null;
         }
 
@@ -472,16 +473,16 @@ namespace Tests.Diagnostics
         public static async Task MethodCallChain()
         {
             var stream = new ValueTaskProvider();
-            var t1 = stream.ReadAsync().AsTask(); // Noncompliant FP https://sonarsource.atlassian.net/browse/NET-1360 ReadAsync returns a new ValueTask on each invocation. t1 and t2 are not the same
-            var t2 = stream.ReadAsync().AsTask(); // Secondary
+            var t1 = stream.ReadAsync().AsTask(); // Compliant https://sonarsource.atlassian.net/browse/NET-1360 ReadAsync returns a new ValueTask on each invocation. t1 and t2 are not the same
+            var t2 = stream.ReadAsync().AsTask();
 
             await Task.WhenAll(t1, t2);
         }
 
         public static async Task StaticMethodCallChain()
         {
-            var t1 = Repro_1360.StaticValueTask().AsTask(); // Noncompliant FP https://sonarsource.atlassian.net/browse/NET-1360
-            var t2 = Repro_1360.StaticValueTask().AsTask(); // Secondary
+            var t1 = Repro_1360.StaticValueTask().AsTask(); // Compliant https://sonarsource.atlassian.net/browse/NET-1360
+            var t2 = Repro_1360.StaticValueTask().AsTask();
 
             await Task.WhenAll(t1, t2);
         }
@@ -497,8 +498,8 @@ namespace Tests.Diagnostics
         public static async Task MethodCallChainTwoMethods()
         {
             var c = Repro_1360.Factory();
-            var t1 = c.InstanceValueTask().AsTask(); // Noncompliant FP https://sonarsource.atlassian.net/browse/NET-1360
-            var t2 = c.InstanceValueTask().AsTask(); // Secondary
+            var t1 = c.InstanceValueTask().AsTask(); // Compliant https://sonarsource.atlassian.net/browse/NET-1360
+            var t2 = c.InstanceValueTask().AsTask();
 
             await Task.WhenAll(t1, t2);
         }

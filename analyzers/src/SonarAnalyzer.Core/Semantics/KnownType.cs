@@ -574,6 +574,9 @@ public sealed partial class KnownType
     public static readonly KnownType System_Runtime_CompilerServices_CallerFilePathAttribute = new("System.Runtime.CompilerServices.CallerFilePathAttribute");
     public static readonly KnownType System_Runtime_CompilerServices_CallerLineNumberAttribute = new("System.Runtime.CompilerServices.CallerLineNumberAttribute");
     public static readonly KnownType System_Runtime_CompilerServices_CallerMemberNameAttribute = new("System.Runtime.CompilerServices.CallerMemberNameAttribute");
+    public static readonly KnownType System_Runtime_CompilerServices_ConfiguredValueTaskAwaitable = new("System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable");
+    public static readonly KnownType System_Runtime_CompilerServices_ConfiguredValueTaskAwaitable_ConfiguredValueTaskAwaiter = new("System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable+ConfiguredValueTaskAwaiter");
+    public static readonly KnownType System_Runtime_CompilerServices_ConfiguredValueTaskAwaitable_TResult = new("System.Runtime.CompilerServices.ConfiguredValueTaskAwaitable", "TResult");
     public static readonly KnownType System_Runtime_CompilerServices_EnumeratorCancellationAttribute = new("System.Runtime.CompilerServices.EnumeratorCancellationAttribute");
     public static readonly KnownType System_Runtime_CompilerServices_InternalsVisibleToAttribute = new("System.Runtime.CompilerServices.InternalsVisibleToAttribute");
     public static readonly KnownType System_Runtime_CompilerServices_ModuleInitializerAttribute = new("System.Runtime.CompilerServices.ModuleInitializerAttribute");

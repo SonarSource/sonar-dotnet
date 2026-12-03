@@ -15,6 +15,8 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using System.Runtime.CompilerServices;
+
 namespace SonarAnalyzer.CSharp.Rules;
 
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
@@ -28,12 +30,17 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
     private const string SecondaryConsumeOnlyOnceMessage = "The 'ValueTask' is consumed here again";
     // 'Result' and '.GetAwaiter().GetResult()' should be consumed inside an 'if (valueTask.IsCompletedSuccessfully)'
     private const string ConsumeOnlyIfCompletedMessage = "Refactor this 'ValueTask' usage to consume the result only if the operation has completed successfully.";
+    private const string AsTaskMethodName = "AsTask";
+    private const string IsCompletedSuccessfullyPropertyName = "IsCompletedSuccessfully";
 
     private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
 
     private static readonly ImmutableArray<KnownType> ValueTaskTypes =
         new[]
         {
+            KnownType.System_Runtime_CompilerServices_ConfiguredValueTaskAwaitable,
+            KnownType.System_Runtime_CompilerServices_ConfiguredValueTaskAwaitable_TResult,
+            KnownType.System_Runtime_CompilerServices_ConfiguredValueTaskAwaitable_ConfiguredValueTaskAwaiter,
             KnownType.System_Runtime_CompilerServices_ValueTaskAwaiter,
             KnownType.System_Runtime_CompilerServices_ValueTaskAwaiter_TResult,
             KnownType.System_Threading_Tasks_ValueTask,
@@ -51,17 +58,17 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
                     return;
                 }
 
-                foreach (var syntaxNodes in walker.SymbolUsages.Values)
+                foreach (var identifiers in walker.SymbolUsages.Values)
                 {
-                    if (syntaxNodes.Count > 1)
+                    if (identifiers.Count > 1)
                     {
-                        c.ReportIssue(Rule, syntaxNodes[0], syntaxNodes.Skip(1).ToSecondaryLocations(SecondaryConsumeOnlyOnceMessage), ConsumeOnlyOnceMessage);
+                        c.ReportIssue(Rule, identifiers[0], identifiers.Skip(1).ToSecondaryLocations(SecondaryConsumeOnlyOnceMessage), ConsumeOnlyOnceMessage);
                     }
                 }
 
-                foreach (var node in walker.ConsumedButNotCompleted)
+                foreach (var identifier in walker.ConsumedButNotCompleted)
                 {
-                    c.ReportIssue(Rule, node, ConsumeOnlyIfCompletedMessage);
+                    c.ReportIssue(Rule, identifier, ConsumeOnlyIfCompletedMessage);
                 }
             },
             // when visiting a method or another member with logic inside, lambdas and local functions will be visited as well
@@ -78,11 +85,11 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
     {
         private readonly SemanticModel model;
 
-        // The key is the 'ValueTask' variable symbol, the value is a list of nodes where it is consumed
-        public IDictionary<ISymbol, IList<SyntaxNode>> SymbolUsages { get; }
+        // The key is the 'ValueTask' variable symbol, the value is a list of identifiers where it is consumed
+        public IDictionary<ISymbol, IList<SyntaxToken>> SymbolUsages { get; }
 
-        // A list of 'ValueTask' nodes on which '.Result' or '.GetAwaiter().GetResult()' has been invoked when the operation has not yet completed
-        public IList<SyntaxNode> ConsumedButNotCompleted { get; }
+        // A list of 'ValueTask' identifiers on which '.Result' or '.GetAwaiter().GetResult()' has been invoked when the operation has not yet completed
+        public IList<SyntaxToken> ConsumedButNotCompleted { get; }
 
         // List of 'ValueTask' symbols which have been accessed for 'IsCompletedSuccessfully'
         public ISet<ISymbol> VerifiedForSuccessfulCompletion { get; }
@@ -90,21 +97,19 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
         public ConsumeValueTaskWalker(SemanticModel model)
         {
             this.model = model;
-            SymbolUsages = new Dictionary<ISymbol, IList<SyntaxNode>>();
+            SymbolUsages = new Dictionary<ISymbol, IList<SyntaxToken>>();
             ConsumedButNotCompleted = [];
             VerifiedForSuccessfulCompletion = new HashSet<ISymbol>();
         }
 
         /**
-         * Check if 'await' is done on a 'ValueTask'
+         * Check if 'await' is done on a 'ValueTask', directly or through 'ConfigureAwait(...)'
          */
         public override void VisitAwaitExpression(AwaitExpressionSyntax node)
         {
-            if (node.Expression is IdentifierNameSyntax identifierName
-                && model.GetSymbolInfo(identifierName).Symbol is ISymbol symbol
-                && symbol.SymbolType.OriginalDefinition.IsAny(ValueTaskTypes))
+            if (ConsumedVariable(node.Expression) is { } variable)
             {
-                AddToSymbolUsages(symbol, identifierName);
+                AddToSymbolUsages(variable);
             }
 
             base.VisitAwaitExpression(node);
@@ -117,22 +122,16 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
          */
         public override void VisitInvocationExpression(InvocationExpressionSyntax node)
         {
-            if (node.Expression is MemberAccessExpressionSyntax memberAccess)
+            if (node.IsMethodInvocation(ValueTaskTypes, AsTaskMethodName, model)
+                && ConsumedVariable(node.Expression.LeftOfDot) is { } asTaskVariable)
             {
-                if (node.IsMethodInvocation(ValueTaskTypes, "AsTask", model)
-                    && LeftMostIdentifier(memberAccess) is IdentifierNameSyntax identifier1)
-                {
-                    AddToSymbolUsages(model.GetSymbolInfo(identifier1).Symbol, identifier1);
-                }
+                AddToSymbolUsages(asTaskVariable);
+            }
 
-                if (node.IsMethodInvocation(ValueTaskTypes, "GetResult", model)
-                    && LeftMostIdentifier(memberAccess) is IdentifierNameSyntax identifier2
-                    && model.GetSymbolInfo(identifier2).Symbol is ISymbol symbol2
-                    && !VerifiedForSuccessfulCompletion.Contains(symbol2))
-                {
-                    AddToSymbolUsages(symbol2, identifier2);
-                    ConsumedButNotCompleted.Add(identifier2);
-                }
+            if (node.IsMethodInvocation(ValueTaskTypes, nameof(TaskAwaiter.GetResult), model)
+                && ConsumedVariable(node.Expression.LeftOfDot) is { } getResultVariable)
+            {
+                AddUnverifiedConsumption(getResultVariable);
             }
 
             base.VisitInvocationExpression(node);
@@ -144,13 +143,10 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
          */
         public override void VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
         {
-            if (node.IsPropertyInvocation(ValueTaskTypes, "Result", model)
-                && LeftMostIdentifier(node) is IdentifierNameSyntax identifierName
-                && model.GetSymbolInfo(identifierName).Symbol is ISymbol symbol
-                && !VerifiedForSuccessfulCompletion.Contains(symbol))
+            if (node.IsPropertyInvocation(ValueTaskTypes, nameof(Task<>.Result), model)
+                && ConsumedVariable(node.LeftOfDot) is { } variable)
             {
-                AddToSymbolUsages(symbol, identifierName);
-                ConsumedButNotCompleted.Add(identifierName);
+                AddUnverifiedConsumption(variable);
             }
 
             base.VisitMemberAccessExpression(node);
@@ -160,48 +156,60 @@ public sealed class ConsumeValueTaskCorrectly : SonarDiagnosticAnalyzer
         {
             var valueTaskMemberAccess = node.Condition.DescendantNodesAndSelf().FirstOrDefault(x =>
                 x is MemberAccessExpressionSyntax memberAccess
-                && memberAccess.IsPropertyInvocation(ValueTaskTypes, "IsCompletedSuccessfully", model));
+                && memberAccess.IsPropertyInvocation(ValueTaskTypes, IsCompletedSuccessfullyPropertyName, model));
             if (valueTaskMemberAccess is MemberAccessExpressionSyntax member
-                && LeftMostIdentifier(member) is IdentifierNameSyntax identifierName
-                && model.GetSymbolInfo(identifierName).Symbol is ISymbol symbol
-                && !VerifiedForSuccessfulCompletion.Contains(symbol))
+                && ConsumedVariable(member.LeftOfDot) is { } variable)
             {
-                VerifiedForSuccessfulCompletion.Add(symbol);
+                VerifiedForSuccessfulCompletion.Add(variable.Symbol);
             }
             base.VisitIfStatement(node);
         }
 
-        private static SyntaxNode LeftMostIdentifier(MemberAccessExpressionSyntax memberAccess)
+        private ValueTaskVariable? ConsumedVariable(ExpressionSyntax expression)
         {
-            if (memberAccess.Expression is InvocationExpressionSyntax invocation
-                && invocation.Expression is MemberAccessExpressionSyntax innerMemberAccess
-                && innerMemberAccess.Expression is IdentifierNameSyntax leftMostIdentifier)
+            var receiver = WithoutParenthesesAndNullForgiving(expression);
+            while (receiver is InvocationExpressionSyntax invocation && IsAwaiterOrConfigureAwait(invocation))
             {
-                return leftMostIdentifier;
+                receiver = WithoutParenthesesAndNullForgiving(invocation.Expression.LeftOfDot);
             }
-            else if (memberAccess.Expression is IdentifierNameSyntax identifierName)
-            {
-                return identifierName;
-            }
-            else if (memberAccess.Expression is MemberAccessExpressionSyntax leftMemberAccess
-                && leftMemberAccess.Name is IdentifierNameSyntax name)
-            {
-                // gets 'task' from 'this.Task.Result' or 'Foo.Task.Result'
-                return name;
-            }
-            return memberAccess.Expression;
+
+            return receiver is not null
+                && model.GetSymbolInfo(receiver).Symbol is { Kind: SymbolKind.Field or SymbolKind.Local or SymbolKind.Parameter or SymbolKind.Property } symbol
+                && symbol.SymbolType.IsAny(ValueTaskTypes)
+                && receiver.GetIdentifier() is { } identifier
+                && (symbol.Kind != SymbolKind.Property || symbol.IsAutoProperty())
+                    ? new ValueTaskVariable(symbol, identifier)
+                    : null;
         }
 
-        private void AddToSymbolUsages(ISymbol symbol, SyntaxNode node)
+        private bool IsAwaiterOrConfigureAwait(InvocationExpressionSyntax invocation) =>
+            invocation.IsMethodInvocation(ValueTaskTypes, nameof(Task.GetAwaiter), model)
+            || invocation.IsMethodInvocation(ValueTaskTypes, nameof(Task.ConfigureAwait), model);
+
+        private static ExpressionSyntax WithoutParenthesesAndNullForgiving(ExpressionSyntax expression) =>
+            expression?.WithoutEnclosingParentheses.WithoutNullForgiving;
+
+        private void AddUnverifiedConsumption(ValueTaskVariable variable)
         {
-            if (SymbolUsages.TryGetValue(symbol, out var syntaxNodes))
+            if (!VerifiedForSuccessfulCompletion.Contains(variable.Symbol))
             {
-                syntaxNodes.Add(node);
+                AddToSymbolUsages(variable);
+                ConsumedButNotCompleted.Add(variable.Identifier);
+            }
+        }
+
+        private void AddToSymbolUsages(ValueTaskVariable variable)
+        {
+            if (SymbolUsages.TryGetValue(variable.Symbol, out var identifiers))
+            {
+                identifiers.Add(variable.Identifier);
             }
             else
             {
-                SymbolUsages.Add(symbol, [node]);
+                SymbolUsages.Add(variable.Symbol, [variable.Identifier]);
             }
         }
     }
+
+    private readonly record struct ValueTaskVariable(ISymbol Symbol, SyntaxToken Identifier);
 }
