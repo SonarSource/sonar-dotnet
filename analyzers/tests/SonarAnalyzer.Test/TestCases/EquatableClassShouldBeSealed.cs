@@ -12,7 +12,7 @@ namespace Tests.Diagnostics
         public abstract bool Equals(ClassWithAbstractEquals other);
     }
 
-    public abstract class ClassWithNonAbstractEquals : IEquatable<ClassWithAbstractEquals> // Noncompliant
+    public abstract class ClassWithNonAbstractEquals : IEquatable<ClassWithAbstractEquals> // Noncompliant {{Make 'Equals' virtual in class 'ClassWithNonAbstractEquals' or implement 'IEqualityComparer<T>' instead.}}
     {
         public bool Equals(ClassWithAbstractEquals other) => true;
     }
@@ -33,9 +33,14 @@ namespace Tests.Diagnostics
         public bool Equals(ClassProperlyImplementsIEquatable other) => true;
     }
 
-    public class ClassHasEqualsMethod // Noncompliant
+    public class ClassHasEqualsMethod // Noncompliant {{Seal class 'ClassHasEqualsMethod' or implement 'IEqualityComparer<T>' instead.}}
     {
         public bool Equals(ClassHasEqualsMethod other) => true;
+    }
+
+    public abstract class AbstractClassHasEqualsMethod // Noncompliant {{Make 'Equals' virtual in class 'AbstractClassHasEqualsMethod' or implement 'IEqualityComparer<T>' instead.}}
+    {
+        public bool Equals(AbstractClassHasEqualsMethod other) => true;
     }
 
     public class ComplexClass : IEquatable<ComplexClass>, IEquatable<ClassHasEqualsMethod> // Noncompliant
@@ -44,10 +49,44 @@ namespace Tests.Diagnostics
         public bool Equals(ClassHasEqualsMethod other) => true;
     }
 
-    public abstract class BaseClass : IEquatable<BaseClass> // Noncompliant
+    public abstract class BaseClass : IEquatable<BaseClass> // Noncompliant {{Make 'Equals' virtual in class 'BaseClass' or implement 'IEqualityComparer<T>' instead.}}
     {
         public bool Equals(BaseClass other) => false;
     }
+
+    public abstract class AbstractClassWithExplicitEquals : IEquatable<AbstractClassWithExplicitEquals> // Noncompliant {{Implement 'IEqualityComparer<T>' instead.}}
+    {
+        bool IEquatable<AbstractClassWithExplicitEquals>.Equals(AbstractClassWithExplicitEquals other) => true;
+    }
+
+    public class ClassWithExplicitEquals : IEquatable<ClassWithExplicitEquals> // Noncompliant {{Seal class 'ClassWithExplicitEquals' or implement 'IEqualityComparer<T>' instead.}}
+    {
+        bool IEquatable<ClassWithExplicitEquals>.Equals(ClassWithExplicitEquals other) => true;
+    }
+
+    public sealed class SealedClassWithExplicitEquals : IEquatable<SealedClassWithExplicitEquals> // Compliant
+    {
+        bool IEquatable<SealedClassWithExplicitEquals>.Equals(SealedClassWithExplicitEquals other) => true;
+    }
+
+    public abstract class AbstractClassWithExplicitAndNonVirtualEquals : IEquatable<AbstractClassWithExplicitAndNonVirtualEquals> // Noncompliant {{Make 'Equals' virtual in class 'AbstractClassWithExplicitAndNonVirtualEquals' or implement 'IEqualityComparer<T>' instead.}}
+    {
+        public bool Equals(AbstractClassWithExplicitAndNonVirtualEquals other) => true;
+        bool IEquatable<AbstractClassWithExplicitAndNonVirtualEquals>.Equals(AbstractClassWithExplicitAndNonVirtualEquals other) => true;
+    }
+
+    public abstract class AbstractClassWithExplicitAndVirtualEquals : IEquatable<AbstractClassWithExplicitAndVirtualEquals> // Compliant
+    {
+        public virtual bool Equals(AbstractClassWithExplicitAndVirtualEquals other) => true;
+        bool IEquatable<AbstractClassWithExplicitAndVirtualEquals>.Equals(AbstractClassWithExplicitAndVirtualEquals other) => true;
+    }
+
+    public abstract class AbstractBaseWithEquals : IEquatable<AbstractBaseWithEquals> // Compliant
+    {
+        public virtual bool Equals(AbstractBaseWithEquals other) => true;
+    }
+
+    public abstract class AbstractDerivedReimplementingIEquatable : AbstractBaseWithEquals, IEquatable<AbstractBaseWithEquals> { } // Noncompliant {{Implement 'IEqualityComparer<T>' instead.}}
 
     public class SubClass : BaseClass { }
     public class SubSubClass : SubClass { }
