@@ -4,94 +4,94 @@
     "net8.0": {
       "Microsoft.AspNetCore.Components.WebAssembly": {
         "type": "Direct",
-        "requested": "[8.0.22, )",
-        "resolved": "8.0.22",
-        "contentHash": "oz9Bl/YpSX3r5QrT8BFyBdyoczhs++baR2ct5pSziV+c8DWK4CTOq6RY2LzI+vzLh8G36WntPhwxqnrfrJue/A==",
+        "requested": "[8.0.34, )",
+        "resolved": "8.0.34",
+        "contentHash": "Q4EZwjHjVZiHxETMIZnNIoDGjX1morN7eY6mHLIOE23T0w1kJ3gl7vmOkqjoH/1M/Mgm2xgwx33XCa5MLVyPjg==",
         "dependencies": {
-          "Microsoft.AspNetCore.Components.Web": "8.0.22",
+          "Microsoft.AspNetCore.Components.Web": "8.0.34",
           "Microsoft.Extensions.Configuration.Binder": "8.0.2",
           "Microsoft.Extensions.Configuration.Json": "8.0.1",
           "Microsoft.Extensions.Logging": "8.0.1",
-          "Microsoft.JSInterop.WebAssembly": "8.0.22"
+          "Microsoft.JSInterop.WebAssembly": "8.0.34"
         }
       },
       "Microsoft.AspNetCore.Components.WebAssembly.DevServer": {
         "type": "Direct",
-        "requested": "[8.0.22, )",
-        "resolved": "8.0.22",
-        "contentHash": "2iSEVIhJ2uPsbYJ5Yg7H3UNWh1unN5QiIwmP8v3rjiVF0Z6UjvENrPqFdWBVJAUVdoLGHaiSCebWGkS0wUpW2A=="
+        "requested": "[8.0.34, )",
+        "resolved": "8.0.34",
+        "contentHash": "1Bpzx4IygxQCVEpsuL1o0aXWjuSP6wutA5TQByi1F29osAqXxiKtjiug6RbrezvvPBXkrkw0L166M8jCmIPw+w=="
       },
       "Microsoft.AspNetCore.WebUtilities": {
         "type": "Direct",
-        "requested": "[8.0.22, )",
-        "resolved": "8.0.22",
-        "contentHash": "A+XRNRxpOQ91F7lkoqfsbt3TNbYLASmpu/xa/afgyiw1LLEUkl/z9hwg4BnIcZD35m3TE5iAoRqpQD87dVo2oA==",
+        "requested": "[8.0.34, )",
+        "resolved": "8.0.34",
+        "contentHash": "y/PLrdK62JmGf41Aya+wWKpDlzZzqrtxvFAbM3GmjkoO91XE6X9ANUN4jLI5hP2vpQeKciOOnp61FJ4eVYEExQ==",
         "dependencies": {
-          "Microsoft.Net.Http.Headers": "8.0.22",
+          "Microsoft.Net.Http.Headers": "8.0.34",
           "System.IO.Pipelines": "8.0.0"
         }
       },
       "Microsoft.NET.ILLink.Tasks": {
         "type": "Direct",
-        "requested": "[8.0.5, )",
-        "resolved": "8.0.5",
-        "contentHash": "4ISW1Ndgz86FkIbu5rVlMqhhtojdy5rUlxC/N+9kPh9qbYcvHiCvYbHKzAPVIx9OPYIjT9trXt7JI42Y5Ukq6A=="
+        "requested": "[8.0.34, )",
+        "resolved": "8.0.34",
+        "contentHash": "AoMGwI/388svzARQ2NYC25vFOQGcf13FgQWv61TwPAdPUMOejXpQxBQHrQpXfqM7vqxxj1E3SAkX/OkE2cuChw=="
       },
       "Microsoft.NET.Sdk.WebAssembly.Pack": {
         "type": "Direct",
-        "requested": "[8.0.5, )",
-        "resolved": "8.0.5",
-        "contentHash": "CABBOqZZEDgiVSjkwUr+pJEGEtQbrT+6dltzJnBDap7mOSvfn53+zwb112hRGB7ynm9ikAocGZTUp+GizbH7XQ=="
+        "requested": "[8.0.34, )",
+        "resolved": "8.0.34",
+        "contentHash": "PijUzAAJRjMLsnk69tNhoAbFYSw6gx/HyPXuPm/CY1dyFP62G+zT1ruzEqFIRSzVELVju+Y1RxL9uLA0IJW/vw=="
       },
       "Microsoft.AspNetCore.Authorization": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "D7GY8e30UCkjQO9z2cQ1XT/+T1CSAae+KxojcI5SRb8iKmhVjMrAyspdslGMVhS5zOnPgObUp1666BriQmzv3g==",
+        "resolved": "8.0.34",
+        "contentHash": "fbhLTjORf7gXdcJMdkXkY33wDJWgcUG/emjrSR6dGhEdvowB2AROA6YGCCTJjFf64OeDP/QlzdAVryVRDsN9xA==",
         "dependencies": {
-          "Microsoft.AspNetCore.Metadata": "8.0.22",
+          "Microsoft.AspNetCore.Metadata": "8.0.34",
           "Microsoft.Extensions.Logging.Abstractions": "8.0.3",
           "Microsoft.Extensions.Options": "8.0.2"
         }
       },
       "Microsoft.AspNetCore.Components": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "qlW2tz9umukb/XTA+D7p+OiOz6l10rtn0jwh2A46LN8VwikutX5HbCE3pdc1x7eG2LdSKb2OLOTpdhaDp4NB3g==",
+        "resolved": "8.0.34",
+        "contentHash": "7D4rKdMDG1PCbSYIqajN8bypTJk19roErwK4hu78FWvokW7oS7SvrC0LV9SOxbdWZUpJ6LKIr58apNeHx3GNHw==",
         "dependencies": {
-          "Microsoft.AspNetCore.Authorization": "8.0.22",
-          "Microsoft.AspNetCore.Components.Analyzers": "8.0.22"
+          "Microsoft.AspNetCore.Authorization": "8.0.34",
+          "Microsoft.AspNetCore.Components.Analyzers": "8.0.34"
         }
       },
       "Microsoft.AspNetCore.Components.Analyzers": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "Xf/+WuHI1obDwkxUb8w5P+JnaQJEau6r/fDkTvikUvTsMJOwsMAlaG67mJBx31z21jv2SGSPiOWLysBcLagcIQ=="
+        "resolved": "8.0.34",
+        "contentHash": "bl55YLy7i6Fc2412TYklQP9MQnuuJ9mnxd5mhihpo9/F/E07iqkccYFxHVjx8+RPC82PPsROPXzO3N3e1xJH/g=="
       },
       "Microsoft.AspNetCore.Components.Forms": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "QbuKgMz6oE2FR2kFvoYoXJljdp43IQoHXbqmILVPE9TJ80GlTvE6YLqqHdYInT8+gR7lP9r56AJg9n+RBGEhQA==",
+        "resolved": "8.0.34",
+        "contentHash": "L/2r6BGxku65ZNBvcfB7kP385fAEVdUmG2dbc0TlRPTD+RS2tHhHmvFgCLDnVI5qWmwgVXTRfw0w3W/Gq6tomg==",
         "dependencies": {
-          "Microsoft.AspNetCore.Components": "8.0.22"
+          "Microsoft.AspNetCore.Components": "8.0.34"
         }
       },
       "Microsoft.AspNetCore.Components.Web": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "b/ik4mgmL7ncHw9//7mOWnx/BwKdrNO4DUyu3xZuzSt5ABmj1BVTElOCzjLBEewCOCwUIk0LmOqDpzaoXyG/NA==",
+        "resolved": "8.0.34",
+        "contentHash": "qfRk+JchjjxeKZddAOZ8mtvGqXpV+gfRBbEibvHmCDI1RZ9EmebZc1Fzrs9JJV3LQ6cJOndqWw9fVcsoM104BQ==",
         "dependencies": {
-          "Microsoft.AspNetCore.Components": "8.0.22",
-          "Microsoft.AspNetCore.Components.Forms": "8.0.22",
+          "Microsoft.AspNetCore.Components": "8.0.34",
+          "Microsoft.AspNetCore.Components.Forms": "8.0.34",
           "Microsoft.Extensions.DependencyInjection": "8.0.1",
           "Microsoft.Extensions.Primitives": "8.0.0",
-          "Microsoft.JSInterop": "8.0.22",
+          "Microsoft.JSInterop": "8.0.34",
           "System.IO.Pipelines": "8.0.0"
         }
       },
       "Microsoft.AspNetCore.Metadata": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "Ha5M7eC//ZyBzJTc7CmUs0RJkqfBRXc38xzewR8VqZov8jURWuyaSv2XNiokjt7H77cZjQ7sLL0I/RD5JnQ/nA=="
+        "resolved": "8.0.34",
+        "contentHash": "uKyA3KoanU0FU4S697P5Cd99x4V1SbA//HT0YlctxJhFZGTQaEXbuF6Ys+riPUqB6Tpdphdp3Ee6Wwqls8DIPg=="
       },
       "Microsoft.Extensions.Configuration": {
         "type": "Transitive",
@@ -211,21 +211,21 @@
       },
       "Microsoft.JSInterop": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "RmReQAbsJXtJZjQEAo2XrpZDplNmvLtysMRGbcQlLwY6A/3/HZ3Y0kR1K6aq9PK5wyF6S5AwRNny09H+L997/Q=="
+        "resolved": "8.0.34",
+        "contentHash": "xH7+tBkNDmicSsX1CTcBXmBwgL5ecGb3bzd7ztOXsP5ZuNP4o15bJTAHp4s67CDj5c/EpAEzX12GxZlKKvJtvg=="
       },
       "Microsoft.JSInterop.WebAssembly": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "gcn+OdIF4UwNR8dgJstr8RrOLGjD1LGAOkrwj72KLevDxNy0bZFYecimozlwUx5epxnuLXxRfZ1lkOu9MeuKHA==",
+        "resolved": "8.0.34",
+        "contentHash": "NTqJ9W8jW/EPqtoY/tiZBLbJXLcfpUTI1y2SBfJEDGfwE22Z/HLnXTblJOmw/z6ELXKVT+1PZCt34o94eQoaBA==",
         "dependencies": {
-          "Microsoft.JSInterop": "8.0.22"
+          "Microsoft.JSInterop": "8.0.34"
         }
       },
       "Microsoft.Net.Http.Headers": {
         "type": "Transitive",
-        "resolved": "8.0.22",
-        "contentHash": "LK71l5hgc7s+OlGq/0rY4nido6LyivsKzuBQTr3WPU95se6tEStCALycXQ/m/ulHQcT+deGLAu0bvRI7u7tJdg==",
+        "resolved": "8.0.34",
+        "contentHash": "AckgYSh+GCocnuBb5Iij47bUSBve0nMNOsK5n5uks9ltYWeESo66NLeRp4cUX8KuA1Be1cIRiObf46BSuYSrWw==",
         "dependencies": {
           "Microsoft.Extensions.Primitives": "8.0.0"
         }
