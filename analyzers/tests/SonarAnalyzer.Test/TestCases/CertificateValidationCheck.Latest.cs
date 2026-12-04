@@ -243,13 +243,174 @@ public class CSharp15Tls
 {
     public void Test(TlsSession session)
     {
-        session.SetRemoteCertificateValidationResult(SslPolicyErrors.None); // FN NET-4886
+        session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                          // Noncompliant {{Enable server certificate validation on this SSL/TLS connection}} NET-4886
+//      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        session.SetRemoteCertificateValidationResult(System.Net.Security.SslPolicyErrors.None);      // Noncompliant
+        session.SetRemoteCertificateValidationResult((SslPolicyErrors)0);                            // Noncompliant
+        session.SetRemoteCertificateValidationResult(default(SslPolicyErrors));                      // Noncompliant
+        session.SetRemoteCertificateValidationResult(default);                                       // Noncompliant
+        session.SetRemoteCertificateValidationResult(errors: SslPolicyErrors.None);                  // Noncompliant
+        session.SetRemoteCertificateValidationResult((SslPolicyErrors.None));                        // Noncompliant
+        session?.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                         // Noncompliant
     }
 
     public void Compliant(TlsSession session, SslPolicyErrors computedErrors)
     {
         session.SetRemoteCertificateValidationResult(computedErrors);                        // Compliant
         session.SetRemoteCertificateValidationResult(session.AcceptWithDefaultValidation()); // Compliant
+        session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);  // Compliant
+        session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateNotAvailable | SslPolicyErrors.RemoteCertificateNameMismatch); // Compliant
+        session.SetRemoteCertificateValidationResult(computedErrors & SslPolicyErrors.None); // FN, anything & None is always None
+    }
+
+    public void ValidatedByCaller(TlsSession session, X509Certificate2 cert, string pinned)
+    {
+        if (cert.Thumbprint == pinned)
+            session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                       // Compliant, the certificate is validated before accepting
+        else
+            session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void ValidatedByCallerWithNamedArguments(TlsSession session, X509Certificate2 cert, string pinned)
+    {
+        if (cert.Thumbprint == pinned)
+            session.SetRemoteCertificateValidationResult(errors: SslPolicyErrors.None);               // Compliant, the rejection below uses a named argument
+        else
+            session.SetRemoteCertificateValidationResult(errors: SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void OnlyAccepting(TlsSession session, X509Certificate2 cert, string pinned)
+    {
+        if (cert.Thumbprint == pinned)
+            session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                       // Noncompliant
+        else
+            session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                       // Noncompliant
+    }
+
+    public void RejectedThroughLocalFunction(TlsSession session, bool trusted)
+    {
+        if (trusted)
+            session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                       // Compliant, the rejecting path is a helper
+        else
+            Reject();
+
+        void Reject() => session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void AcceptedThroughLocalFunction(TlsSession session, bool trusted)
+    {
+        if (trusted)
+            Accept();
+        else
+            session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+
+        void Accept() => session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);          // Noncompliant FP, the rejecting path is in the enclosing method
+    }
+
+    public void RejectedInUnusedLambda(TlsSession session)
+    {
+        session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                           // FN, the rejecting lambda is never invoked
+        Action reject = () => session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void RejectedOnAnotherSession(TlsSession accepted, TlsSession rejected)
+    {
+        accepted.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                          // Noncompliant
+        rejected.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void ValidatedThroughDifferentReceiverSyntax(bool trusted)
+    {
+        if (trusted)
+            Session?.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                      // Compliant, same session as the rejecting call
+        else
+            this.Session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void AcceptedOnDerivedSession(TlsSocketSession socketSession, TlsBufferSession bufferSession)
+    {
+        socketSession.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                     // Noncompliant
+        bufferSession.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                     // Noncompliant
+    }
+
+    public void ValidatedOnDerivedSession(TlsSocketSession socketSession, bool trusted)
+    {
+        if (trusted)
+            socketSession.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                 // Compliant
+        else
+            socketSession.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void ValidatedThroughUnknownReceiver(Func<TlsSession> sessionFactory, bool trusted)
+    {
+        if (trusted)
+            sessionFactory().SetRemoteCertificateValidationResult(SslPolicyErrors.None);              // Compliant, the receiver might be the same session
+        else
+            sessionFactory().SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public void ValidatedThroughUnresolvedReceiver(TlsSession[] sessions, bool trusted)
+    {
+        if (trusted)
+            sessions[0].SetRemoteCertificateValidationResult(SslPolicyErrors.None);                   // Compliant, the receiver might be the same session
+        else
+            sessions[0].SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+    }
+
+    public TlsSession Session { get; set; }
+
+    public void AcceptedInLambda(Action<Action<TlsSession, bool>> register)
+    {
+        register((session, trusted) => session.SetRemoteCertificateValidationResult(SslPolicyErrors.None));  // Noncompliant
+        register((session, trusted) =>
+        {
+            if (trusted)
+                session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                   // Compliant
+            else
+                session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+        });
+    }
+
+    public void AcceptedInLocalFunction(TlsSession session, bool trusted)
+    {
+        Accept();
+        Validate();
+
+        void Accept() => session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);          // Noncompliant
+
+        void Validate()
+        {
+            if (trusted)
+                session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                   // Compliant
+            else
+                session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+        }
+    }
+
+    public TlsSession AcceptingSetter
+    {
+        set => value.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                     // Noncompliant
+    }
+
+    public bool ValidatingSetter
+    {
+        set
+        {
+            if (value)
+                Session.SetRemoteCertificateValidationResult(SslPolicyErrors.None);                   // Compliant
+            else
+                Session.SetRemoteCertificateValidationResult(SslPolicyErrors.RemoteCertificateChainErrors);
+        }
+    }
+
+    public void NotTlsSession(Other other)
+    {
+        other.SetRemoteCertificateValidationResult(SslPolicyErrors.None); // Compliant, not a TlsSession
+    }
+
+    public class Other
+    {
+        public void SetRemoteCertificateValidationResult(SslPolicyErrors errors) { }
     }
 }
 #pragma warning restore SYSLIB5007

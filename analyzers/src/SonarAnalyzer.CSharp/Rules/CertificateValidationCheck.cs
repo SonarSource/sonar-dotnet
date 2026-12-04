@@ -52,6 +52,9 @@ public sealed class CertificateValidationCheck : CertificateValidationCheckBase<
 
         // Handling of constructor parameter syntax (SslStream)
         context.RegisterNodeAction(CheckConstructorParameterSyntax, SyntaxKind.ObjectCreationExpression, SyntaxKindEx.ImplicitObjectCreationExpression);
+
+        // Handling of TlsSession.SetRemoteCertificateValidationResult(SslPolicyErrors.None)
+        context.RegisterNodeAction(CheckTlsSessionValidationResult, SyntaxKind.InvocationExpression);
     }
 
     protected override SyntaxNode FindRootTypeDeclaration(SyntaxNode node) =>
@@ -103,4 +106,49 @@ public sealed class CertificateValidationCheck : CertificateValidationCheckBase<
 
     protected override SyntaxNode SyntaxFromReference(SyntaxReference reference) =>
         reference.GetSyntax();   // VB.NET has more complicated logic
+
+    private void CheckTlsSessionValidationResult(SonarSyntaxNodeReportingContext c)
+    {
+        var invocation = (InvocationExpressionSyntax)c.Node;
+        if (TlsSessionValidationResult(c, invocation) is { AcceptsAnyCertificate: true } accepted
+            && !IsRejectedOnSameSession(c, invocation, accepted.Session))
+        {
+            c.ReportIssue(Rule, invocation);
+        }
+    }
+
+    private static ValidationResult? TlsSessionValidationResult(SonarSyntaxNodeReportingContext c, InvocationExpressionSyntax invocation)
+    {
+        if (invocation.GetName() == "SetRemoteCertificateValidationResult"
+            && invocation.ArgumentList.Arguments.Count == 1
+            && c.Model.GetSymbolInfo(invocation, c.Cancel).Symbol is IMethodSymbol method
+            && method.ContainingType.Is(KnownType.System_Net_Security_TlsSession))
+        {
+            var acceptsAnyCertificate = c.Model.GetConstantValue(invocation.ArgumentList.Arguments[0].Expression, c.Cancel) is { HasValue: true, Value: 0 };   // SslPolicyErrors.None
+            return new ValidationResult(SessionSymbol(c, invocation), acceptsAnyCertificate);
+        }
+        return null;
+    }
+
+    private static bool IsRejectedOnSameSession(SonarSyntaxNodeReportingContext c, InvocationExpressionSyntax accepted, ISymbol acceptedSession) =>
+        accepted.Ancestors().First(IsValidationScope)
+            .DescendantNodes(x => x is not BaseTypeDeclarationSyntax)
+            .OfType<InvocationExpressionSyntax>()
+            .Any(x => TlsSessionValidationResult(c, x) is { AcceptsAnyCertificate: false } rejected && IsSameSession(acceptedSession, rejected.Session));
+
+    private static ISymbol SessionSymbol(SonarSyntaxNodeReportingContext c, InvocationExpressionSyntax invocation) =>
+        c.Model.GetOperation(invocation, c.Cancel) is { } operation
+        && IInvocationOperationWrapper.IsInstance(operation)
+        && IInvocationOperationWrapper.From(operation).Instance is { } instance
+            ? c.Model.GetSymbolInfo(instance.Syntax, c.Cancel).Symbol
+            : null;
+
+    private static bool IsSameSession(ISymbol acceptedSession, ISymbol rejectedSession) =>
+        acceptedSession is null || rejectedSession is null || acceptedSession.Equals(rejectedSession);
+
+    private static bool IsValidationScope(SyntaxNode node) =>
+        node is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax or AnonymousFunctionExpressionSyntax or CompilationUnitSyntax
+        || node.Kind() == SyntaxKindEx.LocalFunctionStatement;
+
+    private readonly record struct ValidationResult(ISymbol Session, bool AcceptsAnyCertificate);
 }

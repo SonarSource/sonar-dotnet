@@ -43,6 +43,10 @@ public class CertificateValidationCheckTest
         builderCS.AddPaths("CertificateValidationCheck.TopLevelStatements.cs").WithTopLevelStatements().Verify();
 
     [TestMethod]
+    public void CertificateValidationCheck_CS_Latest_TopLevelStatements() =>
+        builderCS.AddPaths("CertificateValidationCheck.Latest.TopLevelStatements.cs").WithOptions(LanguageOptions.CSharpLatest).WithTopLevelStatements().Verify();
+
+    [TestMethod]
     public void CertificateValidationCheck_VB() =>
         builderVB.AddPaths("CertificateValidationCheck.vb").Verify();
 

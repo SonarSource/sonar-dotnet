@@ -533,6 +533,7 @@ public sealed partial class KnownType
     public static readonly KnownType System_Net_SecurityProtocolType = new("System.Net.SecurityProtocolType");
     public static readonly KnownType System_Net_Security_RemoteCertificateValidationCallback = new("System.Net.Security.RemoteCertificateValidationCallback");
     public static readonly KnownType System_Net_Security_SslPolicyErrors = new("System.Net.Security.SslPolicyErrors");
+    public static readonly KnownType System_Net_Security_TlsSession = new("System.Net.Security.TlsSession");
     public static readonly KnownType System_Net_Sockets_Socket = new("System.Net.Sockets.Socket");
     public static readonly KnownType System_Net_Sockets_SocketTaskExtensions = new("System.Net.Sockets.SocketTaskExtensions");
     public static readonly KnownType System_Net_Sockets_TcpClient = new("System.Net.Sockets.TcpClient");
