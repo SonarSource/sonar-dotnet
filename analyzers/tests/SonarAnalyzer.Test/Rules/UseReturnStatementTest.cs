@@ -24,5 +24,8 @@ public class UseReturnStatementTest
 {
     [TestMethod]
     public void UseReturnStatement() =>
-        new VerifierBuilder<UseReturnStatement>().AddPaths("UseReturnStatement.vb").Verify();
+        new VerifierBuilder<UseReturnStatement>()
+            .AddPaths("UseReturnStatement.vb")
+            .WithOptions(LanguageOptions.FromVisualBasic14)
+            .Verify();
 }

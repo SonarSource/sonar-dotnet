@@ -35,6 +35,7 @@ namespace SonarAnalyzer.Test.Rules
              new VerifierBuilder()
                 .AddAnalyzer(() => new VB.UseTestableTimeProvider())
                 .AddPaths("UseTestableTimeProvider.vb")
+                .WithOptions(LanguageOptions.FromVisualBasic14)
                 .Verify();
     }
 }
