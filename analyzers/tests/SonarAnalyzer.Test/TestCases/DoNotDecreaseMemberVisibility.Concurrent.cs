@@ -67,7 +67,7 @@ namespace AppendedNamespaceForConcurrencyTest.MyLibrary
 
     class C : B
     {
-        private void Method_01(int count) { } // Noncompliant {{This member hides 'AppendedNamespaceForConcurrencyTest.MyLibrary.A.Method_01(int)'. Make it non-private or seal the class.}}
+        private void Method_01(int count) { } // Noncompliant {{This member hides 'AppendedNamespaceForConcurrencyTest.MyLibrary.A.Method_01(int)'. Make it non-private, rename it or seal the class.}}
 //                   ^^^^^^^^^
 
         protected void Method_02(int count) { } // Noncompliant

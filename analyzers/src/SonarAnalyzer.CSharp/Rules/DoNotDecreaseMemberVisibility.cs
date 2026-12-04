@@ -21,7 +21,9 @@ namespace SonarAnalyzer.CSharp.Rules;
 public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
 {
     private const string DiagnosticId = "S4015";
-    private const string MessageFormat = "This member hides '{0}'. Make it non-private or seal the class.";
+    private const string MessageFormat = "This member hides '{0}'. Make it {1}.";
+    private const string SealableClassSuggestion = "non-private, rename it or seal the class";
+    private const string NonSealableClassSuggestion = "non-private or rename it";
 
     private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
 
@@ -54,10 +56,12 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
         private readonly IList<IEventSymbol> allBaseClassEvents;
 
         private readonly SonarSyntaxNodeReportingContext context;
+        private readonly string suggestion;
 
         public IssueReporter(ITypeSymbol classSymbol, SonarSyntaxNodeReportingContext context)
         {
             this.context = context;
+            suggestion = classSymbol.IsAbstract ? NonSealableClassSuggestion : SealableClassSuggestion;
             var allBaseClassMembers = classSymbol.BaseType
                     .SelfAndBaseTypes
                     .SelectMany(x => x.GetMembers())
@@ -93,7 +97,7 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
                     IsDecreasingAccess(x.DeclaredAccessibility, methodSymbol.DeclaredAccessibility, false)
                     && IsMatchingSignature(x, methodSymbol)) is { } hidingMethod)
             {
-                context.ReportIssue(Rule, methodDeclaration.Identifier, hidingMethod.ToDisplayString());
+                context.ReportIssue(Rule, methodDeclaration.Identifier, hidingMethod.ToDisplayString(), suggestion);
             }
         }
 
@@ -103,7 +107,7 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
                 && !basePropertyDeclaration.Modifiers.Any(SyntaxKind.NewKeyword)
                 && allBaseClassProperties.FirstOrDefault(x => IsDecreasingPropertyAccess(x, propertySymbol, propertySymbol.IsOverride)) is { } hidingProperty)
             {
-                context.ReportIssue(Rule, GetPropertyToken(basePropertyDeclaration), hidingProperty.ToDisplayString());
+                context.ReportIssue(Rule, GetPropertyToken(basePropertyDeclaration), hidingProperty.ToDisplayString(), suggestion);
             }
         }
 
@@ -114,7 +118,7 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
                 && allBaseClassEvents.FirstOrDefault(x => IsDecreasingAccess(x.DeclaredAccessibility, eventSymbol.DeclaredAccessibility, false)
                     && x.Name == eventSymbol.Name) is { } hidingEvent)
             {
-                context.ReportIssue(Rule, eventDeclaration.Identifier, hidingEvent.ToDisplayString());
+                context.ReportIssue(Rule, eventDeclaration.Identifier, hidingEvent.ToDisplayString(), suggestion);
             }
         }
 

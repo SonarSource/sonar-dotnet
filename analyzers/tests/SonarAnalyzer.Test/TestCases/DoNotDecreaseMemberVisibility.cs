@@ -67,7 +67,7 @@ namespace MyLibrary
 
     class C : B
     {
-        private void Method_01(int count) { } // Noncompliant {{This member hides 'MyLibrary.A.Method_01(int)'. Make it non-private or seal the class.}}
+        private void Method_01(int count) { } // Noncompliant {{This member hides 'MyLibrary.A.Method_01(int)'. Make it non-private, rename it or seal the class.}}
 //                   ^^^^^^^^^
 
         protected void Method_02(int count) { } // Noncompliant
@@ -257,5 +257,29 @@ namespace ExtensionMethods
     static class Extensions
     {
         private static void SomeMethod(this Derived d, int count) { }   // Compliant
+    }
+}
+
+namespace AbstractTypes
+{
+    public class Base
+    {
+        public void SomeMethod(int count) { }
+        public int SomeProperty { get; set; }
+        public event EventHandler SomeEvent;
+    }
+
+    public class OpenDerived : Base
+    {
+        private void SomeMethod(int count) { }                          // Noncompliant {{This member hides 'AbstractTypes.Base.SomeMethod(int)'. Make it non-private, rename it or seal the class.}}
+        private int SomeProperty { get; set; }                          // Noncompliant {{This member hides 'AbstractTypes.Base.SomeProperty'. Make it non-private, rename it or seal the class.}}
+        private event EventHandler SomeEvent { add { } remove { } }     // Noncompliant {{This member hides 'AbstractTypes.Base.SomeEvent'. Make it non-private, rename it or seal the class.}}
+    }
+
+    public abstract class AbstractDerived : Base
+    {
+        private void SomeMethod(int count) { }                          // Noncompliant {{This member hides 'AbstractTypes.Base.SomeMethod(int)'. Make it non-private or rename it.}} NET-5017
+        private int SomeProperty { get; set; }                          // Noncompliant {{This member hides 'AbstractTypes.Base.SomeProperty'. Make it non-private or rename it.}} NET-5017
+        private event EventHandler SomeEvent { add { } remove { } }     // Noncompliant {{This member hides 'AbstractTypes.Base.SomeEvent'. Make it non-private or rename it.}} NET-5017
     }
 }
