@@ -418,6 +418,21 @@ public class DiagnosticVerifierTest
     }
 
     [TestMethod]
+    public void DiagnosticsAndErrors_ReportsUnsupportedFeatures_VB()
+    {
+        const string code = """
+            Public Class Sample
+                Public Function Method() As String
+                    Return $"value"
+                End Function
+            End Class
+            """;
+        var compilation = new SnippetCompiler(code, true, AnalyzerLanguage.VisualBasic, parseOptions: new VisualBasicParseOptions(LanguageVersion.VisualBasic12)).Compilation;
+        DiagnosticVerifier.AnalyzerDiagnostics(compilation, new DummyAnalyzerVB(), CompilationErrorBehavior.FailTest)
+            .Should().ContainSingle(x => x.Id == "BC36716");
+    }
+
+    [TestMethod]
     public void Verify_BuildErrors_AreSortedById() =>
         VerifyThrows("""
             var almostTopLevel =

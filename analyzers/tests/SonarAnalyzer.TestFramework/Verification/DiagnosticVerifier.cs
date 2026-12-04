@@ -23,7 +23,7 @@ namespace SonarAnalyzer.TestFramework.Verification;
 public static class DiagnosticVerifier
 {
     private const string AD0001 = nameof(AD0001);
-    private const string LineContinuationVB12 = "BC36716";  // Visual Basic 12.0 does not support line continuation comments.
+    private const string LineContinuationVB12 = "Visual Basic 12.0 does not support line continuation comments.";
     private const string ConcurrentInfix = ".Concurrent";
 
     public static int Verify(Compilation compilation,
@@ -200,7 +200,9 @@ public static class DiagnosticVerifier
         var diagnostics = compilationWithAnalyzers
             .GetAllDiagnosticsAsync(default)
             .Result
-            .Where(x => (x.Severity == DiagnosticSeverity.Error && x.Id != LineContinuationVB12) || supportedDiagnostics.ContainsKey(x.Id));   // No compiler info about new syntax or unused usings
+            .Where(x => (x.Severity == DiagnosticSeverity.Error
+                         && !(x.Id == "BC36716" && x.GetMessage(System.Globalization.CultureInfo.InvariantCulture) == LineContinuationVB12))
+                        || supportedDiagnostics.ContainsKey(x.Id));   // No compiler info about new syntax or unused usings
 
         return checkMode == CompilationErrorBehavior.Ignore    // ToDo: Remove in https://github.com/SonarSource/sonar-dotnet/issues/8588
             ? diagnostics.Where(x => x.Id == AD0001 || x.Severity != DiagnosticSeverity.Error).ToImmutableArray()
