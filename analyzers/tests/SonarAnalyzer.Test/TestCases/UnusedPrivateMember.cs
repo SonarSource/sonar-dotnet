@@ -461,6 +461,34 @@ public sealed class PublicClass : IPublicInterface
     }
 }
 
+class DictionaryWrapper
+{
+    public object this[string key]
+    {
+        get => null;
+        private set { } // Compliant: The setter is used by Load().
+    }
+
+    public static DictionaryWrapper Load()
+    {
+        var collection = new DictionaryWrapper();
+        collection["answer"] = 42;
+        return collection;
+    }
+}
+
+class DictionaryWrapperInitializer
+{
+    public object this[string key]
+    {
+        get => null;
+        private set { } // Compliant: The setter is used by Create().
+    }
+
+    public static DictionaryWrapperInitializer Create() =>
+        new DictionaryWrapperInitializer { ["answer"] = 42 };
+}
+
 // https://github.com/SonarSource/sonar-dotnet/issues/8342
 class Repro_8342
 {
