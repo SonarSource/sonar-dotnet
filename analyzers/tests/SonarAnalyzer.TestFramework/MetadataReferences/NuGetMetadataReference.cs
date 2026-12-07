@@ -163,7 +163,7 @@ public static class NuGetMetadataReference
         Create("MongoDB.Driver", packageVersion)
             .Concat(MongoDBDriverCore(packageVersion));
     public static References MongoDBDriverCore(string packageVersion = TestConstants.NuGetLatestVersion) => Create("MongoDB.Driver.Core", packageVersion);
-    public static References MonoPosixNetStandard(string packageVersion = "1.0.0") => Create("Mono.Posix.NETStandard", packageVersion, "linux-x64");
+    public static References MonoPosixNetStandard(string packageVersion = "1.0.0") => Create("Mono.Posix.NETStandard", packageVersion);
     public static References MonoDataSqlite(string packageVersion = TestConstants.NuGetLatestVersion) => Create("Mono.Data.Sqlite", packageVersion);
     public static References Moq(string packageVersion) => Create("Moq", packageVersion);
     public static References MoreLinq(string packageVersion = TestConstants.NuGetLatestVersion) => Create("morelinq", packageVersion);

@@ -65,7 +65,7 @@ public static class MetadataReferenceFacade
 
     public static References NetStandard21 =>
 #if NETFRAMEWORK
-        NuGetMetadataFactory.Create("NETStandard.Library.Ref", "2.1.0", "netstandard2.1");
+        NuGetMetadataFactory.Create("NETStandard.Library.Ref", "2.1.0");
 #else
         [];
 #endif

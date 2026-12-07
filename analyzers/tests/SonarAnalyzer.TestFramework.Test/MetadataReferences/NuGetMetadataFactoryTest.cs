@@ -30,7 +30,7 @@ public class NuGetMetadataFactoryTest
         const string id = "PayBySquare.TextGenerator.NET";  // Small package that is not used for other UTs
         const string version = "1.0.0";
         var packagesFolder = Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(Paths.AnalyzersRoot, "packages"); // Same as NuGetMetadataFactory.PackagesFolder
-        var packageDir = Path.GetFullPath(Path.Combine(packagesFolder, id, "Sonar2." + version, string.Empty));
+        var packageDir = Path.GetFullPath(Path.Combine(packagesFolder, id, "Sonar2." + version));
         // We need to delete the package from local cache to force the factory to always download it. Otherwise, the code would (almost*) never be covered on CI runs.
         if (Directory.Exists(packageDir))
         {

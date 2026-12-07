@@ -32,15 +32,13 @@ internal static partial class NuGetMetadataFactory
 
     private sealed class Package
     {
-        private readonly string runtime;
         private readonly string version;
 
         public string Id { get; }
 
-        public Package(string id, string version, string runtime)
+        public Package(string id, string version)
         {
             Id = id;
-            this.runtime = runtime;
             this.version = version == TestConstants.NuGetLatestVersion
                 ? LatestVersion().Result
                 : version;
@@ -49,7 +47,7 @@ internal static partial class NuGetMetadataFactory
         public string EnsureInstalled()
         {
             // Check to see if the specific package is already installed
-            var packageDir = Path.GetFullPath(Path.Combine(PackagesFolder, Id, PackageVersionPrefix + version, runtime is null ? string.Empty : $@"runtimes\{runtime}\"));
+            var packageDir = Path.GetFullPath(Path.Combine(PackagesFolder, Id, PackageVersionPrefix + version));
             if (!Directory.Exists(packageDir))
             {
                 LogMessage($"Package not found at {packageDir}, will attempt to download and install.");
@@ -78,7 +76,7 @@ internal static partial class NuGetMetadataFactory
             }
             else
             {
-                throw new InvalidOperationException($"Test setup error: required dlls files are missing in the downloaded package. Package: {Id} Runtime: {runtime}");
+                throw new InvalidOperationException($"Test setup error: required dlls files are missing in the downloaded package. Package: {Id}");
             }
         }
 

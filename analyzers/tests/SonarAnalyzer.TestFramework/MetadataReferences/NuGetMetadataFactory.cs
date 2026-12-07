@@ -27,9 +27,8 @@ namespace SonarAnalyzer.TestFramework.MetadataReferences;
 
 internal static partial class NuGetMetadataFactory
 {
-    // We use the global nuget cache for storing our packages if the NUGET_PACKAGES environment variable is defined.
-    // This is especially helpful on the build agents where the packages are precached
-    // (since we don't need to spawn a new process for calling the nuget.exe to install or copy them from global cache)
+    // We use the global NuGet packages folder for storing our packages if the NUGET_PACKAGES environment variable is defined.
+    // This is especially helpful on the build agents where the packages are precached: nothing has to be downloaded and extracted.
     private static readonly string PackagesFolder;
 
     // Compile assets are selected the way NuGet restore does it: nearest compatible TFM, ref/ wins over lib/. A "_._" placeholder means "no compile assets".
@@ -49,12 +48,10 @@ internal static partial class NuGetMetadataFactory
         LogMessage($"Using packages from {PackagesFolder}");
     }
 
-    public static IEnumerable<MetadataReference> Create(string packageId, string packageVersion, string runtime = null) =>
-        Create(new Package(packageId, packageVersion, runtime), Targets);
-
-    /// <param name="targets">Fallback list instead of the default <see cref="Targets"/>, for packages where the tests need a specific build. The first target with compatible assets wins.</param>
+    /// <param name="targets">Fallback list, the first target with compatible assets wins. Without targets the default <see cref="Targets"/> apply.
+    /// Pass one for packages where the tests need a specific build.</param>
     public static IEnumerable<MetadataReference> Create(string packageId, string packageVersion, params NuGetFramework[] targets) =>
-        Create(new Package(packageId, packageVersion, null), targets);
+        Create(new Package(packageId, packageVersion), targets.Length == 0 ? Targets : targets);
 
     private static ImmutableArray<MetadataReference> Create(Package package, NuGetFramework[] targets)
     {
@@ -74,8 +71,7 @@ internal static partial class NuGetMetadataFactory
     private static ImmutableArray<string>? SelectCompileAssets(string packageDir, NuGetFramework[] targets)
     {
         // PackageFolderReader lists the extracted files as package-relative paths with forward slashes, the way ContentItemCollection.Load expects them.
-        // PackageFolderReader compares the directories by name, and the packageDir of a runtime package ends with a separator.
-        using var reader = new PackageFolderReader(packageDir.TrimEnd(Path.DirectorySeparatorChar));
+        using var reader = new PackageFolderReader(packageDir);
         var conventions = new ManagedCodeConventions(new RuntimeGraph());
         var collection = new ContentItemCollection();
         collection.Load(reader.GetFiles());
