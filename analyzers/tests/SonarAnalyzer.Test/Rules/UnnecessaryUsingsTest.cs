@@ -74,29 +74,37 @@ public class UnnecessaryUsingsTest
     [DataRow("RandomFile_ViewImports.cshtml")]
     [DataRow("RandomFile_Imports.cshtml")]
     [DataRow("_Imports.cshtml")]
-    public void UnnecessaryUsings_RazorViewImportsSimilarCshtmlFile_IssuesReported(string fileName) =>
+    public void UnnecessaryUsings_RazorViewImportsSimilarCshtmlFile_NoIssueReported(string fileName) =>
         builder
             .AddSnippet("@using System.Linq;", "_ViewImports.cshtml")
-            .AddSnippet(@"@using System.Text.Json; @* Noncompliant *@", fileName)
+            .AddSnippet(@"@using System.Text.Json;", fileName) // FN NET-5128
             .AddReferences(NuGetMetadataReference.SystemTextJson("7.0.4"))
             .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
-            .Verify();
+            .VerifyNoIssues();
 
     [TestMethod]
     [DataRow("RandomFile_ViewImports.razor")]
     [DataRow("RandomFile_Imports.razor")]
     [DataRow("_ViewImports.razor")]
-    public void UnnecessaryUsings_RazorViewImportsSimilarRazorFile_IssuesReported(string fileName) =>
+    public void UnnecessaryUsings_RazorViewImportsSimilarRazorFile_NoIssueReported(string fileName) =>
         builder
             .AddSnippet("@using System.Linq;", "_Imports.razor")
-            .AddSnippet("""
-                @using System.Text.Json; @* Noncompliant *@
-                @* Noncompliant@-1 Duplicate: raised also on the .NET 11 Razor declaration file *_razor.decl.g.cs *@
-                """,
-                fileName)
+            .AddSnippet("@using System.Text.Json;", fileName) // FN NET-5128
             .AddReferences(NuGetMetadataReference.SystemTextJson("7.0.4"))
             .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
-            .Verify();
+            .VerifyNoIssues();
+
+    [TestMethod]
+    public void UnnecessaryUsings_RazorFile_UsedOnlyInMarkup_NoIssueReported() =>
+        builder
+            .AddSnippet("""
+                @using System.Globalization @* NET-5357 *@
+
+                <p>@DateTime.Now.ToString(CultureInfo.InvariantCulture)</p>
+                """,
+                "MarkupOnly.razor")
+            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
+            .VerifyNoIssues();
 
     [TestMethod]
     [DataRow("_ViewImports.cs")]

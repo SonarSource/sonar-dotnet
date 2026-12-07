@@ -34,6 +34,7 @@ internal class ShouldAnalyzeTreeCache
         "S104",
         "S109",
         "S113",
+        "S1128", // Since .NET 11, the @using directives of a .razor component are split across two trees. NET-5128
         "S1147",
         "S1192",
         "S1451",

@@ -521,6 +521,7 @@ public partial class SonarAnalysisContextTest
     [DataRow("S113", "razor")]
     [DataRow("S1451", "razor")]
     [DataRow("S1147", "razor")]
+    [DataRow("S1128", "razor")]
     [DataRow("S109", "cshtml")]
     [DataRow("S103", "cshtml")]
     [DataRow("S1192", "cshtml")]
@@ -528,6 +529,7 @@ public partial class SonarAnalysisContextTest
     [DataRow("S113", "cshtml")]
     [DataRow("S1451", "cshtml")]
     [DataRow("S1147", "cshtml")]
+    [DataRow("S1128", "cshtml")]
     public void DisabledRules_ForRazor_DoNotRaise(string ruleId, string extension) =>
         new VerifierBuilder()
             .AddAnalyzer(() => new DummyAnalyzerWithLocation(ruleId, DiagnosticDescriptorFactory.MainSourceScopeTag))
