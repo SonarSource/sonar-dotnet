@@ -121,26 +121,22 @@ public static class VisualBasicExecutableLinesMetric
                 case SyntaxKind.StructureStatement:
                 case SyntaxKind.ClassStatement:
                 case SyntaxKind.ModuleStatement:
-                    return !HasExcludedCodeAttribute((TypeStatementSyntax)node, tss => tss.AttributeLists,
-                        canBePartial: true);
+                    return !HasExcludedCodeAttribute((TypeStatementSyntax)node, x => x.AttributeLists, canBePartial: true);
 
                 case SyntaxKind.FunctionStatement:
                 case SyntaxKind.SubStatement:
                 case SyntaxKind.SubNewStatement:
-                    return !HasExcludedCodeAttribute((MethodBaseSyntax)node, mbs => mbs.AttributeLists,
-                        canBePartial: true);
+                    return !HasExcludedCodeAttribute((MethodBaseSyntax)node, x => x.AttributeLists, canBePartial: true);
 
                 case SyntaxKind.PropertyStatement:
                 case SyntaxKind.EventStatement:
-                    return !HasExcludedCodeAttribute((MethodBaseSyntax)node, mbs => mbs.AttributeLists,
-                        canBePartial: false);
+                    return !HasExcludedCodeAttribute((MethodBaseSyntax)node, x => x.AttributeLists);
 
                 case SyntaxKind.AddHandlerAccessorStatement:
                 case SyntaxKind.RemoveHandlerAccessorStatement:
                 case SyntaxKind.SetAccessorStatement:
                 case SyntaxKind.GetAccessorStatement:
-                    return !HasExcludedCodeAttribute((AccessorStatementSyntax)node, ass => ass.AttributeLists,
-                        canBePartial: false);
+                    return !HasExcludedCodeAttribute((AccessorStatementSyntax)node, x => x.AttributeLists);
 
                 default:
                     return true;

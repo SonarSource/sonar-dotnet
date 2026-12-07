@@ -20,9 +20,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
     [DiagnosticAnalyzer(LanguageNames.VisualBasic)]
     public sealed class SwitchSectionShouldNotHaveTooManyStatements : SwitchSectionShouldNotHaveTooManyStatementsBase
     {
-        private static readonly DiagnosticDescriptor rule =
-            DescriptorFactory.Create(DiagnosticId, MessageFormat,
-                isEnabledByDefault: false);
+        private static readonly DiagnosticDescriptor rule = DescriptorFactory.Create(DiagnosticId, MessageFormat, isEnabledByDefault: false);
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(rule);
 
         protected override void Initialize(SonarParametrizedAnalysisContext context)
@@ -40,8 +38,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     var statementsCount = caseBlock.Statements.SelectMany(GetInnerStatements).Count();
                     if (statementsCount > Threshold)
                     {
-                        c.ReportIssue(rule, caseBlock.CaseStatement,
-                            "'Case' block", statementsCount.ToString(), Threshold.ToString(), "procedure");
+                        c.ReportIssue(rule, caseBlock.CaseStatement, "'Case' block", statementsCount.ToString(), Threshold.ToString(), "procedure");
                     }
                 },
                 SyntaxKind.CaseBlock,

@@ -29,8 +29,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         private const string DefaultPattern = @"^'\s*\S+\s*$";
 
-        [RuleParameter("legalCommentPattern", PropertyType.String,
-            "Pattern for text of trailing comments that are allowed.", DefaultPattern)]
+        [RuleParameter("legalCommentPattern", PropertyType.String, "Pattern for text of trailing comments that are allowed.", DefaultPattern)]
         public string LegalCommentPattern { get; set; } = DefaultPattern;
 
         protected override void Initialize(SonarAnalysisContext context)

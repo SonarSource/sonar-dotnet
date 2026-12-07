@@ -27,31 +27,56 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override void Initialize(SonarParametrizedAnalysisContext context)
         {
             context.RegisterNodeAction(
-                 c => CheckComplexity<MethodBlockSyntax>(c, m => m, m => m.SubOrFunctionStatement.Identifier.GetLocation(),
-                     VisualBasicCognitiveComplexityMetric.GetComplexity, "method", Threshold),
+                 c => CheckComplexity<MethodBlockSyntax>(
+                        c,
+                        m => m,
+                        m => m.SubOrFunctionStatement.Identifier.GetLocation(),
+                        VisualBasicCognitiveComplexityMetric.GetComplexity,
+                        "method",
+                        Threshold),
                  SyntaxKind.SubBlock,
                  SyntaxKind.FunctionBlock);
 
             context.RegisterNodeAction(
-                c => CheckComplexity<ConstructorBlockSyntax>(c, co => co, co => co.BlockStatement.DeclarationKeyword.GetLocation(),
-                    VisualBasicCognitiveComplexityMetric.GetComplexity, "constructor", Threshold),
+                c => CheckComplexity<ConstructorBlockSyntax>(
+                        c,
+                        co => co,
+                        co => co.BlockStatement.DeclarationKeyword.GetLocation(),
+                        VisualBasicCognitiveComplexityMetric.GetComplexity,
+                        "constructor",
+                        Threshold),
                 SyntaxKind.ConstructorBlock);
 
             context.RegisterNodeAction(
-                c => CheckComplexity<OperatorBlockSyntax>(c, o => o, o => o.BlockStatement.DeclarationKeyword.GetLocation(),
-                    VisualBasicCognitiveComplexityMetric.GetComplexity, "operator", Threshold),
+                c => CheckComplexity<OperatorBlockSyntax>(
+                        c,
+                        o => o,
+                        o => o.BlockStatement.DeclarationKeyword.GetLocation(),
+                        VisualBasicCognitiveComplexityMetric.GetComplexity,
+                        "operator",
+                        Threshold),
                 SyntaxKind.OperatorBlock);
 
             context.RegisterNodeAction(
-                c => CheckComplexity<AccessorBlockSyntax>(c, a => a, a => a.AccessorStatement.DeclarationKeyword.GetLocation(),
-                    VisualBasicCognitiveComplexityMetric.GetComplexity, "accessor", PropertyThreshold),
+                c => CheckComplexity<AccessorBlockSyntax>(
+                        c,
+                        a => a,
+                        a => a.AccessorStatement.DeclarationKeyword.GetLocation(),
+                        VisualBasicCognitiveComplexityMetric.GetComplexity,
+                        "accessor",
+                        PropertyThreshold),
                 SyntaxKind.GetAccessorBlock,
                 SyntaxKind.SetAccessorBlock);
 
             context.RegisterNodeAction(
-               c => CheckComplexity<FieldDeclarationSyntax>(c, f => f, f => f.Declarators[0].Names[0].Identifier.GetLocation(),
-                    VisualBasicCognitiveComplexityMetric.GetComplexity, "field", Threshold),
-               SyntaxKind.FieldDeclaration);
+                c => CheckComplexity<FieldDeclarationSyntax>(
+                        c,
+                        f => f,
+                        f => f.Declarators[0].Names[0].Identifier.GetLocation(),
+                        VisualBasicCognitiveComplexityMetric.GetComplexity,
+                        "field",
+                        Threshold),
+                SyntaxKind.FieldDeclaration);
         }
     }
 }

@@ -23,15 +23,12 @@ namespace SonarAnalyzer.VisualBasic.Rules
         internal const string DiagnosticId = "S2375";
         private const string MessageFormat = "Wrap this and the following {0} statement{2} that use '{1}' in a 'With' statement.";
 
-        private static readonly DiagnosticDescriptor rule =
-            DescriptorFactory.Create(DiagnosticId, MessageFormat,
-                isEnabledByDefault: false);
+        private static readonly DiagnosticDescriptor rule = DescriptorFactory.Create(DiagnosticId, MessageFormat, isEnabledByDefault: false);
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(rule);
 
         private const int DefaultMinimumSeriesLength = 6;
 
-        [RuleParameter("minimumSeriesLength", PropertyType.Integer,
-            "Minimum length a series must have to trigger an issue.", DefaultMinimumSeriesLength)]
+        [RuleParameter("minimumSeriesLength", PropertyType.Integer, "Minimum length a series must have to trigger an issue.", DefaultMinimumSeriesLength)]
         public int MinimumSeriesLength { get; set; } = DefaultMinimumSeriesLength;
 
         private static readonly ISet<Type> WhiteListedStatementTypes = new HashSet<Type>

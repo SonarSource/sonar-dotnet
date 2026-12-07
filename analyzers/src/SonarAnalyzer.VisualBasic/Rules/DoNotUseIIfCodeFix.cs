@@ -37,8 +37,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     Title,
                     c =>
                     {
-                        var ifInvocation = SyntaxFactory.InvocationExpression(
-                            SyntaxFactory.IdentifierName(IfOperatorName), iifInvocation.ArgumentList);
+                        var ifInvocation = SyntaxFactory.InvocationExpression(SyntaxFactory.IdentifierName(IfOperatorName), iifInvocation.ArgumentList);
 
                         var newRoot = root.ReplaceNode(iifInvocation, ifInvocation);
 

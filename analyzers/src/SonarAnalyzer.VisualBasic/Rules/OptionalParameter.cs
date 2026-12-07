@@ -26,7 +26,10 @@ namespace SonarAnalyzer.VisualBasic.Rules
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(rule);
 
         private static readonly ImmutableArray<SyntaxKind> kindsOfInterest = ImmutableArray.Create(
-            SyntaxKind.SubStatement, SyntaxKind.SubNewStatement, SyntaxKind.PropertyStatement, SyntaxKind.FunctionStatement);
+            SyntaxKind.SubStatement,
+            SyntaxKind.SubNewStatement,
+            SyntaxKind.PropertyStatement,
+            SyntaxKind.FunctionStatement);
 
         public override ImmutableArray<SyntaxKind> SyntaxKindsOfInterest => kindsOfInterest;
 

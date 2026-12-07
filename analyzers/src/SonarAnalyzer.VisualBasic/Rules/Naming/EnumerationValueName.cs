@@ -37,8 +37,7 @@ public sealed class EnumerationValueName : ParametrizedDiagnosticAnalyzer
                 var enumMemberDeclaration = (EnumMemberDeclarationSyntax)c.Node;
                 if (!NamingPatterns.IsRegexMatch(enumMemberDeclaration.Identifier.ValueText, Pattern))
                 {
-                    c.ReportIssue(Rule, enumMemberDeclaration.Identifier,
-                        enumMemberDeclaration.Identifier.ValueText, Pattern);
+                    c.ReportIssue(Rule, enumMemberDeclaration.Identifier, enumMemberDeclaration.Identifier.ValueText, Pattern);
                 }
             },
             SyntaxKind.EnumMemberDeclaration);

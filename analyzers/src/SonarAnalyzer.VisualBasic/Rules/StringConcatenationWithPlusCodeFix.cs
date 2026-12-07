@@ -46,7 +46,8 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         private static SyntaxNode CalculateNewRoot(SyntaxNode root, BinaryExpressionSyntax currentAsBinary)
         {
-            return root.ReplaceNode(currentAsBinary,
+            return root.ReplaceNode(
+                currentAsBinary,
                 SyntaxFactory.ConcatenateExpression(
                     currentAsBinary.Left,
                     SyntaxFactory.Token(SyntaxKind.AmpersandToken).WithTriviaFrom(currentAsBinary.OperatorToken),

@@ -52,9 +52,7 @@ public sealed class TooManyLabelsInSwitch : TooManyLabelsInSwitchBase<SyntaxKind
         SyntaxKind.WhileStatement
     };
 
-    protected override DiagnosticDescriptor Rule { get; } =
-        DescriptorFactory.Create(DiagnosticId, string.Format(MessageFormat, "Select Case", "Case"),
-            isEnabledByDefault: false);
+    protected override DiagnosticDescriptor Rule { get; } = DescriptorFactory.Create(DiagnosticId, string.Format(MessageFormat, "Select Case", "Case"), isEnabledByDefault: false);
 
     protected override SyntaxKind[] SyntaxKinds { get; } = [SyntaxKind.SelectStatement];
 

@@ -30,7 +30,8 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     {
                         walker.SafeVisit(statement);
                     }
-                }, SyntaxKind.FinallyBlock);
+                },
+                SyntaxKind.FinallyBlock);
 
         private sealed class ThrowInFinallyWalker : SafeVisualBasicSyntaxWalker
         {

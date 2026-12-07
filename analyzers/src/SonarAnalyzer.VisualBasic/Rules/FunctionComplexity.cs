@@ -22,9 +22,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
     [DiagnosticAnalyzer(LanguageNames.VisualBasic)]
     public sealed class FunctionComplexity : FunctionComplexityBase
     {
-        private static readonly DiagnosticDescriptor rule =
-            DescriptorFactory.Create(DiagnosticId, MessageFormat,
-                isEnabledByDefault: false);
+        private static readonly DiagnosticDescriptor rule = DescriptorFactory.Create(DiagnosticId, MessageFormat, isEnabledByDefault: false);
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(rule);
 
         protected override void Initialize(SonarParametrizedAnalysisContext context)
