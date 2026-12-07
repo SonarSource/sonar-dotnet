@@ -15,6 +15,12 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Client;
+using NuGet.ContentModel;
+using NuGet.Frameworks;
+using NuGet.Packaging.Core;
+using NuGet.RuntimeModel;
+
 namespace SonarAnalyzer.TestFramework.MetadataReferences;
 
 internal static partial class NuGetMetadataFactory
@@ -24,32 +30,16 @@ internal static partial class NuGetMetadataFactory
     // (since we don't need to spawn a new process for calling the nuget.exe to install or copy them from global cache)
     private static readonly string PackagesFolder;
 
-    private static readonly string[] SortedAllowedDirectories =
-    {
-        "net",
-        "netstandard2.0",
-        "netstandard2.1",
-        "net7.0",
-        "net6.0",
-        "net8.0",
-        "net9.0",
-        "net10.0",
-        "net11.0",
-        "net47",
-        "net461",
-        "netstandard1.6",
-        "netstandard1.5",
-        "netstandard1.3",
-        "netstandard1.1",
-        "netstandard1.0",
-        "net452",
-        "net451",
-        "net45",
-        "net40",
-        "net20",
-        "portable-net45",
-        "lib", // This has to be last, some packages have DLLs directly in "lib" directory
-    };
+    // Compile assets are selected the way NuGet restore does it: nearest compatible TFM, ref/ wins over lib/. A "_._" placeholder means "no compile assets".
+    // Source of truth: NuGet.Client ManagedCodeConventions and LockFileUtils.
+    // Fallback list like AssetTargetFallback: the first target with compatible assets wins, none throws (NU1202 in NuGet).
+    // netstandard first on purpose: test compilations don't use the host TFM, so the host's own assets can clash (e.g. Shouldly or MSTest net9.0).
+    // Becomes a single target once the verifier compiles against a given TFM (NET-5307).
+#if NETFRAMEWORK
+    private static readonly NuGetFramework[] Targets = new[] { "netstandard2.0", "netstandard2.1", "net48", "net11.0" }.Select(NuGetFramework.Parse).ToArray();
+#else
+    private static readonly NuGetFramework[] Targets = new[] { "netstandard2.0", "netstandard2.1", "net11.0", "net48" }.Select(NuGetFramework.Parse).ToArray();
+#endif
 
     static NuGetMetadataFactory()
     {
@@ -60,40 +50,53 @@ internal static partial class NuGetMetadataFactory
     /// <param name="dllDirectory">Name of the directory containing DLL files inside *.nupgk/lib/{dllDirectory}/ or *.nupgk/runtimes/{runtime}/lib/{dllDirectory}/ folder.
     /// This directory name represents target framework in most cases.</param>
     public static IEnumerable<MetadataReference> Create(string packageId, string packageVersion, string runtime, string dllDirectory) =>
-        Create(new Package(packageId, packageVersion, runtime), new[] { dllDirectory });
+        Create(new Package(packageId, packageVersion, runtime), x => Path.GetFileName(Path.GetDirectoryName(x)) == dllDirectory);
 
     public static IEnumerable<MetadataReference> Create(string packageId, string packageVersion, string runtime = null) =>
-        Create(new Package(packageId, packageVersion, runtime), SortedAllowedDirectories);
+        Create(new Package(packageId, packageVersion, runtime), null);
 
-    /// <param name="allowedDirectories">List of allowed directories sorted by preference to search for DLL files.</param>
-    private static IEnumerable<MetadataReference> Create(Package package, string[] allowedDirectories)
+    private static ImmutableArray<MetadataReference> Create(Package package, Func<string, bool> explicitFilter)
     {
         if (package.Id == "Microsoft.Build.NoTargets")
         {
-            return Enumerable.Empty<MetadataReference>();
+            return [];
         }
-
         var packageDir = package.EnsureInstalled();
-        // some packages (see Mono.Posix.NETStandard.1.0.0) may contain target framework only in ref folder
-        var dllsPerDirectory = Directory.GetFiles(packageDir, "*.dll", SearchOption.AllDirectories)
-                                        .GroupBy(x => Path.GetDirectoryName(x).Split('+').First())
-                                        .Select(x => new { directory = Path.GetFileName(x.Key), dllPaths = x.AsEnumerable() })
-                                        .ToArray();
-
-        foreach (var allowedDirectory in allowedDirectories)
+        ImmutableArray<string> files = [.. Directory.GetFiles(packageDir, "*.dll", SearchOption.AllDirectories)];
+        ImmutableArray<string> placeholders = [.. Directory.GetFiles(packageDir, PackagingCoreConstants.EmptyFolder, SearchOption.AllDirectories)];
+        // An explicit dllDirectory that matches nothing is an error as well: a package that moved its DLLs must not silently end up without references.
+        var paths = (explicitFilter is null ? SelectCompileAssets(packageDir, [.. files, .. placeholders]) : SelectExplicit(files, explicitFilter))
+            ?? throw new InvalidOperationException(
+            $"No compile assets compatible with any of [{string.Join(", ", Targets.Select(x => x.GetShortFolderName()))}] (or the explicit dllDirectory) were found in {packageDir}.");
+        foreach (var path in paths)
         {
-            // dllsPerDirectory can contain the same <directory> from \lib\<directory> and \ref\<directory>. We don't care who wins.
-            if (dllsPerDirectory.Where(x => x.directory == allowedDirectory).Select(x => x.dllPaths).FirstOrDefault() is { } dllPaths)
-            {
-                foreach (var dllPath in dllPaths)
-                {
-                    LogMessage("File: " + dllPath);
-                }
-                return dllPaths.Select(x => MetadataReference.CreateFromFile(x)).ToArray();
-            }
+            LogMessage("File: " + path);
         }
+        return [.. paths.Select(x => MetadataReference.CreateFromFile(x))];
+    }
 
-        throw new InvalidOperationException($"No allowed DLL directory was found in {packageDir}. Add new target framework to SortedAllowedDirectories or set dllDirectory argument explicitly.");
+    private static ImmutableArray<string>? SelectExplicit(ImmutableArray<string> files, Func<string, bool> explicitFilter) =>
+        files.Where(explicitFilter).ToImmutableArray() is { IsEmpty: false } matched ? matched : null;
+
+    // Returns null if no target has a matching group (NuGet reports that as NU1202 in its compatibility check, GetLockFileItems itself returns an empty list),
+    // an empty sequence if the best group only holds the "_._" placeholder, which means "no compile assets".
+    // Modeled after LockFileUtils.CreateLockFileTargetLibrary (the "Compile" part) and LockFileUtils.GetLockFileItems, which tries the criteria sets in order.
+    private static ImmutableArray<string>? SelectCompileAssets(string packageDir, ImmutableArray<string> files)
+    {
+        // ContentItemCollection.Load expects package-relative paths with forward slashes, like the entries of a nupkg.
+        var relative = files.Select(x => x.Substring(packageDir.Length).TrimStart(Path.DirectorySeparatorChar).Replace(Path.DirectorySeparatorChar, '/')).ToArray();
+        var conventions = new ManagedCodeConventions(new RuntimeGraph());
+        var collection = new ContentItemCollection();
+        collection.Load(relative);
+        var group = Targets
+            // ref takes precedence over lib (same comment and pattern order as in LockFileUtils.CreateLockFileTargetLibrary)
+            .Select(x => collection.FindBestItemGroup(conventions.Criteria.ForFramework(x), conventions.Patterns.CompileRefAssemblies, conventions.Patterns.CompileLibAssemblies))
+            .FirstOrDefault(x => x is not null);
+        // Same "_._" check as LockFileUtils.GroupHasNonEmptyItems. NuGet keeps the placeholder item in the lock file, we drop it so the group reads as empty.
+        return group?.Items
+            .Where(x => !x.Path.EndsWith(PackagingCoreConstants.ForwardSlashEmptyFolder, StringComparison.Ordinal))
+            .Select(x => Path.GetFullPath(Path.Combine(packageDir, x.Path)))
+            .ToImmutableArray();
     }
 
     private static void LogMessage(string message) =>

@@ -19,6 +19,7 @@ using System.Globalization;
 using NuGet.Common;
 using NuGet.Configuration;
 using NuGet.Packaging;
+using NuGet.Packaging.Core;
 using NuGet.Protocol;
 using NuGet.Protocol.Core.Types;
 using NuGet.Versioning;
@@ -27,7 +28,7 @@ namespace SonarAnalyzer.TestFramework.MetadataReferences;
 
 internal static partial class NuGetMetadataFactory
 {
-    private const string PackageVersionPrefix = "Sonar.";
+    private const string PackageVersionPrefix = "Sonar2.";
 
     private sealed class Package
     {
@@ -64,7 +65,10 @@ internal static partial class NuGetMetadataFactory
             using var packageStream = new MemoryStream();
             await resource.CopyNupkgToStreamAsync(Id, new NuGetVersion(version), packageStream, new SourceCacheContext(), NullLogger.Instance, default).ConfigureAwait(false);
             using var packageReader = new PackageArchiveReader(packageStream);
-            var dllFiles = packageReader.GetFiles().Where(x => x.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)).ToArray();
+            // Keep "_._" placeholders: ref/<tfm>/_._ means "no compile assets" and must win over lib/<tfm>/*.dll.
+            var dllFiles = packageReader.GetFiles()
+                .Where(x => x.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) || x.EndsWith(PackagingCoreConstants.ForwardSlashEmptyFolder, StringComparison.Ordinal))
+                .ToArray();
             if (dllFiles.Any())
             {
                 foreach (var dllFile in dllFiles)

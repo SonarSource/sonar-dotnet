@@ -150,7 +150,7 @@ public static class NuGetMetadataReference
     public static References MicrosoftJSInterop(string packageVersion) => Create("Microsoft.JSInterop", packageVersion);
     public static References MicrosoftNetHttpHeaders(string packageVersion) => Create("Microsoft.Net.Http.Headers", packageVersion);
     public static References MicrosoftNetSdkFunctions(string packageVersion = TestConstants.NuGetLatestVersion) =>
-        Create("Microsoft.NET.Sdk.Functions", packageVersion)
+        Create("Microsoft.NET.Sdk.Functions", packageVersion, null, "net6.0") // tools package: no compile assets
             .Concat(MicrosoftAzureWebJobs(packageVersion))
             .Concat(MicrosoftAzureWebJobsCore(packageVersion))
             .Concat(MicrosoftAzureWebJobsExtensionsHttp(packageVersion))

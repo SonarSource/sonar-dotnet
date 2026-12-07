@@ -28,7 +28,7 @@ public class NuGetMetadataFactoryTest
         const string id = "PayBySquare.TextGenerator.NET";  // Small package that is not used for other UTs
         const string version = "1.0.0";
         var packagesFolder = Environment.GetEnvironmentVariable("NUGET_PACKAGES") ?? Path.Combine(Paths.AnalyzersRoot, "packages"); // Same as NuGetMetadataFactory.PackagesFolder
-        var packageDir = Path.GetFullPath(Path.Combine(packagesFolder, id, "Sonar." + version, string.Empty));
+        var packageDir = Path.GetFullPath(Path.Combine(packagesFolder, id, "Sonar2." + version, string.Empty));
         // We need to delete the package from local cache to force the factory to always download it. Otherwise, the code would (almost*) never be covered on CI runs.
         if (Directory.Exists(packageDir))
         {
@@ -38,4 +38,34 @@ public class NuGetMetadataFactoryTest
         Directory.Exists(packageDir).Should().BeTrue();
         // *Almost, because first run on of the day on a new VM after a release of any LATEST package would randomly mark it as covered.
     }
+
+    [TestMethod]
+    public void Create_PrefersRefOverLib() =>
+        // lib/netstandard2.0 contains only type forwarders, ref/netstandard2.0 contains the types.
+        NuGetMetadataFactory.Create("System.ServiceModel.Primitives", "4.7.0").Select(x => x.Display).Should().OnlyContain(x => x.Contains(Path.Combine("ref", "netstandard2.0") + Path.DirectorySeparatorChar));
+
+    [TestMethod]
+    public void Create_ExplicitDllDirectoryMatchingNothing_Throws() =>
+        ((Action)(() => NuGetMetadataFactory.Create("System.ServiceModel.Primitives", "4.7.0", null, "does-not-exist"))).Should().Throw<InvalidOperationException>()
+            .WithMessage("No compile assets compatible with any of [netstandard2.0, netstandard2.1, *] (or the explicit dllDirectory) were found in *");
+
+    [TestMethod]
+    public void Create_PlaceholderMeansNoCompileAssets() =>
+        // ref/netstandard2.0/_._ hides lib/netstandard2.0/System.Private.ServiceModel.dll, which is runtime only.
+        NuGetMetadataFactory.Create("System.Private.ServiceModel", "4.7.0").Should().BeEmpty();
+
+    [TestMethod]
+    public void Create_FallsBackToFrameworkAssets() =>
+        // MicrosoftVisualStudioQualityToolsUnitTestFramework 1.0.2 only ships lib/net40 and lib/net45: nothing for netstandard, so the last default target (net48) selects lib/net45.
+        NuGetMetadataFactory.Create("MicrosoftVisualStudioQualityToolsUnitTestFramework", "1.0.2").Select(x => x.Display).Should().ContainSingle().Which.Should().Contain(Path.Combine("lib", "net45") + Path.DirectorySeparatorChar);
+
+    [TestMethod]
+    public void Create_UsesOlderNetStandardAssets() =>
+        // log4net 2.0.8 has lib/netstandard1.3 as its only netstandard build: netstandard2.0 selects it before the .NET Framework builds.
+        NuGetMetadataFactory.Create("log4net", "2.0.8").Select(x => x.Display).Should().ContainSingle().Which.Should().Contain(Path.Combine("lib", "netstandard1.3") + Path.DirectorySeparatorChar);
+
+    [TestMethod]
+    public void Create_DllDirectlyUnderLib() =>
+        // NUnit 2.6.4 ships lib/nunit.framework.dll without a framework folder.
+        NuGetMetadataFactory.Create("NUnit", "2.6.4").Select(x => x.Display).Should().ContainSingle().Which.Should().EndWith(Path.Combine("lib", "nunit.framework.dll"));
 }
