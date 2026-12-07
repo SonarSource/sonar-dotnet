@@ -180,8 +180,8 @@ public sealed class EqualityOnFloatingPoint : SonarDiagnosticAnalyzer
         || (type.Is(KnownType.System_Numerics_IEqualityOperators_TSelf_TOther_TResult) // The operator originates from a virtual static member
             && type is INamedTypeSymbol { TypeArguments: { } typeArguments }           // Arguments of TSelf, TOther, TResult
             && typeArguments.Any(IsFloatingPointType))
-        || (type is ITypeParameterSymbol { ConstraintTypes: { } constraintTypes }      // constraints of TSelf or of TSelf, TOther, TResult from IEqualityOperators
-            && constraintTypes.Any(x => x.DerivesOrImplements(KnownType.System_Numerics_IFloatingPointIeee754_TSelf)));
+        || (type is ITypeParameterSymbol                                               // transitive constraints of TSelf or of TSelf, TOther, TResult from IEqualityOperators
+            && type.SelfAndTransitiveConstraintTypes.Any(x => x.DerivesOrImplements(KnownType.System_Numerics_IFloatingPointIeee754_TSelf)));
 
     private static BinaryExpressionSyntax TryGetBinaryExpression(ExpressionSyntax expression) =>
         expression.WithoutEnclosingParentheses as BinaryExpressionSyntax;

@@ -26,6 +26,36 @@ public class EqualityOnFloatingPoint
     bool Equal<T>(T first, T second) where T : IBinaryFloatingPointIeee754<T> =>
         first == second; // Noncompliant
 
+    bool TransitiveConstraint<T, U>(T first, T second) where T : U where U : IFloatingPointIeee754<U> =>
+        first == second; // Noncompliant
+
+    bool TransitiveConstraintOnSelf<T, U>(T first, T second) where T : U where U : IFloatingPointIeee754<T> =>
+        first == second; // Noncompliant
+
+    bool TransitiveNonFloatingConstraint<T, U>(T first, T second) where T : U where U : INumber<T> =>
+        first == second; // Compliant
+
+    bool TransitiveConstraintChain<T, U, V>(T first, T second) where T : U where U : V where V : IFloatingPointIeee754<T> =>
+        first == second; // Noncompliant
+
+    bool TransitiveNonFloatingConstraintChain<T, U, V>(T first, T second) where T : U where U : V where V : INumber<T> =>
+        first == second; // Compliant
+
+    bool TransitiveConstraintIndirectEquality<T, U>(T first, T second) where T : U where U : IFloatingPointIeee754<U> =>
+        first <= second && first >= second; // Noncompliant
+
+    bool TransitiveNonFloatingIndirectEquality<T, U>(T first, T second) where T : U where U : INumber<U> =>
+        first <= second && first >= second; // Compliant
+
+    bool TransitiveConstraintIndirectInequality<T, U>(T first, T second) where T : U where U : IFloatingPointIeee754<U> =>
+        first > second || first < second; // Noncompliant
+
+    bool TransitiveNonFloatingIndirectInequality<T, U>(T first, T second) where T : U where U : INumber<U> =>
+        first > second || first < second; // Compliant
+
+    bool TransitiveConstraintNaN<T, U>(T value) where T : U where U : IFloatingPointIeee754<T> =>
+        value == T.NaN; // Noncompliant {{Do not check floating point equality with exact values, use 'T.IsNaN()' instead.}}
+
     // https://sonarsource.atlassian.net/browse/NET-3819
     bool HalfEqualsMethod(Half first, Half second) =>
         first.Equals(second);   // Noncompliant {{Do not check floating point equality with exact values, use a range instead.}}
