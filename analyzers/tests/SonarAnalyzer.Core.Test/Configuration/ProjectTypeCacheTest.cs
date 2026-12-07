@@ -80,7 +80,7 @@ public class ProjectTypeCacheTest
     {
         IsTest(null).Should().BeFalse();
         // Any non-test reference
-        IsTest(NuGetMetadataReference.SystemValueTuple(TestConstants.NuGetLatestVersion)).Should().BeFalse();
+        IsTest(NuGetMetadataReference.NewtonsoftJson(TestConstants.NuGetLatestVersion)).Should().BeFalse();
     }
 
     [TestMethod]

@@ -57,10 +57,6 @@ internal static partial class NuGetMetadataFactory
 
     private static ImmutableArray<MetadataReference> Create(Package package, Func<string, bool> explicitFilter)
     {
-        if (package.Id == "Microsoft.Build.NoTargets")
-        {
-            return [];
-        }
         var packageDir = package.EnsureInstalled();
         ImmutableArray<string> files = [.. Directory.GetFiles(packageDir, "*.dll", SearchOption.AllDirectories)];
         ImmutableArray<string> placeholders = [.. Directory.GetFiles(packageDir, PackagingCoreConstants.EmptyFolder, SearchOption.AllDirectories)];
@@ -79,7 +75,7 @@ internal static partial class NuGetMetadataFactory
         files.Where(explicitFilter).ToImmutableArray() is { IsEmpty: false } matched ? matched : null;
 
     // Returns null if no target has a matching group (NuGet reports that as NU1202 in its compatibility check, GetLockFileItems itself returns an empty list),
-    // an empty sequence if the best group only holds the "_._" placeholder, which means "no compile assets".
+    // or if the best group only holds the "_._" placeholder ("no compile assets" for NuGet). The test framework cannot use such a package, so it fails instead of silently adding nothing.
     // Modeled after LockFileUtils.CreateLockFileTargetLibrary (the "Compile" part) and LockFileUtils.GetLockFileItems, which tries the criteria sets in order.
     private static ImmutableArray<string>? SelectCompileAssets(string packageDir, ImmutableArray<string> files)
     {
@@ -92,11 +88,12 @@ internal static partial class NuGetMetadataFactory
             // ref takes precedence over lib (same comment and pattern order as in LockFileUtils.CreateLockFileTargetLibrary)
             .Select(x => collection.FindBestItemGroup(conventions.Criteria.ForFramework(x), conventions.Patterns.CompileRefAssemblies, conventions.Patterns.CompileLibAssemblies))
             .FirstOrDefault(x => x is not null);
-        // Same "_._" check as LockFileUtils.GroupHasNonEmptyItems. NuGet keeps the placeholder item in the lock file, we drop it so the group reads as empty.
-        return group?.Items
+        // Same "_._" check as LockFileUtils.GroupHasNonEmptyItems. NuGet keeps the placeholder item in the lock file, we drop it and treat a group without other items as not found.
+        var assets = group?.Items
             .Where(x => !x.Path.EndsWith(PackagingCoreConstants.ForwardSlashEmptyFolder, StringComparison.Ordinal))
             .Select(x => Path.GetFullPath(Path.Combine(packageDir, x.Path)))
             .ToImmutableArray();
+        return assets is { IsEmpty: false } ? assets : null;
     }
 
     private static void LogMessage(string message) =>

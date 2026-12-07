@@ -50,9 +50,10 @@ public class NuGetMetadataFactoryTest
             .WithMessage("No compile assets compatible with any of [netstandard2.0, netstandard2.1, *] (or the explicit dllDirectory) were found in *");
 
     [TestMethod]
-    public void Create_PlaceholderMeansNoCompileAssets() =>
-        // ref/netstandard2.0/_._ hides lib/netstandard2.0/System.Private.ServiceModel.dll, which is runtime only.
-        NuGetMetadataFactory.Create("System.Private.ServiceModel", "4.7.0").Should().BeEmpty();
+    public void Create_PlaceholderOnly_Throws() =>
+        // ref/netstandard2.0/_._ hides lib/netstandard2.0/System.Private.ServiceModel.dll, which is runtime only. Nothing to compile against, so the test setup is wrong.
+        ((Action)(() => NuGetMetadataFactory.Create("System.Private.ServiceModel", "4.7.0"))).Should().Throw<InvalidOperationException>()
+            .WithMessage("No compile assets compatible with any of [netstandard2.0, netstandard2.1, *] (or the explicit dllDirectory) were found in *");
 
     [TestMethod]
     public void Create_FallsBackToFrameworkAssets() =>

@@ -53,14 +53,6 @@ public class MarkAssemblyWithAssemblyVersionAttributeTest
             .Verify();
 
     [TestMethod]
-    public void MarkAssemblyWithAssemblyVersionAttributeNoncompliant_NoTargets_ShouldNotRaise_CS() =>
-        // False positive. No assembly gets generated when Microsoft.Build.NoTargets is referenced.
-        builderCS.AddSnippet("// Noncompliant ^1#0 {{Provide an 'AssemblyVersion' attribute for assembly 'project0'.}}")
-            .AddReferences(NuGetMetadataReference.MicrosoftBuildNoTargets())
-            .WithConcurrentAnalysis(false)
-            .Verify();
-
-    [TestMethod]
     public void MarkAssemblyWithAssemblyVersionAttribute_VB() =>
         builderVB.AddPaths("MarkAssemblyWithAssemblyVersionAttribute.vb").WithConcurrentAnalysis(false).VerifyNoIssues();
 
@@ -83,14 +75,6 @@ public class MarkAssemblyWithAssemblyVersionAttributeTest
     [TestMethod]
     public void MarkAssemblyWithAssemblyVersionAttributeNoncompliant_VB() =>
         builderVB.AddPaths("MarkAssemblyWithAssemblyVersionAttributeNoncompliant.vb")
-            .WithConcurrentAnalysis(false)
-            .Verify();
-
-    [TestMethod]
-    public void MarkAssemblyWithAssemblyVersionAttributeNoncompliant_NoTargets_ShouldNotRaise_VB() =>
-        // False positive. No assembly gets generated when Microsoft.Build.NoTargets is referenced.
-        builderVB.AddSnippet("' Noncompliant ^1#0 {{Provide an 'AssemblyVersion' attribute for assembly 'project0'.}}")
-            .AddReferences(NuGetMetadataReference.MicrosoftBuildNoTargets())
             .WithConcurrentAnalysis(false)
             .Verify();
 

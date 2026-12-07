@@ -146,8 +146,7 @@ public static class MetadataReferenceFacade
 #if NETFRAMEWORK
         FrameworkMetadataReference.SystemServiceModel;
 #else
-        NuGetMetadataReference.SystemPrivateServiceModel()
-            .Concat(NuGetMetadataReference.SystemServiceModelPrimitives());
+        NuGetMetadataReference.SystemServiceModelPrimitives();
 #endif
 
     public static References SystemNetHttp =>

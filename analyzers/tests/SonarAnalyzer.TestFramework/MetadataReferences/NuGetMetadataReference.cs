@@ -104,7 +104,6 @@ public static class NuGetMetadataReference
     public static References MicrosoftAzureWebJobsCore(string packageVersion = TestConstants.NuGetLatestVersion) => Create("Microsoft.Azure.WebJobs.Core", packageVersion);
     public static References MicrosoftAzureWebJobsExtensionsDurableTask(string packageVersion = TestConstants.NuGetLatestVersion) => Create("Microsoft.Azure.WebJobs.Extensions.DurableTask", packageVersion);
     public static References MicrosoftAzureWebJobsExtensionsHttp(string packageVersion = TestConstants.NuGetLatestVersion) => Create("Microsoft.Azure.WebJobs.Extensions.Http", packageVersion);
-    public static References MicrosoftBuildNoTargets(string packageVersion = "3.1.0") => Create("Microsoft.Build.NoTargets", packageVersion);
     public static References MicrosoftCodeAnalysisCSharp(string packageVersion = TestConstants.NuGetLatestVersion) =>
         [
         ..Create("Microsoft.CodeAnalysis.Common", packageVersion),
@@ -210,13 +209,11 @@ public static class NuGetMetadataReference
     public static References SystemSecurityCryptographyOpenSsl(string packageVersion = "4.7.0") => Create("System.Security.Cryptography.OpenSsl", packageVersion);
     public static References SystemSecurityCryptographyXml(string packageVersion = TestConstants.NuGetLatestVersion) => Create("System.Security.Cryptography.Xml", packageVersion);
     public static References SystemSecurityPermissions(string packageVersion = "4.7.0") => Create("System.Security.Permissions", packageVersion);
-    public static References SystemPrivateServiceModel(string packageVersion = "4.7.0") => Create("System.Private.ServiceModel", packageVersion);
     public static References SystemServiceModelPrimitives(string packageVersion = "4.7.0") => Create("System.ServiceModel.Primitives", packageVersion);
     public static References SystemTextEncodingsWeb(string packageVersion) => Create("System.Text.Encodings.Web", packageVersion);
     public static References SystemTextJson(string packageVersion) => Create("System.Text.Json", packageVersion);
     public static References SystemTextRegularExpressions(string packageVersion = "4.3.1") => Create("System.Text.RegularExpressions", packageVersion);
     public static References SystemThreadingTasksExtensions(string packageVersion) => Create("System.Threading.Tasks.Extensions", packageVersion);
-    public static References SystemValueTuple(string packageVersion) => Create("System.ValueTuple", packageVersion);
     public static References SwashbuckleAspNetCoreAnnotations(string packageVersion = TestConstants.NuGetLatestVersion) => Create("Swashbuckle.AspNetCore.Annotations", packageVersion);
     public static References SwashbuckleAspNetCoreSwagger(string packageVersion = TestConstants.NuGetLatestVersion) => Create("Swashbuckle.AspNetCore.Swagger", packageVersion);
     public static References TimeZoneConverter(string packageVersion = TestConstants.NuGetLatestVersion) => Create("TimeZoneConverter", packageVersion);
