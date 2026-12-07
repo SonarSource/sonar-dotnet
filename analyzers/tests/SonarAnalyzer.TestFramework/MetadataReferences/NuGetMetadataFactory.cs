@@ -18,6 +18,7 @@
 using NuGet.Client;
 using NuGet.ContentModel;
 using NuGet.Frameworks;
+using NuGet.Packaging;
 using NuGet.Packaging.Core;
 using NuGet.RuntimeModel;
 using static NuGet.Frameworks.FrameworkConstants;
@@ -58,9 +59,7 @@ internal static partial class NuGetMetadataFactory
     private static ImmutableArray<MetadataReference> Create(Package package, NuGetFramework[] targets)
     {
         var packageDir = package.EnsureInstalled();
-        ImmutableArray<string> dlls = [.. Directory.GetFiles(packageDir, "*.dll", SearchOption.AllDirectories)];
-        ImmutableArray<string> placeholders = [.. Directory.GetFiles(packageDir, PackagingCoreConstants.EmptyFolder, SearchOption.AllDirectories)];
-        var paths = SelectCompileAssets(packageDir, [.. dlls, .. placeholders], targets)
+        var paths = SelectCompileAssets(packageDir, targets)
             ?? throw new InvalidOperationException($"No compile assets compatible with any of [{string.Join(", ", targets.Select(x => x.GetShortFolderName()))}] were found in {packageDir}.");
         foreach (var path in paths)
         {
@@ -72,13 +71,14 @@ internal static partial class NuGetMetadataFactory
     // Returns null if no target has a matching group (NuGet reports that as NU1202 in its compatibility check, GetLockFileItems itself returns an empty list),
     // or if the best group only holds the "_._" placeholder ("no compile assets" for NuGet). The test framework cannot use such a package, so it fails instead of silently adding nothing.
     // Modeled after LockFileUtils.CreateLockFileTargetLibrary (the "Compile" part) and LockFileUtils.GetLockFileItems, which tries the criteria sets in order.
-    private static ImmutableArray<string>? SelectCompileAssets(string packageDir, ImmutableArray<string> files, NuGetFramework[] targets)
+    private static ImmutableArray<string>? SelectCompileAssets(string packageDir, NuGetFramework[] targets)
     {
-        // ContentItemCollection.Load expects package-relative paths with forward slashes, like the entries of a nupkg.
-        var relative = files.Select(x => x.Substring(packageDir.Length).TrimStart(Path.DirectorySeparatorChar).Replace(Path.DirectorySeparatorChar, '/')).ToArray();
+        // PackageFolderReader lists the extracted files as package-relative paths with forward slashes, the way ContentItemCollection.Load expects them.
+        // PackageFolderReader compares the directories by name, and the packageDir of a runtime package ends with a separator.
+        using var reader = new PackageFolderReader(packageDir.TrimEnd(Path.DirectorySeparatorChar));
         var conventions = new ManagedCodeConventions(new RuntimeGraph());
         var collection = new ContentItemCollection();
-        collection.Load(relative);
+        collection.Load(reader.GetFiles());
         var group = targets
             // ref takes precedence over lib (same comment and pattern order as in LockFileUtils.CreateLockFileTargetLibrary)
             .Select(x => collection.FindBestItemGroup(conventions.Criteria.ForFramework(x), conventions.Patterns.CompileRefAssemblies, conventions.Patterns.CompileLibAssemblies))
