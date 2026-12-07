@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Frameworks;
 using static SonarAnalyzer.TestFramework.MetadataReferences.NuGetMetadataFactory;
 using static SonarAnalyzer.TestFramework.MetadataReferences.NugetPackageVersions;
 using References = System.Collections.Generic.IEnumerable<Microsoft.CodeAnalysis.MetadataReference>;
@@ -27,8 +28,7 @@ public static class NuGetMetadataReference
 #pragma warning disable T0016 // Add an empty line before this declaration
 #pragma warning disable T0032 // Internal Styling Rule T0032
     // Hardcoded version
-    public static References MicrosoftVisualStudioQualityToolsUnitTestFramework =>
-        Create("VS.QualityTools.UnitTestFramework", "15.0.27323.2", null, "Microsoft.VisualStudio.QualityTools.UnitTestFramework.dll");
+    public static References MicrosoftVisualStudioQualityToolsUnitTestFramework => Create("MicrosoftVisualStudioQualityToolsUnitTestFramework", "1.0.2");
     public static References MSTestTestFrameworkV1 => Create("MSTest.TestFramework", MsTest.Ver11);
     public static References MSTestTestFrameworkV3 => Create("MSTest.TestFramework", MsTest.Ver311);
     public static References XunitFrameworkV1 => Create("xunit", "1.9.1").Concat(Create("xunit.extensions", "1.9.1"));
@@ -73,7 +73,7 @@ public static class NuGetMetadataReference
     public static References JetBrainsDotMemoryUnit(string packageVersion) => Create("JetBrains.DotMemoryUnit", packageVersion);
     public static References JustMock(string packageVersion) => Create("JustMock", packageVersion);
     public static References JWT(string packageVersion) => Create("JWT", packageVersion);
-    public static References Log4Net(string packageVersion, string targetFramework) => Create("log4net", packageVersion, null, targetFramework);
+    public static References Log4Net(string packageVersion, NuGetFramework targetFramework) => Create("log4net", packageVersion, targetFramework);
     public static References MachineSpecifications(string packageVersion) => Create("Machine.Specifications", packageVersion);
     public static References MicrosoftAspNetCore(string packageVersion) => Create("Microsoft.AspNetCore", packageVersion);
     public static References MicrosoftAspNetCoreComponents(string packageVersion) => Create("Microsoft.AspNetCore.Components", packageVersion);
@@ -149,8 +149,7 @@ public static class NuGetMetadataReference
     public static References MicrosoftJSInterop(string packageVersion) => Create("Microsoft.JSInterop", packageVersion);
     public static References MicrosoftNetHttpHeaders(string packageVersion) => Create("Microsoft.Net.Http.Headers", packageVersion);
     public static References MicrosoftNetSdkFunctions(string packageVersion = TestConstants.NuGetLatestVersion) =>
-        Create("Microsoft.NET.Sdk.Functions", packageVersion, null, "net6.0") // tools package: no compile assets
-            .Concat(MicrosoftAzureWebJobs(packageVersion))
+        MicrosoftAzureWebJobs(packageVersion)
             .Concat(MicrosoftAzureWebJobsCore(packageVersion))
             .Concat(MicrosoftAzureWebJobsExtensionsHttp(packageVersion))
             .Concat(MicrosoftExtensionsLoggingPackages(packageVersion))

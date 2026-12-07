@@ -20,6 +20,7 @@ using NuGet.ContentModel;
 using NuGet.Frameworks;
 using NuGet.Packaging.Core;
 using NuGet.RuntimeModel;
+using static NuGet.Frameworks.FrameworkConstants;
 
 namespace SonarAnalyzer.TestFramework.MetadataReferences;
 
@@ -36,9 +37,9 @@ internal static partial class NuGetMetadataFactory
     // netstandard first on purpose: test compilations don't use the host TFM, so the host's own assets can clash (e.g. Shouldly or MSTest net9.0).
     // Becomes a single target once the verifier compiles against a given TFM (NET-5307).
 #if NETFRAMEWORK
-    private static readonly NuGetFramework[] Targets = new[] { "netstandard2.0", "netstandard2.1", "net48", "net11.0" }.Select(NuGetFramework.Parse).ToArray();
+    private static readonly NuGetFramework[] Targets = [CommonFrameworks.NetStandard20, CommonFrameworks.NetStandard21, CommonFrameworks.Net48, CommonFrameworks.Net11_0];
 #else
-    private static readonly NuGetFramework[] Targets = new[] { "netstandard2.0", "netstandard2.1", "net11.0", "net48" }.Select(NuGetFramework.Parse).ToArray();
+    private static readonly NuGetFramework[] Targets = [CommonFrameworks.NetStandard20, CommonFrameworks.NetStandard21, CommonFrameworks.Net11_0, CommonFrameworks.Net48];
 #endif
 
     static NuGetMetadataFactory()
@@ -47,23 +48,20 @@ internal static partial class NuGetMetadataFactory
         LogMessage($"Using packages from {PackagesFolder}");
     }
 
-    /// <param name="dllDirectory">Name of the directory containing DLL files inside *.nupgk/lib/{dllDirectory}/ or *.nupgk/runtimes/{runtime}/lib/{dllDirectory}/ folder.
-    /// This directory name represents target framework in most cases.</param>
-    public static IEnumerable<MetadataReference> Create(string packageId, string packageVersion, string runtime, string dllDirectory) =>
-        Create(new Package(packageId, packageVersion, runtime), x => Path.GetFileName(Path.GetDirectoryName(x)) == dllDirectory);
-
     public static IEnumerable<MetadataReference> Create(string packageId, string packageVersion, string runtime = null) =>
-        Create(new Package(packageId, packageVersion, runtime), null);
+        Create(new Package(packageId, packageVersion, runtime), Targets);
 
-    private static ImmutableArray<MetadataReference> Create(Package package, Func<string, bool> explicitFilter)
+    /// <param name="targets">Fallback list instead of the default <see cref="Targets"/>, for packages where the tests need a specific build. The first target with compatible assets wins.</param>
+    public static IEnumerable<MetadataReference> Create(string packageId, string packageVersion, params NuGetFramework[] targets) =>
+        Create(new Package(packageId, packageVersion, null), targets);
+
+    private static ImmutableArray<MetadataReference> Create(Package package, NuGetFramework[] targets)
     {
         var packageDir = package.EnsureInstalled();
-        ImmutableArray<string> files = [.. Directory.GetFiles(packageDir, "*.dll", SearchOption.AllDirectories)];
+        ImmutableArray<string> dlls = [.. Directory.GetFiles(packageDir, "*.dll", SearchOption.AllDirectories)];
         ImmutableArray<string> placeholders = [.. Directory.GetFiles(packageDir, PackagingCoreConstants.EmptyFolder, SearchOption.AllDirectories)];
-        // An explicit dllDirectory that matches nothing is an error as well: a package that moved its DLLs must not silently end up without references.
-        var paths = (explicitFilter is null ? SelectCompileAssets(packageDir, [.. files, .. placeholders]) : SelectExplicit(files, explicitFilter))
-            ?? throw new InvalidOperationException(
-            $"No compile assets compatible with any of [{string.Join(", ", Targets.Select(x => x.GetShortFolderName()))}] (or the explicit dllDirectory) were found in {packageDir}.");
+        var paths = SelectCompileAssets(packageDir, [.. dlls, .. placeholders], targets)
+            ?? throw new InvalidOperationException($"No compile assets compatible with any of [{string.Join(", ", targets.Select(x => x.GetShortFolderName()))}] were found in {packageDir}.");
         foreach (var path in paths)
         {
             LogMessage("File: " + path);
@@ -71,20 +69,17 @@ internal static partial class NuGetMetadataFactory
         return [.. paths.Select(x => MetadataReference.CreateFromFile(x))];
     }
 
-    private static ImmutableArray<string>? SelectExplicit(ImmutableArray<string> files, Func<string, bool> explicitFilter) =>
-        files.Where(explicitFilter).ToImmutableArray() is { IsEmpty: false } matched ? matched : null;
-
     // Returns null if no target has a matching group (NuGet reports that as NU1202 in its compatibility check, GetLockFileItems itself returns an empty list),
     // or if the best group only holds the "_._" placeholder ("no compile assets" for NuGet). The test framework cannot use such a package, so it fails instead of silently adding nothing.
     // Modeled after LockFileUtils.CreateLockFileTargetLibrary (the "Compile" part) and LockFileUtils.GetLockFileItems, which tries the criteria sets in order.
-    private static ImmutableArray<string>? SelectCompileAssets(string packageDir, ImmutableArray<string> files)
+    private static ImmutableArray<string>? SelectCompileAssets(string packageDir, ImmutableArray<string> files, NuGetFramework[] targets)
     {
         // ContentItemCollection.Load expects package-relative paths with forward slashes, like the entries of a nupkg.
         var relative = files.Select(x => x.Substring(packageDir.Length).TrimStart(Path.DirectorySeparatorChar).Replace(Path.DirectorySeparatorChar, '/')).ToArray();
         var conventions = new ManagedCodeConventions(new RuntimeGraph());
         var collection = new ContentItemCollection();
         collection.Load(relative);
-        var group = Targets
+        var group = targets
             // ref takes precedence over lib (same comment and pattern order as in LockFileUtils.CreateLockFileTargetLibrary)
             .Select(x => collection.FindBestItemGroup(conventions.Criteria.ForFramework(x), conventions.Patterns.CompileRefAssemblies, conventions.Patterns.CompileLibAssemblies))
             .FirstOrDefault(x => x is not null);

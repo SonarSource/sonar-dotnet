@@ -15,6 +15,8 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Frameworks;
+
 using static SonarAnalyzer.Core.Semantics.KnownAssembly;
 using static SonarAnalyzer.Core.Semantics.KnownAssembly.Predicates;
 
@@ -322,11 +324,11 @@ public class KnownAssemblyTest
 
     [TestMethod]
     public void Log4net_1_2_10() =>
-        CompilationShouldReference(NuGetMetadataReference.Log4Net("1.2.10", "1.0"), Log4Net);
+        CompilationShouldReference(NuGetMetadataReference.Log4Net("1.2.10", FrameworkConstants.CommonFrameworks.Net2), Log4Net);
 
     [TestMethod]
     public void Log4net_2_0_8() =>
-        CompilationShouldReference(NuGetMetadataReference.Log4Net("2.0.8", "net45-full"), Log4Net);
+        CompilationShouldReference(NuGetMetadataReference.Log4Net("2.0.8", FrameworkConstants.CommonFrameworks.Net45), Log4Net);
 
     [TestMethod]
     public void CommonLoggingCore_Latest() =>

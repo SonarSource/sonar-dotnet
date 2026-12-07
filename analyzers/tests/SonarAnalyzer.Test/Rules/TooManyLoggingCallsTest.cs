@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Frameworks;
 using SonarAnalyzer.CSharp.Rules;
 
 namespace SonarAnalyzer.Test.Rules;
@@ -71,7 +72,7 @@ public class TooManyLoggingCallsTest
 
     [TestMethod]
     public void TooManyLoggingCalls_Log4Net_CS() =>
-        defaultBuilder.AddReferences(NuGetMetadataReference.Log4Net("2.0.8", "net45-full"))
+        defaultBuilder.AddReferences(NuGetMetadataReference.Log4Net("2.0.8", FrameworkConstants.CommonFrameworks.Net45))
             .AddPaths("TooManyLoggingCalls.Log4Net.cs")
             .Verify();
 

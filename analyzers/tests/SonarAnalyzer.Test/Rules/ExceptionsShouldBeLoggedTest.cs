@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Frameworks;
 using SonarAnalyzer.CSharp.Rules;
 
 namespace SonarAnalyzer.Test.Rules;
@@ -212,7 +213,7 @@ public class ExceptionsShouldBeLoggedTest
                 }
             }
             """)
-            .AddReferences(NuGetMetadataReference.Log4Net("3.0.1", "netstandard2.0")) // After 3.0.2 they removed ILogExtensions.
+            .AddReferences(NuGetMetadataReference.Log4Net("3.0.1", FrameworkConstants.CommonFrameworks.NetStandard20)) // After 3.0.2 they removed ILogExtensions.
             .Verify();
 
     [TestMethod]
@@ -341,7 +342,7 @@ public class ExceptionsShouldBeLoggedTest
         ],
         ["Castle.Core.Logging.ILogger", "logger.Warn(message)", "logger.Warn(message, e)", NuGetMetadataReference.CastleCore()],
         ["Common.Logging.ILog", "logger.Warn(message)", "logger.Warn(message, e)", NuGetMetadataReference.CommonLoggingCore()],
-        ["log4net.ILog", "logger.Warn(message)", "logger.Warn(message, e)", NuGetMetadataReference.Log4Net("3.0.1", "netstandard2.0")],
+        ["log4net.ILog", "logger.Warn(message)", "logger.Warn(message, e)", NuGetMetadataReference.Log4Net("3.0.1", FrameworkConstants.CommonFrameworks.NetStandard20)],
         ["NLog.ILogger", "logger.Warn(message)", "logger.Warn(e, message)", NuGetMetadataReference.NLog()],
         ["Serilog.ILogger", "logger.Warning(message)", "logger.Warning(e, message)", NuGetMetadataReference.Serilog()],
     ];

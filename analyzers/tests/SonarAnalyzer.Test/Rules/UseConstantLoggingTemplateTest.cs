@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Frameworks;
 using CS = SonarAnalyzer.CSharp.Rules;
 
 namespace SonarAnalyzer.Test.Rules;
@@ -34,6 +35,6 @@ public class UseConstantLoggingTemplateTest
             .AddReferences(NuGetMetadataReference.MicrosoftExtensionsLoggingPackages(TestConstants.NuGetLatestVersion))
             .AddReferences(NuGetMetadataReference.CastleCore(TestConstants.NuGetLatestVersion))
             .AddReferences(NuGetMetadataReference.Serilog())
-            .AddReferences(NuGetMetadataReference.Log4Net("2.0.8", "net45-full"))
+            .AddReferences(NuGetMetadataReference.Log4Net("2.0.8", FrameworkConstants.CommonFrameworks.Net45))
             .AddReferences(NuGetMetadataReference.NLog());
 }

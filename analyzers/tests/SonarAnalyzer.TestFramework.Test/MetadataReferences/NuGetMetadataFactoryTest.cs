@@ -17,6 +17,8 @@
 
 using System.IO;
 
+using NuGet.Frameworks;
+
 namespace SonarAnalyzer.Test.TestFramework.Tests.MetadataReferences;
 
 [TestClass]
@@ -45,15 +47,28 @@ public class NuGetMetadataFactoryTest
         NuGetMetadataFactory.Create("System.ServiceModel.Primitives", "4.7.0").Select(x => x.Display).Should().OnlyContain(x => x.Contains(Path.Combine("ref", "netstandard2.0") + Path.DirectorySeparatorChar));
 
     [TestMethod]
-    public void Create_ExplicitDllDirectoryMatchingNothing_Throws() =>
-        ((Action)(() => NuGetMetadataFactory.Create("System.ServiceModel.Primitives", "4.7.0", null, "does-not-exist"))).Should().Throw<InvalidOperationException>()
-            .WithMessage("No compile assets compatible with any of [netstandard2.0, netstandard2.1, *] (or the explicit dllDirectory) were found in *");
+    public void Create_ExplicitTarget_SelectsThatBuild()
+    {
+        // log4net 2.0.8 ships lib/net45-full and lib/netstandard1.3, the default fallback list would pick the latter.
+        NuGetMetadataFactory.Create("log4net", "2.0.8", FrameworkConstants.CommonFrameworks.Net45).Select(x => x.Display).Should().OnlyContain(x => x.Contains("net45-full"));
+        NuGetMetadataFactory.Create("log4net", "2.0.8").Select(x => x.Display).Should().OnlyContain(x => x.Contains("netstandard1.3"));
+    }
+
+    [TestMethod]
+    public void Create_ExplicitTargets_FirstWithCompatibleAssetsWins() =>
+        // log4net 1.2.10 only ships lib/1.0, lib/1.1 and lib/2.0: nothing for netstandard2.0, so the fallback to net20 is used.
+        NuGetMetadataFactory.Create("log4net", "1.2.10", FrameworkConstants.CommonFrameworks.NetStandard20, FrameworkConstants.CommonFrameworks.Net2).Select(x => x.Display).Should().OnlyContain(x => x.Contains(Path.Combine("lib", "2.0")));
+
+    [TestMethod]
+    public void Create_ExplicitTargetMatchingNothing_Throws() =>
+        ((Action)(() => NuGetMetadataFactory.Create("System.ServiceModel.Primitives", "4.7.0", FrameworkConstants.CommonFrameworks.Net2))).Should().Throw<InvalidOperationException>()
+            .WithMessage("No compile assets compatible with any of [net20] were found in *");
 
     [TestMethod]
     public void Create_PlaceholderOnly_Throws() =>
         // ref/netstandard2.0/_._ hides lib/netstandard2.0/System.Private.ServiceModel.dll, which is runtime only. Nothing to compile against, so the test setup is wrong.
         ((Action)(() => NuGetMetadataFactory.Create("System.Private.ServiceModel", "4.7.0"))).Should().Throw<InvalidOperationException>()
-            .WithMessage("No compile assets compatible with any of [netstandard2.0, netstandard2.1, *] (or the explicit dllDirectory) were found in *");
+            .WithMessage("No compile assets compatible with any of [netstandard2.0, netstandard2.1, *] were found in *");
 
     [TestMethod]
     public void Create_FallsBackToFrameworkAssets() =>

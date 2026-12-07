@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Frameworks;
 using SonarAnalyzer.CSharp.Rules;
 
 namespace SonarAnalyzer.Test.Rules;
@@ -82,7 +83,7 @@ public class LoggerMembersNamesShouldComplyTest
     [TestMethod]
     public void LoggerMembersNamesShouldComply_log4net_CS() =>
         Builder.AddPaths("LoggerMembersNamesShouldComply.log4net.cs")
-            .AddReferences(NuGetMetadataReference.Log4Net(TestConstants.NuGetLatestVersion, "netstandard2.0"))
+            .AddReferences(NuGetMetadataReference.Log4Net(TestConstants.NuGetLatestVersion, FrameworkConstants.CommonFrameworks.NetStandard20))
             .Verify();
 
     [TestMethod]

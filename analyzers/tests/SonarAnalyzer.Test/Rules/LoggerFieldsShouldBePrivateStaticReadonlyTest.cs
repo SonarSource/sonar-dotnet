@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using NuGet.Frameworks;
 using SonarAnalyzer.CSharp.Rules;
 
 namespace SonarAnalyzer.Test.Rules;
@@ -114,7 +115,7 @@ public class LoggerFieldsShouldBePrivateStaticReadonlyTest
                     public MyLogger(string name) : base(name) { }
                 }
                 """)
-            .AddReferences(NuGetMetadataReference.Log4Net(TestConstants.NuGetLatestVersion, "netstandard2.0"))
+            .AddReferences(NuGetMetadataReference.Log4Net(TestConstants.NuGetLatestVersion, FrameworkConstants.CommonFrameworks.NetStandard20))
             .Verify();
 
     [TestMethod]
