@@ -119,4 +119,14 @@ namespace Tests.TestCases
             a.point.X = 1; // Noncompliant
         }
     }
+
+    class TransitiveConstraint<T, U> where T : U where U : IPoint
+    {
+        readonly T point;
+
+        public void Move(int newX)
+        {
+            point.X = newX; // Noncompliant
+        }
+    }
 }

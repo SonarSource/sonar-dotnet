@@ -118,4 +118,14 @@ namespace Tests.TestCases
             a.point.X = 1; // Fixed
         }
     }
+
+    class TransitiveConstraint<T, U> where T : class, U where U : IPoint
+    {
+        readonly T point;
+
+        public void Move(int newX)
+        {
+            point.X = newX; // Fixed
+        }
+    }
 }

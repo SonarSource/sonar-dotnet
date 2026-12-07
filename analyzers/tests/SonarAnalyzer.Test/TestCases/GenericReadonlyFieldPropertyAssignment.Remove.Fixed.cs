@@ -113,4 +113,13 @@ namespace Tests.TestCases
             var a = new PublicField<T>();
         }
     }
+
+    class TransitiveConstraint<T, U> where T : U where U : IPoint
+    {
+        readonly T point;
+
+        public void Move(int newX)
+        {
+        }
+    }
 }

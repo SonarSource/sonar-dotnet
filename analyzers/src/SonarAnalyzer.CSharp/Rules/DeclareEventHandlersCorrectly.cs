@@ -73,8 +73,6 @@ namespace SonarAnalyzer.CSharp.Rules
             && IsDerivedFromEventArgs(eventArgsType);
 
         private static bool IsDerivedFromEventArgs(ITypeSymbol type) =>
-            type.DerivesFrom(KnownType.System_EventArgs)
-            || (type is ITypeParameterSymbol typeParameterSymbol
-                && typeParameterSymbol.ConstraintTypes.Any(IsDerivedFromEventArgs));
+            type.SelfAndTransitiveConstraintTypes.Any(x => x.DerivesFrom(KnownType.System_EventArgs));
     }
 }

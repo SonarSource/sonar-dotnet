@@ -90,6 +90,9 @@ namespace Tests.Diagnostics
             var r = CompareExchange2(ref reference, newValue, expectedValue) == expectedValue; // Noncompliant
             return r ? newValue : null;
         }
+
+        private static bool CompareTransitive<T3, T4>(T4 left, T4 right) where T3 : Base where T4 : T3 =>
+            left == right; // Noncompliant
     }
 }
 namespace MissingGeneric

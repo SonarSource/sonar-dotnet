@@ -106,15 +106,8 @@ public sealed class GenericReadonlyFieldPropertyAssignment : SonarDiagnosticAnal
         && constructorSymbol.ContainingType.Equals(currentType);
 
     private static bool GenericParameterMightBeValueType(ITypeParameterSymbol typeParameterSymbol) =>
-        typeParameterSymbol is
-        {
-            HasReferenceTypeConstraint: false,
-            HasValueTypeConstraint: false, // CS1648 is raised, if constrained by 'struct'.
-            ConstraintTypes: { } constraintTypes
-        }
-        && constraintTypes.All(MightBeValueType);
-
-    private static bool MightBeValueType(ITypeSymbol type) =>
-        type.IsInterface
-        || GenericParameterMightBeValueType(type as ITypeParameterSymbol);
+        typeParameterSymbol is not null
+        && typeParameterSymbol.SelfAndTransitiveConstraintTypes.All(x =>
+            x is ITypeParameterSymbol { HasReferenceTypeConstraint: false, HasValueTypeConstraint: false } // CS1648 is raised, if constrained by 'struct'.
+            || x.IsInterface);
 }

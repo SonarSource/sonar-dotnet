@@ -79,13 +79,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 });
 
         private static bool MightOverrideEquals(ITypeSymbol type, ISet<INamedTypeSymbol> allInterfacesWithImplementationsOverriddenEquals) =>
-            HasEqualsOverride(type)
-            || allInterfacesWithImplementationsOverriddenEquals.Contains(type)
-            || HasTypeConstraintsWhichMightOverrideEquals(type, allInterfacesWithImplementationsOverriddenEquals);
-
-        private static bool HasTypeConstraintsWhichMightOverrideEquals(ITypeSymbol type, ISet<INamedTypeSymbol> allInterfacesWithImplementationsOverriddenEquals) =>
-            type is ITypeParameterSymbol genericParameter
-            && genericParameter.ConstraintTypes.Any(x => MightOverrideEquals(x, allInterfacesWithImplementationsOverriddenEquals));
+            type.SelfAndTransitiveConstraintTypes.Any(x => HasEqualsOverride(x) || (x is INamedTypeSymbol namedType && allInterfacesWithImplementationsOverriddenEquals.Contains(namedType)));
 
         private static bool IsAllowedTypeOrNull(ITypeSymbol type) =>
             type is null || type.IsAny(AllowedTypes) || HasAllowedBaseType(type);

@@ -56,7 +56,5 @@ public abstract class BooleanCheckInvertedBase<TBinaryExpression> : SonarDiagnos
         && enclosingSymbol.MethodKind == MethodKind.UserDefinedOperator;
 
     private static bool CanBeNaN(ITypeSymbol type) =>
-        type.IsAny(KnownType.FloatingPointNumbers)
-        || type.DerivesOrImplements(KnownType.System_Numerics_IFloatingPointIeee754_TSelf)
-        || (type is ITypeParameterSymbol typeParameter && typeParameter.ConstraintTypes.Any(CanBeNaN));
+        type.SelfAndTransitiveConstraintTypes.Any(x => x.IsAny(KnownType.FloatingPointNumbers) || x.DerivesOrImplements(KnownType.System_Numerics_IFloatingPointIeee754_TSelf));
 }
