@@ -543,6 +543,37 @@ public class ITypeSymbolExtensionsTest
     }
 
     [TestMethod]
+    [DataRow("where T: U where U: Enum")]
+    [DataRow("where T: U where U: V where V: Enum")]
+    public void IsEnum_True_TransitiveConstraint(string constraints)
+    {
+        var fieldSymbol = FirstFieldSymbolFromCode($$"""
+            using System;
+            class Test<T, U, V> {{constraints}}
+            {
+                T field;
+            }
+            """);
+        fieldSymbol.Type.IsEnum.Should().BeTrue();
+    }
+
+    [TestMethod]
+    [DataRow("where T: U where U: class, Enum")]
+    [DataRow("where T: U where U: V where V: class, Enum")]
+    [DataRow("where T: class, U where U: Enum")]
+    public void IsEnum_False_TransitiveConstraint(string constraints)
+    {
+        var fieldSymbol = FirstFieldSymbolFromCode($$"""
+            using System;
+            class Test<T, U, V> {{constraints}}
+            {
+                T field;
+            }
+            """);
+        fieldSymbol.Type.IsEnum.Should().BeFalse();
+    }
+
+    [TestMethod]
     [DataRow("", "int")]
     [DataRow("", "object")]
     [DataRow("", "IComparable")]

@@ -35,13 +35,8 @@ public static class ITypeSymbolExtensions
 
         public bool IsNonNullableValueType => symbol is { IsStruct: true, IsNullableValueType: false };
 
-        public bool IsEnum =>
-            symbol switch
-            {
-                { TypeKind: TypeKind.Enum } => true,
-                ITypeParameterSymbol { HasReferenceTypeConstraint: false, ConstraintTypes: { IsEmpty: false } constraintTypes } => constraintTypes.Any(x => x.SpecialType == SpecialType.System_Enum),
-                _ => false,
-            };
+        // "T : Enum" is assumed to be a concrete enum, although System.Enum itself is a reference type. "struct, Enum" is exact.
+        public bool IsEnum => symbol is { TypeKind: TypeKind.Enum } || (symbol is ITypeParameterSymbol typeParameter && IsEnumConstrained(typeParameter));
 
         public bool CanBeNull => symbol is { IsReferenceType: true } or { IsNullableValueType: true };
 
@@ -312,6 +307,26 @@ public static class ITypeSymbolExtensions
                 ITypeSymbol x => x,
                 _ => null,
             };
+    }
+
+    // Hot path: called for every field reference by symbolic execution. Cheap exits first, then a single walk.
+    // A "class" constraint reached through another type parameter makes this a reference type, which Roslyn does not propagate.
+    private static bool IsEnumConstrained(ITypeParameterSymbol typeParameter)
+    {
+        if (typeParameter.HasReferenceTypeConstraint || typeParameter.ConstraintTypes.IsEmpty)
+        {
+            return false;
+        }
+        var hasEnumConstraint = false;
+        foreach (var constraintType in typeParameter.SelfAndTransitiveConstraintTypes)
+        {
+            if (constraintType is ITypeParameterSymbol { HasReferenceTypeConstraint: true })
+            {
+                return false;
+            }
+            hasEnumConstraint |= constraintType.SpecialType == SpecialType.System_Enum;
+        }
+        return hasEnumConstraint;
     }
 
     // Parameter types in order, then the return type, like the type arguments of the function pointer.

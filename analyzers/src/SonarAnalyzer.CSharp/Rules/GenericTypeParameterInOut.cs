@@ -96,9 +96,7 @@ namespace SonarAnalyzer.CSharp.Rules
             && !IsEnumConstrained(typeParameter);
 
         private static bool IsEnumConstrained(ITypeParameterSymbol typeParameter) =>
-            typeParameter.ConstraintTypes.Any(x =>
-                x.SpecialType == SpecialType.System_Enum
-                || (x is ITypeParameterSymbol constraint && IsEnumConstrained(constraint)));
+            typeParameter.SelfAndTransitiveConstraintTypes.Any(x => x.SpecialType == SpecialType.System_Enum);
 
         #endregion
 
