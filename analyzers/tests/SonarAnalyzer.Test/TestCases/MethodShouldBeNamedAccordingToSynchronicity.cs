@@ -206,6 +206,21 @@ namespace Tests.Diagnostics
         }
     }
 
+    public class TransitiveConstraints
+    {
+        public T TaskViaTypeParameterAsync<T, U>(T input) where T : U where U : Task<int> => input; // Compliant NET-5270
+
+        public T TaskViaTypeParameter<T, U>(T input) where T : U where U : Task<int> => input; // Noncompliant NET-5270
+
+        public T TaskViaTwoLevelsAsync<T, U, V>(T input) where T : U where U : V where V : Task => input; // Compliant NET-5270
+
+        public T TaskViaTwoLevels<T, U, V>(T input) where T : U where U : V where V : Task => input; // Noncompliant NET-5270
+
+        public T NotAsyncViaTypeParameter<T, U>(T input) where T : U where U : new() => input;
+
+        public T NotAsyncViaTypeParameterAsync<T, U>(T input) where T : U where U : new() => input; // Noncompliant
+    }
+
     public class GenericWithoutConstraint
     {
         public T GenericTaskTAsync<T>(T input) // Noncompliant

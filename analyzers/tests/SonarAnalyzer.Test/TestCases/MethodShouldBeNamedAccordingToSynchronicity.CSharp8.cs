@@ -20,6 +20,10 @@ namespace Tests.Diagnostics
         protected abstract CustomTask<int> GetFilesCustomTask(string folderName); // Noncompliant
 
         protected abstract void NoReturnType(string folderName);
+
+        protected abstract T TransitiveAsyncEnumerableAsync<T, U>() where T : U where U : IAsyncEnumerable<int>; // Compliant NET-5270
+
+        protected abstract T TransitiveAsyncEnumerable<T, U>() where T : U where U : IAsyncEnumerable<int>; // Noncompliant NET-5270
     }
 
     public class CustomAsyncEnumerable<T> : IAsyncEnumerable<T>
