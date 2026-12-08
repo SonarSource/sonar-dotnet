@@ -88,7 +88,8 @@ public class FilesToAnalyzeProvider
     {
         try
         {
-            return Path.GetFileName(fullPath).Equals(fileName, StringComparison.OrdinalIgnoreCase);
+            // The file list can contain Windows-style paths even when the analyzer runs on Unix, where Path.GetFileName does not treat '\\' as a separator.
+            return Path.GetFileName(fullPath.Replace('\\', Path.DirectorySeparatorChar)).Equals(fileName, StringComparison.OrdinalIgnoreCase);
         }
         catch (ArgumentException)
         {

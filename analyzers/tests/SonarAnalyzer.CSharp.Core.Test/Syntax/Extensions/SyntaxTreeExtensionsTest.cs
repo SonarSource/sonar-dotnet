@@ -106,6 +106,7 @@ public class SyntaxTreeExtensionsTest
     [DataRow("namespace NoDirective { }")]
     [DataRow("#line 200")]
     [DataRow(@"#line (1,2)-(1,19) ""C:\_Imports.razor""", "Pages_Component_razor.decl.g.cs")] // The decl file of a component without code only has the @using directives inherited from _Imports.razor
+    [DataRow(@"#line (1,2)-(1,19) ""/project/_Imports.razor""", "Pages_Component_razor.decl.g.cs")]
     public void OriginalFilePath_WithoutFileDirective_ReturnsTreeFilePath(string content, string fileName = "Regular.cs")
     {
         var tree = CSharpSyntaxTree.ParseText(content, path: fileName, cancellationToken: TestContext.CancellationToken);

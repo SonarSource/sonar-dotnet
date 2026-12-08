@@ -91,6 +91,7 @@ public static class SyntaxTreeExtensions
     private static bool IsGeneratedGetOrAdd(SyntaxTree tree, GeneratedCodeRecognizer generatedCodeRecognizer) =>
         (bool)GeneratedCodeCache.GetValue(tree, x => generatedCodeRecognizer.IsGenerated(x));
 
+    // Razor directives can contain Windows-style paths on Unix, where Path.GetFileName would include the '\\' in the filename.
     private static bool IsRazorImportsFile(string path) =>
-        Path.GetFileName(path).Equals("_Imports.razor", StringComparison.OrdinalIgnoreCase);
+        Path.GetFileName(path.Replace('\\', Path.DirectorySeparatorChar)).Equals("_Imports.razor", StringComparison.OrdinalIgnoreCase);
 }
