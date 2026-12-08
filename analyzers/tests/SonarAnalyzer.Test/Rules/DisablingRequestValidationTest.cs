@@ -44,35 +44,34 @@ public class DisablingRequestValidationTest
             .VerifyNoIssuesIgnoreErrors();
 
     [TestMethod]
-    [DataRow(true, @"TestCases\WebConfig\DisablingRequestValidation\Values")]
-    [DataRow(true, @"TestCases\WebConfig\DisablingRequestValidation\Formatting")]
-    [DataRow(false, @"TestCases\WebConfig\DisablingRequestValidation\UnexpectedContent")]
-    public void DisablingRequestValidation_CS_WebConfig(bool expectIssues, string root)
+    [DataRow(true, "Values")]
+    [DataRow(true, "Formatting")]
+    [DataRow(false, "UnexpectedContent")]
+    public void DisablingRequestValidation_CS_WebConfig(bool expectIssues, string folder)
     {
-        var webConfigPath = Path.Combine(root, WebConfig);
+        var webConfigPath = WebConfigPath(folder);
         VerifyAdditionalFiles(expectIssues, webConfigPath);
     }
 
     [TestMethod]
     public void DisablingRequestValidation_CS_CorruptAndNonExistingWebConfigs()
     {
-        var root = @"TestCases\WebConfig\DisablingRequestValidation\Corrupt";
-        var nonexisting = @"TestCases\WebConfig\DisablingRequestValidation\NonExsitingDirectory";
-        var corruptFilePath = Path.Combine(root, WebConfig);
-        var nonExistentFilePath = Path.Combine(nonexisting, WebConfig);
+        var corruptFilePath = WebConfigPath("Corrupt");
+        var nonExistentFilePath = WebConfigPath("NonExsitingDirectory");
         VerifyAdditionalFiles(false, corruptFilePath, nonExistentFilePath);
     }
 
     [TestMethod]
-    [DataRow(@"TestCases\WebConfig\DisablingRequestValidation\MultipleFiles", "SubFolder")]
-    [DataRow(@"TestCases\WebConfig\DisablingRequestValidation\EdgeValues", "3.9", "5.6")]
-    public void DisablingRequestValidation_CS_WebConfig_SubFolders(string rootDirectory, params string[] subFolders)
+    [DataRow("MultipleFiles", "SubFolder")]
+    [DataRow("EdgeValues", "3.9", "5.6")]
+    public void DisablingRequestValidation_CS_WebConfig_SubFolders(string folder, params string[] subFolders)
     {
         var newCulture = (CultureInfo)Thread.CurrentThread.CurrentCulture.Clone();
         // decimal.TryParse() from the implementation might not recognize "1.2" under different culture
         newCulture.NumberFormat.NumberDecimalSeparator = ",";
         using var scope = new CurrentCultureScope(newCulture);
         42.42.ToString().Should().Be("42,42");
+        var rootDirectory = WebConfigDirectory(folder);
         var rootFile = Path.Combine(rootDirectory, WebConfig);
         var filesToAnalyze = new List<string> { rootFile };
         foreach (var subFolder in subFolders)
@@ -90,17 +89,16 @@ public class DisablingRequestValidationTest
     [TestMethod]
     public void DisablingRequestValidation_CS_WebConfig_LowerCase()
     {
-        var root = @"TestCases\WebConfig\DisablingRequestValidation\LowerCase";
-        var webConfigPath = Path.Combine(root, "web.config");
+        var webConfigPath = WebConfigPath("LowerCase", "web.config");
         VerifyAdditionalFiles(true, webConfigPath);
     }
 
     [TestMethod]
-    [DataRow(true, @"TestCases\WebConfig\DisablingRequestValidation\TransformCustom\Web.Custom.config")]
-    [DataRow(false, @"TestCases\WebConfig\DisablingRequestValidation\TransformDebug\Web.Debug.config")]
-    [DataRow(true, @"TestCases\WebConfig\DisablingRequestValidation\TransformRelease\Web.Release.config")]
-    public void DisablingRequestValidation_CS_WebConfig_Transformation(bool expectIssues, string configPath) =>
-        VerifyAdditionalFiles(expectIssues, configPath);
+    [DataRow(true, "TransformCustom", "Web.Custom.config")]
+    [DataRow(false, "TransformDebug", "Web.Debug.config")]
+    [DataRow(true, "TransformRelease", "Web.Release.config")]
+    public void DisablingRequestValidation_CS_WebConfig_Transformation(bool expectIssues, string folder, string fileName) =>
+        VerifyAdditionalFiles(expectIssues, WebConfigPath(folder, fileName));
 
     [TestMethod]
     public void DisablingRequestValidation_VB() =>
@@ -112,14 +110,19 @@ public class DisablingRequestValidationTest
     [TestMethod]
     public void DisablingRequestValidation_VB_WebConfig()
     {
-        var root = @"TestCases\WebConfig\DisablingRequestValidation\Values";
-        var webConfigPath = Path.Combine(root, WebConfig);
+        var webConfigPath = WebConfigPath("Values");
         CreateBuilderCS()
             .AddSnippet("// Nothing to see here")
             .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithFilesToAnalyze(TestContext, webConfigPath))
             .AddAdditionalSourceFiles(webConfigPath)
             .Verify();
     }
+
+    private static string WebConfigDirectory(string folder) =>
+        Path.Combine("TestCases", "WebConfig", "DisablingRequestValidation", folder);
+
+    private static string WebConfigPath(string folder, string fileName = WebConfig) =>
+        Path.Combine(WebConfigDirectory(folder), fileName);
 
     private static VerifierBuilder CreateBuilderCS() =>
         new VerifierBuilder()

@@ -34,14 +34,15 @@ public static class AnalysisScaffolding
 
     public static AnalyzerOptions CreateOptions(string relativePath)
     {
-        var text = File.Exists(relativePath) ? SourceText.From(File.ReadAllText(relativePath)) : null;
-        return CreateOptions(relativePath, text);
+        var path = relativePath?.Replace('\\', Path.DirectorySeparatorChar);
+        var text = File.Exists(path) ? SourceText.From(File.ReadAllText(path)) : null;
+        return CreateOptions(path, text);
     }
 
     public static AnalyzerOptions CreateOptions(string relativePath, SourceText text)
     {
         var additionalText = Substitute.For<AdditionalText>();
-        additionalText.Path.Returns(relativePath);
+        additionalText.Path.Returns(relativePath?.Replace('\\', Path.DirectorySeparatorChar));
         additionalText.GetText(default).Returns(text);
         return new AnalyzerOptions(ImmutableArray.Create(additionalText));
     }

@@ -28,7 +28,7 @@ public class SonarLintXmlReaderTest
     [DataRow(LanguageNames.VisualBasic, "vbnet")]
     public void SonarLintXmlReader_WhenAllValuesAreSet_ExpectedValues(string language, string xmlLanguageName)
     {
-        var sut = CreateSonarLintXmlReader(@$"TestResources\SonarLintXml\All_Properties_{xmlLanguageName}\SonarLint.xml");
+        var sut = CreateSonarLintXmlReader($"All_Properties_{xmlLanguageName}");
         sut.IgnoreHeaderComments(language).Should().BeTrue();
         sut.AnalyzeGeneratedCode(language).Should().BeFalse();
         sut.AnalyzeRazorCode(language).Should().BeFalse();
@@ -57,7 +57,7 @@ public class SonarLintXmlReaderTest
     [TestMethod]
     public void SonarLintXmlReader_PartiallyMissingProperties_ExpectedAndDefaultValues()
     {
-        var sut = CreateSonarLintXmlReader(@"TestResources\SonarLintXml\Partially_missing_properties\SonarLint.xml");
+        var sut = CreateSonarLintXmlReader("Partially_missing_properties");
         sut.IgnoreHeaderComments(LanguageNames.CSharp).Should().BeFalse();
         sut.AnalyzeGeneratedCode(LanguageNames.CSharp).Should().BeTrue();
         sut.AnalyzeRazorCode(LanguageNames.CSharp).Should().BeTrue();
@@ -73,7 +73,7 @@ public class SonarLintXmlReaderTest
     [TestMethod]
     public void SonarLintXmlReader_PropertiesCSharpTrueVBNetFalse_ExpectedValues()
     {
-        var sut = CreateSonarLintXmlReader(@"TestResources\SonarLintXml\PropertiesCSharpTrueVbnetFalse\SonarLint.xml");
+        var sut = CreateSonarLintXmlReader("PropertiesCSharpTrueVbnetFalse");
         sut.IgnoreHeaderComments(LanguageNames.CSharp).Should().BeTrue();
         sut.IgnoreHeaderComments(LanguageNames.VisualBasic).Should().BeFalse();
         sut.AnalyzeGeneratedCode(LanguageNames.CSharp).Should().BeTrue();
@@ -84,7 +84,7 @@ public class SonarLintXmlReaderTest
 
     [TestMethod]
     public void SonarLintXmlReader_DuplicatedProperties_DoesNotFail() =>
-        ((Action)(() => CreateSonarLintXmlReader(@"TestResources\SonarLintXml\Duplicated_Properties\SonarLint.xml"))).Should().NotThrow();
+        ((Action)(() => CreateSonarLintXmlReader("Duplicated_Properties"))).Should().NotThrow();
 
     [TestMethod]
     [DataRow("")]
@@ -95,11 +95,11 @@ public class SonarLintXmlReaderTest
 
     [TestMethod]
     public void SonarLintXmlReader_MissingProperties_DefaultBehaviour() =>
-        CheckSonarLintXmlReaderDefaultValues(CreateSonarLintXmlReader(@"TestResources\SonarLintXml\Missing_properties\SonarLint.xml"));
+        CheckSonarLintXmlReaderDefaultValues(CreateSonarLintXmlReader("Missing_properties"));
 
     [TestMethod]
     public void SonarLintXmlReader_WithIncorrectValueType_DefaultBehaviour() =>
-        CheckSonarLintXmlReaderDefaultValues(CreateSonarLintXmlReader(@"TestResources\SonarLintXml\Incorrect_value_type\SonarLint.xml"));
+        CheckSonarLintXmlReaderDefaultValues(CreateSonarLintXmlReader("Incorrect_value_type"));
 
     [TestMethod]
     public void SonarLintXmlReader_CheckEmpty_DefaultBehaviour() =>
@@ -108,7 +108,7 @@ public class SonarLintXmlReaderTest
     [TestMethod]
     public void SonarLintXmlReader_LanguageDoesNotExist_Throws()
     {
-        var sut = CreateSonarLintXmlReader(@"TestResources\SonarLintXml\All_Properties_cs\SonarLint.xml");
+        var sut = CreateSonarLintXmlReader("All_Properties_cs");
         sut.Invoking(x => x.IgnoreHeaderComments(LanguageNames.FSharp)).Should().Throw<UnexpectedLanguageException>().WithMessage("Unexpected language: F#");
         sut.Invoking(x => x.AnalyzeGeneratedCode(LanguageNames.FSharp)).Should().Throw<UnexpectedLanguageException>().WithMessage("Unexpected language: F#");
         sut.Invoking(x => x.AnalyzeRazorCode(LanguageNames.FSharp)).Should().Throw<UnexpectedLanguageException>().WithMessage("Unexpected language: F#");
@@ -135,6 +135,6 @@ public class SonarLintXmlReaderTest
         array[1].Should().BeEquivalentTo($"Fake/{folder}/Second*/**/*");
     }
 
-    private static SonarLintXmlReader CreateSonarLintXmlReader(string relativePath) =>
-        new(SourceText.From(File.ReadAllText(relativePath)));
+    private static SonarLintXmlReader CreateSonarLintXmlReader(string folder) =>
+        new(SourceText.From(File.ReadAllText(Path.Combine("TestResources", "SonarLintXml", folder, "SonarLint.xml"))));
 }

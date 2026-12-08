@@ -27,7 +27,7 @@ namespace SonarAnalyzer.Test.Rules;
 [TestClass]
 public class CopyPasteTokenAnalyzerTest
 {
-    private const string BasePath = @"Utilities\CopyPasteTokenAnalyzer\";
+    private static readonly string BasePath = Path.Combine("Utilities", "CopyPasteTokenAnalyzer");
 
     public TestContext TestContext { get; set; }
 
@@ -108,7 +108,7 @@ public class CopyPasteTokenAnalyzerTest
     [DataRow("SomethingElse.cs")]
     public void Verify_UnchangedFiles(string unchangedFileName) =>
         CreateBuilder(ProjectType.Product, "Unique.cs")
-            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, BasePath + unchangedFileName))
+            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, Path.Combine(BasePath, unchangedFileName)))
             .VerifyUtilityAnalyzer<TokenTypeInfo>(x => x.Should().NotBeEmpty());
 
     private void Verify(string fileName, Action<IReadOnlyList<CopyPasteTokenInfo.Types.TokenInfo>> verifyTokenInfo) =>
@@ -130,7 +130,7 @@ public class CopyPasteTokenAnalyzerTest
 
     private VerifierBuilder CreateBuilder(ProjectType projectType, string fileName)
     {
-        var testRoot = BasePath + TestContext.TestName;
+        var testRoot = Path.Combine(BasePath, TestContext.TestName);
         var language = AnalyzerLanguage.FromPath(fileName);
         UtilityAnalyzerBase analyzer = language.LanguageName switch
         {
@@ -143,7 +143,7 @@ public class CopyPasteTokenAnalyzerTest
             .AddPaths(fileName)
             .WithBasePath(BasePath)
             .WithOptions(LanguageOptions.Latest(language))
-            .WithProtobufPath(@$"{testRoot}\token-cpd.pb");
+            .WithProtobufPath(Path.Combine(testRoot, "token-cpd.pb"));
     }
 
     // We need to set protected properties and this class exists just to enable the analyzer without bothering with additional files with parameters

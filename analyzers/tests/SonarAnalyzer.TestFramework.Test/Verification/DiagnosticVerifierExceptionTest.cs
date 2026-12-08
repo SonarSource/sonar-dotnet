@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using System.IO;
 using SonarAnalyzer.TestFramework.Verification;
 
 namespace SonarAnalyzer.Test.TestFramework.Tests.Verification;
@@ -69,7 +70,8 @@ public class DiagnosticVerifierExceptionTest
                 at Short.4() in {Paths.TestsRoot}\SonarAnalyzer.TestFramework.Test\TestCases\DiagnosticVerifierException.File1.cs:line 44
                 ---
 
-                """);
+                """
+            .Replace('\\', Path.DirectorySeparatorChar));
 
     [TestMethod]
     public void StackTrace_SeparatesMultipleFiles() =>
@@ -96,7 +98,8 @@ public class DiagnosticVerifierExceptionTest
                 at Short.4() in {Paths.TestsRoot}\SonarAnalyzer.TestFramework.Test\TestCases\DiagnosticVerifierException.File2.cs:line 44
                 ---
 
-                """);
+                """
+            .Replace('\\', Path.DirectorySeparatorChar));
 
     [TestMethod]
     public void StackTrace_Ignore_NullShortDescription() =>

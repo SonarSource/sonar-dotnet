@@ -25,8 +25,8 @@ public class FilesToAnalyzeProviderTest
 {
     private const string MixedSlashesWebConfigPath1 = @"C:\Projects/DummyProj/wEB.config";
     private const string MixedSlashesWebConfigPath2 = @"C:\Projects/DummyProj/Views\Web.confiG";
-    private const string FilesToAnalyzePath = @"TestResources\FilesToAnalyze\FilesToAnalyze.txt";
-    private const string InvalidFilesToAnalyzePath = @"TestResources\FilesToAnalyze\FilesToAnalyzeWithInvalidValues.txt";
+    private const string FilesToAnalyzePath = "TestResources/FilesToAnalyze/FilesToAnalyze.txt";
+    private const string InvalidFilesToAnalyzePath = "TestResources/FilesToAnalyze/FilesToAnalyzeWithInvalidValues.txt";
 
     public TestContext TestContext { get; set; }
 
@@ -81,7 +81,7 @@ public class FilesToAnalyzeProviderTest
     [TestMethod]
     public void EmptyFile_FindFiles_ReturnsEmptyEnumerable()
     {
-        var sut = new FilesToAnalyzeProvider(@"TestResources\FilesToAnalyze\EmptyFilesToAnalyze.txt");
+        var sut = new FilesToAnalyzeProvider("TestResources/FilesToAnalyze/EmptyFilesToAnalyze.txt");
 
         var results = sut.FindFiles(new Regex(".*"), false);
         results.Should().BeEmpty();

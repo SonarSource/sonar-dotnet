@@ -635,6 +635,7 @@ public class VerifierTest
         DummyCS.AddPaths("Nonexistent.cs").Invoking(x => x.Verify()).Should().Throw<FileNotFoundException>("This file should not exist in TestCases directory.");
         DummyCS.AddPaths("Verifier.BasePathAssertFails.cs").Invoking(x => x.Verify()).Should().Throw<DiagnosticVerifierException>("File should be found in TestCases directory.");
         DummyCS.WithBasePath("Verifier").AddPaths("Verifier.BasePath.cs").Invoking(x => x.Verify()).Should().NotThrow();
+        DummyCS.WithBasePath(@"Verifier\").AddPaths("Verifier.BasePath.cs").Invoking(x => x.Verify()).Should().NotThrow();
     }
 
     [TestMethod]

@@ -26,12 +26,12 @@ namespace SonarAnalyzer.Test.Rules;
 [TestClass]
 public class MetricsAnalyzerTest
 {
-    private const string BasePath = @"Utilities\MetricsAnalyzer\";
     private const string AllMetricsFileName = "AllMetrics.cs";
     private const string RazorFileName = "Razor.razor";
     private const string CsHtmlFileName = "Razor.cshtml";
     private const string CSharpLatestFileName = "Metrics.Latest.cs";
     private const string ImportsRazorFileName = "_Imports.razor";
+    private static readonly string BasePath = Path.Combine("Utilities", "MetricsAnalyzer");
 
     public TestContext TestContext { get; set; }
 
@@ -139,10 +139,10 @@ public class MetricsAnalyzerTest
     [TestMethod]
     public void VerifyMetrics_FilesDifferingOnlyByCase_NotMerged() =>
         new VerifierBuilder()
-            .AddAnalyzer(() => new TestMetricsAnalyzer(BasePath + TestContext.TestName, false))
+            .AddAnalyzer(() => new TestMetricsAnalyzer(Path.Combine(BasePath, TestContext.TestName), false))
             .AddSnippet("class First { void M() { } }", "Foo.cs")
             .AddSnippet("class Second { } class Third { }", "foo.cs")
-            .WithProtobufPath(@$"{BasePath}{TestContext.TestName}\metrics.pb")
+            .WithProtobufPath(Path.Combine(BasePath, TestContext.TestName, "metrics.pb"))
             .VerifyUtilityAnalyzer<MetricsInfo>(x =>
                 x.OrderBy(x => x.FilePath, StringComparer.Ordinal).Should().SatisfyRespectively(
                     x =>
@@ -166,7 +166,7 @@ public class MetricsAnalyzerTest
     public void Verify_UnchangedFiles(string unchangedFileName, bool expectedProtobufIsEmpty)
     {
         var builder = CreateBuilder(false, AllMetricsFileName)
-            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, BasePath + unchangedFileName));
+            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, Path.Combine(BasePath, unchangedFileName)));
         if (expectedProtobufIsEmpty)
         {
             builder.VerifyUtilityAnalyzerProducesEmptyProtobuf();
@@ -182,13 +182,13 @@ public class MetricsAnalyzerTest
 
     private VerifierBuilder CreateBuilder(bool isTestProject, bool analyzeGeneratedCode, params string[] fileNames)
     {
-        var testRoot = BasePath + TestContext.TestName;
+        var testRoot = Path.Combine(BasePath, TestContext.TestName);
         return new VerifierBuilder()
             .AddAnalyzer(() => new TestMetricsAnalyzer(testRoot, isTestProject, analyzeGeneratedCode))
             .AddPaths(fileNames)
             .WithBasePath(BasePath)
             .WithOptions(LanguageOptions.CSharpLatest)
-            .WithProtobufPath(@$"{testRoot}\metrics.pb");
+            .WithProtobufPath(Path.Combine(testRoot, "metrics.pb"));
     }
 
     // We need to set protected properties and this class exists just to enable the analyzer without bothering with additional files with parameters

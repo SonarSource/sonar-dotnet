@@ -25,7 +25,7 @@ namespace SonarAnalyzer.Test.Rules.Utilities;
 [TestClass]
 public class TestMethodDeclarationsAnalyzerTest
 {
-    private const string BasePath = @"Utilities\MethodDeclarationsAnalyzer\";
+    private static readonly string BasePath = Path.Combine("Utilities", "MethodDeclarationsAnalyzer");
 
     public TestContext TestContext { get; set; }
 
@@ -198,7 +198,7 @@ public class TestMethodDeclarationsAnalyzerTest
             .WithBasePath(BasePath)
             .WithOptions(parseOptions)
             .AddTestReference()
-            .WithProtobufPath(@$"{GetFilePath()}\test-method-declarations.pb");
+            .WithProtobufPath(Path.Combine(GetFilePath(), "test-method-declarations.pb"));
 
     private string GetFilePath() => Path.Combine(BasePath, TestContext.TestName!);
 

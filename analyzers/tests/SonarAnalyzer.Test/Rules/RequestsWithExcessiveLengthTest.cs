@@ -94,22 +94,22 @@ public class RequestsWithExcessiveLengthTest
             .Verify();
 
     [TestMethod]
-    [DataRow(true, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\ContentLength")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\DefaultSettings")]
-    [DataRow(true, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\RequestLength")]
-    [DataRow(true, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\RequestAndContentLength")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\CornerCases")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\ValidValues")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\EmptySystemWeb")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\EmptySystemWebServer")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\SmallValues")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\InvalidConfig")]
-    [DataRow(true, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\NoSystemWeb")]
-    [DataRow(true, @"TestCases\WebConfig\RequestsWithExcessiveLength\Values\NoSystemWebServer")]
-    [DataRow(false, @"TestCases\WebConfig\RequestsWithExcessiveLength\UnexpectedContent")]
-    public void RequestsWithExcessiveLength_CS_WebConfig(bool expectIssues, string root)
+    [DataRow(true, "Values", "ContentLength")]
+    [DataRow(false, "Values", "DefaultSettings")]
+    [DataRow(true, "Values", "RequestLength")]
+    [DataRow(true, "Values", "RequestAndContentLength")]
+    [DataRow(false, "Values", "CornerCases")]
+    [DataRow(false, "Values", "ValidValues")]
+    [DataRow(false, "Values", "EmptySystemWeb")]
+    [DataRow(false, "Values", "EmptySystemWebServer")]
+    [DataRow(false, "Values", "SmallValues")]
+    [DataRow(false, "Values", "InvalidConfig")]
+    [DataRow(true, "Values", "NoSystemWeb")]
+    [DataRow(true, "Values", "NoSystemWebServer")]
+    [DataRow(false, "UnexpectedContent")]
+    public void RequestsWithExcessiveLength_CS_WebConfig(bool expectIssues, params string[] folders)
     {
-        var webConfigPath = WebConfigPath(root);
+        var webConfigPath = WebConfigPath(folders);
         var withAdditionalSourceFiles = builderCS
             .AddSnippet("// Nothing to see here")
             .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithFilesToAnalyze(TestContext, webConfigPath))
@@ -128,7 +128,7 @@ public class RequestsWithExcessiveLengthTest
     public void RequestsWithExcessiveLength_CS_WebConfig_CustomParameterValue()
     {
         // Reproducer for https://github.com/SonarSource/sonar-dotnet/issues/7867
-        var webConfigPath = WebConfigPath(@"TestCases\WebConfig\RequestsWithExcessiveLength\Values\ContentLength_Compliant"); // 83886080
+        var webConfigPath = WebConfigPath("Values", "ContentLength_Compliant"); // 83886080
         new VerifierBuilder()
             .AddAnalyzer(() => new CS.RequestsWithExcessiveLength { FileUploadSizeLimit = 83_886_080 })
             .AddReferences(AdditionalReferences())
@@ -141,10 +141,8 @@ public class RequestsWithExcessiveLengthTest
     [TestMethod]
     public void RequestsWithExcessiveLength_CS_CorruptAndNonExistingWebConfigs_ShouldNotFail()
     {
-        const string root = @"TestCases\WebConfig\RequestsWithExcessiveLength\Corrupt";
-        const string missingDirectory = @"TestCases\WebConfig\RequestsWithExcessiveLength\NonExistingDirectory";
-        var corruptFilePath = WebConfigPath(root);
-        var nonExistingFilePath = WebConfigPath(missingDirectory);
+        var corruptFilePath = WebConfigPath("Corrupt");
+        var nonExistingFilePath = WebConfigPath("NonExistingDirectory");
         builderCS
             .AddSnippet("// Nothing to see here")
             .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithFilesToAnalyze(TestContext, corruptFilePath, nonExistingFilePath))
@@ -156,8 +154,8 @@ public class RequestsWithExcessiveLengthTest
         NuGetMetadataReference.MicrosoftAspNetCoreMvcCore(TestConstants.NuGetLatestVersion)
             .Concat(NuGetMetadataReference.MicrosoftAspNetCoreMvcViewFeatures(TestConstants.NuGetLatestVersion));
 
-    private static string WebConfigPath(string rootFolder) =>
-        Path.Combine(rootFolder, "Web.config");
+    private static string WebConfigPath(params string[] folders) =>
+        Path.Combine(["TestCases", "WebConfig", "RequestsWithExcessiveLength", .. folders, "Web.config"]);
 
     private static IEnumerable<MetadataReference> OpenReadStreamReferences() =>
     [

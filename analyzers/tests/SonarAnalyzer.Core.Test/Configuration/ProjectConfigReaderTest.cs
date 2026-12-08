@@ -28,7 +28,7 @@ public class ProjectConfigReaderTest
     [TestMethod]
     public void AllPropertiesAreSet()
     {
-        var sut = CreateProjectConfigReader(@"TestResources\SonarProjectConfig\Path_Windows\SonarProjectConfig.xml");
+        var sut = CreateProjectConfigReader(ResourcePath("Path_Windows"));
 
         // this will fail if a new property is added to the class and no test case for it is added
         foreach (var property in sut.GetType().GetProperties().Where(x => x.Name != "AnalysisConfig"))
@@ -41,7 +41,7 @@ public class ProjectConfigReaderTest
     [TestMethod]
     public void WhenAllValuesAreSet_LoadsExpectedValues()
     {
-        var sut = CreateProjectConfigReader(@"TestResources\SonarProjectConfig\Path_Windows\SonarProjectConfig.xml");
+        var sut = CreateProjectConfigReader(ResourcePath("Path_Windows"));
 
         sut.AnalysisConfigPath.Should().Be(@"c:\foo\bar\.sonarqube\conf\SonarQubeAnalysisConfig.xml");
         sut.ProjectPath.Should().Be(@"C:\foo\bar\AwesomeBankWeb.CSharp\AwesomeBankWeb.CSharp.csproj");
@@ -56,12 +56,12 @@ public class ProjectConfigReaderTest
     [DataRow("Path_Unix", @"/home/user/.sonarqube/conf/0/FilesToAnalyze.txt")]
     [DataRow("Path_Windows", @"c:\foo\bar\.sonarqube\conf\0\FilesToAnalyze.txt")]
     public void WithVariousPathFormats_ReturnsValueAsIs(string project, string expectedFilesToAnalyzePath) =>
-        CreateProjectConfigReader($@"TestResources\SonarProjectConfig\{project}\SonarProjectConfig.xml").FilesToAnalyzePath.Should().Be(expectedFilesToAnalyzePath);
+        CreateProjectConfigReader(ResourcePath(project)).FilesToAnalyzePath.Should().Be(expectedFilesToAnalyzePath);
 
     [TestMethod]
     public void WhenHasMissingFilesToAnalyzePath_ReturnsCorrectValue()
     {
-        var sut = CreateProjectConfigReader(@"TestResources\SonarProjectConfig\MissingFilesToAnalyzePath\SonarProjectConfig.xml");
+        var sut = CreateProjectConfigReader(ResourcePath("MissingFilesToAnalyzePath"));
 
         sut.AnalysisConfigPath.Should().Be(@"c:\foo\bar\.sonarqube\conf\SonarQubeAnalysisConfig.xml");
         sut.ProjectPath.Should().Be(@"C:\foo\bar\AwesomeBankWeb.CSharp\AwesomeBankWeb.CSharp.csproj");
@@ -72,7 +72,7 @@ public class ProjectConfigReaderTest
 
     [TestMethod]
     public void WhenHasUnexpectedProjectType_FallsBackToProduct() =>
-        CreateProjectConfigReader(@"TestResources\SonarProjectConfig\UnexpectedProjectTypeValue\SonarProjectConfig.xml").ProjectType.Should().Be(ProjectType.Product);
+        CreateProjectConfigReader(ResourcePath("UnexpectedProjectTypeValue")).ProjectType.Should().Be(ProjectType.Product);
 
     [TestMethod]
     [DataRow("MissingAnalysisConfigPath")]
@@ -81,14 +81,14 @@ public class ProjectConfigReaderTest
     [DataRow("MissingProjectType")]
     [DataRow("MissingTargetFramework")]
     public void WhenHasMissingValues_FilesToAnalyzePath_ReturnsCorrectValue(string folder) =>
-        CreateProjectConfigReader($@"TestResources\SonarProjectConfig\{folder}\SonarProjectConfig.xml").FilesToAnalyzePath.Should().Be(@"c:\foo\bar\.sonarqube\conf\0\FilesToAnalyze.txt");
+        CreateProjectConfigReader(ResourcePath(folder)).FilesToAnalyzePath.Should().Be(@"c:\foo\bar\.sonarqube\conf\0\FilesToAnalyze.txt");
 
     [TestMethod]
     [DataRow("Invalid_DifferentClassName")]
     [DataRow("Invalid_DifferentNamespace")]
     [DataRow("Invalid_Xml")]
     public void WhenInvalid_FilesToReturnPath_ThrowsException(string folder) =>
-        Assert.Throws<InvalidOperationException>(() => CreateProjectConfigReader($@"TestResources\SonarProjectConfig\{folder}\SonarProjectConfig.xml"))
+        Assert.Throws<InvalidOperationException>(() => CreateProjectConfigReader(ResourcePath(folder)))
             .Message.Should().Be("sonarProjectConfig could not be parsed.");
 
     [TestMethod]
@@ -96,7 +96,7 @@ public class ProjectConfigReaderTest
     {
         var config = SourceText.From("""
             <SonarProjectConfig xmlns="http://www.sonarsource.com/msbuild/analyzer/2021/1">
-                <FilesToAnalyzePath>TestResources\FilesToAnalyze\FilesToAnalyze.txt</FilesToAnalyzePath>
+                <FilesToAnalyzePath>TestResources/FilesToAnalyze/FilesToAnalyze.txt</FilesToAnalyzePath>
             </SonarProjectConfig>
             """);
         var files = new ProjectConfigReader(config).FilesToAnalyze.FindFiles("web.config", false);
@@ -111,6 +111,9 @@ public class ProjectConfigReaderTest
         var sut = CreateProjectConfigReader(path);
         sut.AnalysisConfig.Should().NotBeNull();
     }
+
+    private static string ResourcePath(string folder) =>
+        Path.Combine("TestResources", "SonarProjectConfig", folder, "SonarProjectConfig.xml");
 
     private static ProjectConfigReader CreateProjectConfigReader(string relativePath) =>
         new(SourceText.From(File.ReadAllText(relativePath)));

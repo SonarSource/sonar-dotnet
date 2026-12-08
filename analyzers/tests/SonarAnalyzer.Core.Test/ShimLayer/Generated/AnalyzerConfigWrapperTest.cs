@@ -15,6 +15,8 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using System.IO;
+
 namespace SonarAnalyzer.Core.Test.ShimLayer.Generated;
 
 [TestClass]
@@ -22,5 +24,5 @@ public class AnalyzerConfigWrapperTest
 {
     [TestMethod]
     public void StaticMethod() =>
-        AnalyzerConfigWrapper.Parse("root = true", @"C:\Project\.editorconfig").Should().NotBeNull();
+        AnalyzerConfigWrapper.Parse("root = true", Path.GetFullPath(".editorconfig")).Should().NotBeNull();
 }

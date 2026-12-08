@@ -15,6 +15,8 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using System.IO;
+using System.Runtime.InteropServices;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.CodeAnalysis.VisualBasic;
@@ -26,19 +28,20 @@ namespace SonarAnalyzer.Test.Rules.Utilities;
 [TestClass]
 public class UtilityAnalyzerBaseTest
 {
-    private const string DefaultSonarProjectConfig = @"TestResources\SonarProjectConfig\Path_Windows\SonarProjectConfig.xml";
+    private static readonly string DefaultSonarProjectConfig = Path.Combine("TestResources", "SonarProjectConfig", RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "Path_Windows" : "Path_Unix", "SonarProjectConfig.xml");
+    private static readonly string OutputRoot = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? @"C:\foo\bar\.sonarqube\out\0" : "/home/user/.sonarqube/out/0";
 
     public TestContext TestContext { get; set; }
 
     [TestMethod]
-    [DataRow(LanguageNames.CSharp, DefaultSonarProjectConfig, @"C:\foo\bar\.sonarqube\out\0\output-cs")]
-    [DataRow(LanguageNames.VisualBasic, DefaultSonarProjectConfig, @"C:\foo\bar\.sonarqube\out\0\output-vbnet")]
-    public void ReadConfig_OutPath(string language, string additionalPath, string expectedOutPath)
+    [DataRow(LanguageNames.CSharp, "output-cs")]
+    [DataRow(LanguageNames.VisualBasic, "output-vbnet")]
+    public void ReadConfig_OutPath(string language, string expectedOutputFile)
     {
         // We do not test what is read from the SonarLint file, but we need it
-        var utilityAnalyzer = new TestUtilityAnalyzer(language, @"TestResources\SonarLintXml\All_properties_cs\SonarLint.xml", additionalPath);
+        var utilityAnalyzer = new TestUtilityAnalyzer(language, Path.Combine("TestResources", "SonarLintXml", "All_properties_cs", "SonarLint.xml"), DefaultSonarProjectConfig);
 
-        utilityAnalyzer.Parameters.OutPath.Should().Be(expectedOutPath);
+        utilityAnalyzer.Parameters.OutPath.Should().Be(Path.Combine(OutputRoot, expectedOutputFile));
         utilityAnalyzer.Parameters.IsAnalyzerEnabled.Should().BeTrue();
     }
 

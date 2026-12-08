@@ -87,8 +87,8 @@ public class WildcardPatternMatcherTest
     [DataRow("**/*razor*ide.g.cs", "C:\\Something\\SomeFile.razor.-6NXeWT5Akt4vxdz.ide.g.cs", true)] // Design time razor auto-generated files
     public void IsMatch_MatchesPatternsAsExpected(string pattern, string input, bool expectedResult)
     {
-        // The test cases are copied from the plugin-api and the directory separators need replacing as Roslyn will not give us the paths with '/'.
-        input = input.Replace("/", Path.DirectorySeparatorChar.ToString());
+        // The test cases are copied from the plugin-api and use both separator styles; Roslyn provides platform-native paths.
+        input = input.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
 
         WildcardPatternMatcher.IsMatch(pattern, input, false).Should().Be(expectedResult);
     }

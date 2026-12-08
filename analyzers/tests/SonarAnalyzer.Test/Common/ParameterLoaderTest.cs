@@ -32,7 +32,7 @@ public class ParameterLoaderTest
     [DataRow("path//SonarLint.xmla")] // different extension
     public void SetParameterValues_WithInvalidSonarLintPath_DoesNotPopulateParameters(string filePath)
     {
-        var compilation = CreateCompilationWithOption(filePath, SourceText.From(File.ReadAllText(@"TestResources\SonarLintXml\All_properties_cs\SonarLint.xml")));
+        var compilation = CreateCompilationWithOption(filePath, SourceText.From(File.ReadAllText("TestResources/SonarLintXml/All_properties_cs/SonarLint.xml")));
         var analyzer = new ExpressionComplexity(); // Cannot use mock because we use reflection to find properties.
 
         ParameterLoader.SetParameterValues(analyzer, compilation.SonarLintXml());
@@ -44,7 +44,7 @@ public class ParameterLoaderTest
     [DataRow(@"a\SonarLint.xml")]
     public void SetParameterValues_WithValidSonarLintPath_PopulatesProperties(string filePath)
     {
-        var compilation = CreateCompilationWithOption(filePath, SourceText.From(File.ReadAllText(@"TestResources\SonarLintXml\All_properties_cs\SonarLint.xml")));
+        var compilation = CreateCompilationWithOption(filePath, SourceText.From(File.ReadAllText("TestResources/SonarLintXml/All_properties_cs/SonarLint.xml")));
         var analyzer = new ExpressionComplexity(); // Cannot use mock because we use reflection to find properties.
 
         ParameterLoader.SetParameterValues(analyzer, compilation.SonarLintXml());

@@ -28,7 +28,7 @@ public static class TestFiles
         var directoryName = root.Length + context.TestName.Length + fileName.Length > 250   // 260 can throw PathTooLongException
             ? $"TooLongTestName.{RootSubdirectoryCount()}"
             : context.TestName;
-        var path = Path.Combine(root, directoryName, fileName);
+        var path = Path.Combine(root, directoryName, fileName.Replace('\\', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         return path;
 
@@ -43,6 +43,7 @@ public static class TestFiles
         return path;
     }
 
+    // Handles paths in the running OS's path format only ('/' on unix and '/','\\' on windows).
     public static string GetRelativePath(string relativeTo, string path)
     {
         var itemPath = Path.GetFullPath(path);

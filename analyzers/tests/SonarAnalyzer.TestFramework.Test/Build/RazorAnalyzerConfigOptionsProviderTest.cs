@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using System.IO;
 using Microsoft.CodeAnalysis.CSharp;
 
 namespace SonarAnalyzer.TestFramework.Test.Build;
@@ -22,8 +23,8 @@ namespace SonarAnalyzer.TestFramework.Test.Build;
 [TestClass]
 public class RazorAnalyzerConfigOptionsProviderTest
 {
-    private const string RootPath = "C:/Users/Johnny/source/repos/WebApplication";
     private const string TargetPathKey = "build_metadata.AdditionalFiles.TargetPath";
+    private static readonly string RootPath = Path.Combine(Path.GetPathRoot(Environment.CurrentDirectory), "Users", "Johnny", "source", "repos", "WebApplication");
 
     public TestContext TestContext { get; set; }
 
@@ -32,19 +33,25 @@ public class RazorAnalyzerConfigOptionsProviderTest
         FluentActions.Invoking(() => new RazorAnalyzerConfigOptionsProvider(null)).Should().Throw<ArgumentNullException>().Which.ParamName.Should().Be("rootPath");
 
     [TestMethod]
+    [OSCondition(OperatingSystems.Windows)]
     [DataRow("C:/Users/Johnny/source/repos/WebApplication/Component.razor", "Q29tcG9uZW50LnJhem9y")]
     [DataRow("C:/Users/Johnny/source/repos/WebApplication/Folder/Child.razor", "Rm9sZGVyXENoaWxkLnJhem9y")]
     [DataRow("C:/Users/Johnny/source/repos/Parent.razor", "Li5cUGFyZW50LnJhem9y")]
-    public void GetOptions_AdditionalFile(string razorFile, string expectedTargetPath)
-    {
-        new RazorAnalyzerConfigOptionsProvider(RootPath).GetOptions(new AnalyzerAdditionalFile(razorFile)).TryGetValue(TargetPathKey, out var value).Should().BeTrue();
-        value.Should().Be(expectedTargetPath);
-    }
+    public void GetOptions_AdditionalFile_Windows(string razorFile, string expectedTargetPath) =>
+        AssertAdditionalFileTargetPath(razorFile, expectedTargetPath);
+
+    [TestMethod]
+    [OSCondition(OperatingSystems.Linux)] // Note the base64 encodings are slightly different than the above
+    [DataRow("/Users/Johnny/source/repos/WebApplication/Component.razor", "Q29tcG9uZW50LnJhem9y")]
+    [DataRow("/Users/Johnny/source/repos/WebApplication/Folder/Child.razor", "Rm9sZGVyL0NoaWxkLnJhem9y")]
+    [DataRow("/Users/Johnny/source/repos/Parent.razor", "Li4vUGFyZW50LnJhem9y")]
+    public void GetOptions_AdditionalFile_Unix(string razorFile, string expectedTargetPath) =>
+        AssertAdditionalFileTargetPath(razorFile, expectedTargetPath);
 
     [TestMethod]
     public void GetOptions_AdditionalFile_UnknownKey()
     {
-        new RazorAnalyzerConfigOptionsProvider(RootPath).GetOptions(new AnalyzerAdditionalFile($"{RootPath}/Component.razor")).TryGetValue("build_property.RootNamespace", out var value).Should().BeFalse();
+        new RazorAnalyzerConfigOptionsProvider(RootPath).GetOptions(new AnalyzerAdditionalFile(Path.Combine(RootPath, "Component.razor"))).TryGetValue("build_property.RootNamespace", out var value).Should().BeFalse();
         value.Should().BeNull();
     }
 
@@ -60,5 +67,12 @@ public class RazorAnalyzerConfigOptionsProviderTest
     {
         new RazorAnalyzerConfigOptionsProvider(RootPath).GetOptions(CSharpSyntaxTree.ParseText("class Sample { }", cancellationToken: TestContext.CancellationToken)).TryGetValue(TargetPathKey, out var value).Should().BeFalse();
         value.Should().BeNull();
+    }
+
+    private static void AssertAdditionalFileTargetPath(string razorFile, string expectedTargetPath)
+    {
+        var rootPath = Path.Combine(Path.GetPathRoot(razorFile), "Users", "Johnny", "source", "repos", "WebApplication");
+        new RazorAnalyzerConfigOptionsProvider(rootPath).GetOptions(new AnalyzerAdditionalFile(razorFile)).TryGetValue(TargetPathKey, out var value).Should().BeTrue();
+        value.Should().Be(expectedTargetPath);
     }
 }

@@ -86,19 +86,19 @@ namespace SonarAnalyzer.Test.Rules
                 .VerifyNoIssues();
 
         [TestMethod]
-        [DataRow(true, @"TestCases\WebConfig\DatabasePasswordsShouldBeSecure\Values")]
-        [DataRow(false, @"TestCases\WebConfig\DatabasePasswordsShouldBeSecure\UnexpectedContent")]
-        public void DatabasePasswordsShouldBeSecure_CS_WebConfig(bool expectIssues, string root)
+        [DataRow(true, "Values")]
+        [DataRow(false, "UnexpectedContent")]
+        public void DatabasePasswordsShouldBeSecure_CS_WebConfig(bool expectIssues, string folder)
         {
-            var webConfigPath = GetWebConfigPath(root);
+            var webConfigPath = WebConfigPath(folder);
             VerifyAdditionalFiles(expectIssues, webConfigPath);
         }
 
         [TestMethod]
         public void DatabasePasswordsShouldBeSecure_CS_ExternalConnection()
         {
-            var root = @"TestCases\WebConfig\DatabasePasswordsShouldBeSecure\ExternalConfig";
-            var webConfigPath = GetWebConfigPath(root);
+            var root = Path.Combine("TestCases", "WebConfig", "DatabasePasswordsShouldBeSecure", "ExternalConfig");
+            var webConfigPath = WebConfigPath("ExternalConfig");
             var externalConfigPath = Path.Combine(root, "external.config");
             VerifyAdditionalFiles(false, webConfigPath, externalConfigPath);
         }
@@ -106,42 +106,40 @@ namespace SonarAnalyzer.Test.Rules
         [TestMethod]
         public void DatabasePasswordsShouldBeSecure_CS_CorruptAndNonExistingWebConfigs_ShouldNotFail()
         {
-            var root = @"TestCases\WebConfig\DatabasePasswordsShouldBeSecure\Corrupt";
-            var missingDirectory = @"TestCases\WebConfig\DatabasePasswordsShouldBeSecure\NonExistingDirectory";
-            var corruptFilePath = GetWebConfigPath(root);
-            var nonExistentFilePath = GetWebConfigPath(missingDirectory);
+            var corruptFilePath = WebConfigPath("Corrupt");
+            var nonExistentFilePath = WebConfigPath("NonExistingDirectory");
             VerifyAdditionalFiles(false, corruptFilePath, nonExistentFilePath);
         }
 
         [TestMethod]
-        [DataRow(true, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\Values")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\ArrayInside")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\EmptyArray")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\EmptyFile")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\WrongStructure")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\ConnectionStringComment")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\ValueKind")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\PropertyKinds")]
-        [DataRow(false, @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\UnexpectedContent\Null")]
-        public void DatabasePasswordsShouldBeSecure_CS_AppSettings(bool expectIssues, string root)
+        [DataRow(true, "Values")]
+        [DataRow(false, "UnexpectedContent", "ArrayInside")]
+        [DataRow(false, "UnexpectedContent", "EmptyArray")]
+        [DataRow(false, "UnexpectedContent", "EmptyFile")]
+        [DataRow(false, "UnexpectedContent", "WrongStructure")]
+        [DataRow(false, "UnexpectedContent", "ConnectionStringComment")]
+        [DataRow(false, "UnexpectedContent", "ValueKind")]
+        [DataRow(false, "UnexpectedContent", "PropertyKinds")]
+        [DataRow(false, "UnexpectedContent", "Null")]
+        public void DatabasePasswordsShouldBeSecure_CS_AppSettings(bool expectIssues, params string[] folders)
         {
-            var appSettingsPath = GetAppSettingsPath(root);
+            var appSettingsPath = AppSettingsPath(folders);
             VerifyAdditionalFiles(expectIssues, appSettingsPath);
         }
 
         [TestMethod]
         public void DatabasePasswordsShouldBeSecure_CS_CorruptAndNonExistingAppSettings_ShouldNotFail()
         {
-            var root = @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\Corrupt";
-            var missingDirectory = @"TestCases\AppSettings\DatabasePasswordsShouldBeSecure\NonExistingDirectory";
-            var corruptFilePath = GetAppSettingsPath(root);
-            var nonExistentFilePath = GetAppSettingsPath(missingDirectory);
+            var corruptFilePath = AppSettingsPath("Corrupt");
+            var nonExistentFilePath = AppSettingsPath("NonExistingDirectory");
             VerifyAdditionalFiles(false, corruptFilePath, nonExistentFilePath);
         }
 
-        private static string GetWebConfigPath(string rootFolder) => Path.Combine(rootFolder, "Web.config");
+        private static string WebConfigPath(string folder) =>
+            Path.Combine("TestCases", "WebConfig", "DatabasePasswordsShouldBeSecure", folder, "Web.config");
 
-        private static string GetAppSettingsPath(string rootFolder) => Path.Combine(rootFolder, "appsettings.json");
+        private static string AppSettingsPath(params string[] folders) =>
+            Path.Combine(["TestCases", "AppSettings", "DatabasePasswordsShouldBeSecure", .. folders, "appsettings.json"]);
 
         private void VerifyAdditionalFiles(bool expectIssues, string additionalSourceFile, params string[] additionalFilesToAnalyze)
         {

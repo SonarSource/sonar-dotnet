@@ -256,10 +256,10 @@ internal class Verifier
     }
 
     private string TestCaseDirectory() =>
-        Path.GetFullPath(builder.BasePath is null ? TestCases : Path.Combine(TestCases, builder.BasePath));
+        Path.GetFullPath(builder.BasePath is null ? TestCases : Path.Combine(TestCases, builder.BasePath.Replace('\\', Path.DirectorySeparatorChar)));
 
     private string TestCasePath(string fileName) =>
-        Path.Combine(TestCaseDirectory(), fileName);
+        Path.Combine(TestCaseDirectory(), fileName.Replace('\\', Path.DirectorySeparatorChar));
 
     private void ValidateSingleAnalyzer(string propertyName)
     {

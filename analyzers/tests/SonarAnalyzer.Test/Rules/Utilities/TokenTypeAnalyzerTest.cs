@@ -27,7 +27,7 @@ namespace SonarAnalyzer.Test.Rules;
 [TestClass]
 public partial class TokenTypeAnalyzerTest
 {
-    private const string BasePath = @"Utilities\TokenTypeAnalyzer\";
+    private static readonly string BasePath = Path.Combine("Utilities", "TokenTypeAnalyzer");
 
     public TestContext TestContext { get; set; }
 
@@ -137,7 +137,7 @@ public partial class TokenTypeAnalyzerTest
     public void Verify_UnchangedFiles(string unchangedFileName, bool expectedProtobufIsEmpty)
     {
         var builder = CreateBuilder(ProjectType.Product, "Tokens.cs")
-            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, BasePath + unchangedFileName));
+            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, Path.Combine(BasePath, unchangedFileName)));
         if (expectedProtobufIsEmpty)
         {
             builder.VerifyUtilityAnalyzerProducesEmptyProtobuf();
@@ -161,7 +161,7 @@ public partial class TokenTypeAnalyzerTest
 
     private VerifierBuilder CreateBuilder(ProjectType projectType, string fileName)
     {
-        var testRoot = BasePath + TestContext.TestName;
+        var testRoot = Path.Combine(BasePath, TestContext.TestName);
         var language = AnalyzerLanguage.FromPath(fileName);
         UtilityAnalyzerBase analyzer = language.LanguageName switch
         {
@@ -174,7 +174,7 @@ public partial class TokenTypeAnalyzerTest
             .AddPaths(fileName)
             .WithBasePath(BasePath)
             .WithOptions(LanguageOptions.Latest(language))
-            .WithProtobufPath(@$"{testRoot}\token-type.pb");
+            .WithProtobufPath(Path.Combine(testRoot, "token-type.pb"));
     }
 
     // We need to set protected properties and this class exists just to enable the analyzer without bothering with additional files with parameters

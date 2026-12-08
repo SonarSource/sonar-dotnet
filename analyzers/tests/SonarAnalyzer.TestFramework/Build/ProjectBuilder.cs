@@ -70,10 +70,10 @@ public readonly struct ProjectBuilder
         paths.Aggregate(this, (projectBuilder, path) => projectBuilder.AddAdditionalDocument(path));
 
     public ProjectBuilder AddDocument(string path) =>
-        AddDocument(project, GetTestCaseFileRelativePath(path), File.ReadAllText(path, Encoding.UTF8));
+        AddDocument(project, GetTestCaseFileRelativePath(NormalizePath(path)), File.ReadAllText(NormalizePath(path), Encoding.UTF8));
 
     public ProjectBuilder AddAdditionalDocument(string path) =>
-        AddAdditionalDocument(project, GetTestCaseFileRelativePath(path), File.ReadAllText(path, Encoding.UTF8));
+        AddAdditionalDocument(project, GetTestCaseFileRelativePath(NormalizePath(path)), File.ReadAllText(NormalizePath(path), Encoding.UTF8));
 
     public ProjectBuilder AddSnippets(params string[] snippets) =>
         snippets.Aggregate(this, (current, snippet) => current.AddSnippet(snippet));
@@ -128,6 +128,9 @@ public readonly struct ProjectBuilder
 
     public ProjectBuilder AddAnalyzerConfigDocument(string editorConfigPath, string content) =>
         FromProject(project.AddAnalyzerConfigDocument(editorConfigPath, SourceText.From(content), filePath: editorConfigPath).Project);
+
+    private static string NormalizePath(string path) =>
+        path?.Replace('\\', Path.DirectorySeparatorChar);
 }
 
 public record Snippet(string Content, string FileName);

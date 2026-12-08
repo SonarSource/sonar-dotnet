@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using System.IO;
 using SonarAnalyzer.Core.Metrics;
 using SonarAnalyzer.CSharp.Metrics;
 using SonarAnalyzer.VisualBasic.Metrics;
@@ -519,17 +520,17 @@ public class MetricsTest
     [TestMethod]
     public void CognitiveComplexity()
     {
-        var csharpText = System.IO.File.ReadAllText(@"TestCases\CognitiveComplexity.cs");
+        var csharpText = File.ReadAllText(Path.Combine("TestCases", "CognitiveComplexity.cs"));
         CognitiveComplexity(AnalyzerLanguage.CSharp, csharpText).Should().Be(109);
 
-        var csharpLatestText = System.IO.File.ReadAllText(@"TestCases\CognitiveComplexity.Latest.cs");
+        var csharpLatestText = File.ReadAllText(Path.Combine("TestCases", "CognitiveComplexity.Latest.cs"));
         var csharpLatestCompilation = SolutionBuilder.Create().AddProject(AnalyzerLanguage.CSharp, OutputKind.ConsoleApplication)
             .AddSnippet(csharpLatestText)
             .GetCompilation();
         var csharpLatestTree = csharpLatestCompilation.SyntaxTrees.Single();
         new CSharpMetrics(csharpLatestTree, csharpLatestCompilation.GetSemanticModel(csharpLatestTree)).CognitiveComplexity.Should().Be(97);
 
-        var visualBasicCode = System.IO.File.ReadAllText(@"TestCases\CognitiveComplexity.vb");
+        var visualBasicCode = File.ReadAllText(Path.Combine("TestCases", "CognitiveComplexity.vb"));
         CognitiveComplexity(AnalyzerLanguage.VisualBasic, visualBasicCode).Should().Be(122);
     }
 

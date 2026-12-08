@@ -27,7 +27,7 @@ namespace SonarAnalyzer.Test.Rules;
 [TestClass]
 public class SymbolReferenceAnalyzerTest
 {
-    private const string BasePath = @"Utilities\SymbolReferenceAnalyzer\";
+    private static readonly string BasePath = Path.Combine("Utilities", "SymbolReferenceAnalyzer");
 
     public TestContext TestContext { get; set; }
 
@@ -141,7 +141,7 @@ public class SymbolReferenceAnalyzerTest
         builder.VerifyUtilityAnalyzer<SymbolReferenceInfo>(x => x.OrderBy(x => x.FilePath).Should().SatisfyRespectively(
             p1 =>
             {
-                p1.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\Method_Partial1.cs");
+                p1.FilePath.Should().Be(Path.Combine(BasePath, "Method_Partial1.cs"));
                 p1.Reference.Should().HaveCount(7, because: "a class, 5 partial methods, and a referencing method are declared");
 
                 var unimplementedReference = p1.Reference[1];
@@ -166,7 +166,7 @@ public class SymbolReferenceAnalyzerTest
             },
             p2 =>
             {
-                p2.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\Method_Partial2.cs");
+                p2.FilePath.Should().Be(Path.Combine(BasePath, "Method_Partial2.cs"));
                 p2.Reference.Should().HaveCount(4, because: "a class, 2 partial methods, and a referencing method are declared");
 
                 var implemented1Reference = p2.Reference[1];
@@ -234,7 +234,7 @@ public class SymbolReferenceAnalyzerTest
         builder.VerifyUtilityAnalyzer<SymbolReferenceInfo>(x => x.OrderBy(x => x.FilePath).Should().SatisfyRespectively(
             p1 =>
             {
-                p1.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\Property_Partial1.cs");
+                p1.FilePath.Should().Be(Path.Combine(BasePath, "Property_Partial1.cs"));
                 p1.Reference.Should().HaveCount(5, because: "a class, three properties, and a method are declared");
                 var secondReference = p1.Reference[1];
                 secondReference.Declaration.StartLine.Should().Be(5, because: "the property is declared here");
@@ -250,7 +250,7 @@ public class SymbolReferenceAnalyzerTest
             },
             p2 =>
             {
-                p2.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\Property_Partial2.cs");
+                p2.FilePath.Should().Be(Path.Combine(BasePath, "Property_Partial2.cs"));
                 p2.Reference.Should().HaveCount(3, because: "a class, a property, and a method are declared");
                 var secondReference = p2.Reference[1];
                 secondReference.Declaration.StartLine.Should().Be(5, because: "the property is declared here");
@@ -268,13 +268,13 @@ public class SymbolReferenceAnalyzerTest
                     .Should().SatisfyRespectively(
                     x =>
                     {
-                        x.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\PartialConstructor.cs");
+                        x.FilePath.Should().Be(Path.Combine(BasePath, "PartialConstructor.cs"));
                         VerifyReferences(x.Reference, 2, 1);
                         VerifyReferences(x.Reference, 2, 3);
                     },
                     x =>
                     {
-                        x.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\PartialConstructor.Partial.cs");
+                        x.FilePath.Should().Be(Path.Combine(BasePath, "PartialConstructor.Partial.cs"));
                         VerifyReferences(x.Reference, 3, 1);
                         VerifyReferences(x.Reference, 3, 8);
                         VerifyReferences(x.Reference, 3, 10, 11);
@@ -290,14 +290,14 @@ public class SymbolReferenceAnalyzerTest
                 .Should().SatisfyRespectively(
                 x =>
                 {
-                    x.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\PartialEvent.cs");
+                    x.FilePath.Should().Be(Path.Combine(BasePath, "PartialEvent.cs"));
                     VerifyReferences(x.Reference, 6, 3);
                     VerifyReferences(x.Reference, 6, 5);
                     VerifyReferences(x.Reference, 6, 6);
                 },
                 x =>
                 {
-                    x.FilePath.Should().Be(@"Utilities\SymbolReferenceAnalyzer\PartialEvent.Partial.cs");
+                    x.FilePath.Should().Be(Path.Combine(BasePath, "PartialEvent.Partial.cs"));
                     VerifyReferences(x.Reference, 2, 3);
                     VerifyReferences(x.Reference, 2, 7);
                 }));
@@ -335,7 +335,7 @@ public class SymbolReferenceAnalyzerTest
     [DataRow("SomethingElse.cs", false)]
     public void Verify_UnchangedFiles(string unchangedFileName, bool expectedProtobufIsEmpty)
     {
-        var builder = CreateBuilder(ProjectType.Product, "Method.cs").WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, BasePath + unchangedFileName));
+        var builder = CreateBuilder(ProjectType.Product, "Method.cs").WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfigWithUnchangedFiles(TestContext, Path.Combine(BasePath, unchangedFileName)));
         if (expectedProtobufIsEmpty)
         {
             builder.VerifyUtilityAnalyzerProducesEmptyProtobuf();
@@ -455,7 +455,7 @@ public class SymbolReferenceAnalyzerTest
 
     private VerifierBuilder CreateBuilder(ProjectType projectType, params string[] fileNames)
     {
-        var testRoot = BasePath + TestContext.TestName;
+        var testRoot = Path.Combine(BasePath, TestContext.TestName);
         var language = AnalyzerLanguage.FromPath(fileNames[0]);
         UtilityAnalyzerBase analyzer = language.LanguageName switch
         {
@@ -468,7 +468,7 @@ public class SymbolReferenceAnalyzerTest
             .AddPaths(fileNames)
             .WithBasePath(BasePath)
             .WithOptions(LanguageOptions.Latest(language))
-            .WithProtobufPath(@$"{testRoot}\symrefs.pb");
+            .WithProtobufPath(Path.Combine(testRoot, "symrefs.pb"));
     }
 
     private static void VerifyReferences(IReadOnlyList<SymbolReferenceInfo.Types.SymbolReference> references,

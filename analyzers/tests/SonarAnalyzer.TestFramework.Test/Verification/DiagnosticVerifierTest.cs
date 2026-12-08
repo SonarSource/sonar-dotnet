@@ -15,6 +15,7 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
+using System.IO;
 using Microsoft.CodeAnalysis.VisualBasic;
 using SonarAnalyzer.TestFramework.Verification;
 using CS = SonarAnalyzer.CSharp.Rules;
@@ -342,7 +343,8 @@ public class DiagnosticVerifierTest
                   Line 3: Missing expected issue ID MyId0
                   Line 5: Missing expected issue
                   Line 6 Secondary location: Missing expected issue ID MyId1
-                """);
+                """
+            .Replace('\\', Path.DirectorySeparatorChar));
 
     [TestMethod]
     public void ProjectLevelIssues_CorrectLocation_WrongMessage()

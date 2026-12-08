@@ -33,7 +33,7 @@ public class ProjectBuilderTest
     public void AddDocument_NoTestCases_Throws() =>
         EmptyCS.Invoking(x => x.AddDocument("FileOutsideExpectedDirectory.cs")).Should()
             .Throw<ArgumentException>()
-            .WithMessage(@"path must contain 'TestCases\'*")
+            .WithMessage($"path must contain 'TestCases{Path.DirectorySeparatorChar}'*")
             .Which.ParamName.Should().Be("path");
 
     [TestMethod]
