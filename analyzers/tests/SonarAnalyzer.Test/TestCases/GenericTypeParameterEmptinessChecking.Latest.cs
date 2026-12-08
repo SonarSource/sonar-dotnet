@@ -19,6 +19,12 @@ bool NotNullWithNullableType<T>(Func<T?> arg) where T : notnull
     return t == null; // Noncompliant - FP
 }
 
+bool EnumConstraint<T>(T value) where T : Enum => value == null; // Noncompliant, T can be any enum, e.g. DayOfWeek
+
+bool TransitiveEnumConstraint<T, U>(T value) where T : U where U : Enum => value == null; // Noncompliant
+
+bool TransitiveDelegateConstraint<T, U>(T value) where T : U where U : Delegate => value == null; // Compliant, T is a reference type
+
 public record Record<T>
 {
     public bool Mx(List<T> t)

@@ -65,5 +65,35 @@ namespace Tests.Diagnostics
             {
             }
         }
+        public void M6<T, U>(T t) where T : U where U : A // NET-5272
+        {
+            if (t == null)
+            {
+            }
+        }
+        public void M7<T, U, V>(T t) where T : U where U : V where V : A // NET-5272
+        {
+            if (t == null)
+            {
+            }
+        }
+        public void M8<T, U>(T t) where T : U where U : class // T can still be a struct, e.g. M8<int, object>
+        {
+            if (object.Equals(t, default(T))) // Fixed
+            {
+            }
+        }
+        public void M9<T, U>(T t) where T : U where U : Interface
+        {
+            if (object.Equals(t, default(T))) // Fixed
+            {
+            }
+        }
+        public void M10<T, U>(T t) where T : U where U : C // Error [CS0246] - unknown type
+        {
+            if (t == null)
+            {
+            }
+        }
     }
 }
