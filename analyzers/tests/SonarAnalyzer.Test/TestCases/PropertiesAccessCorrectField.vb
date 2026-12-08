@@ -1,6 +1,5 @@
 ﻿Imports System
 Imports System.Collections.Generic
-Imports System.Windows
 Imports GalaSoft.MvvmLight
 
 Namespace Tests.Diagnostics
@@ -593,25 +592,6 @@ Namespace Tests.Diagnostics
             End Set
         End Property
     End Class
-
-#If NETFRAMEWORK Then ' System.Windows.Controls.Primitives.ButtonBase is in a different assembly in NETCOREAPP
-    ' https://github.com/SonarSource/sonar-dotnet/issues/3442
-    ' Also see "Add WPF support in unit tests when targeting .Net Core" https://github.com/SonarSource/sonar-dotnet/issues/4883
-    Public Class SampleFor3442
-        Inherits System.Windows.Controls.Primitives.ButtonBase
-
-        Public Shared ReadOnly IsSpinningProperty As DependencyProperty = DependencyProperty.Register("IsSpinning", GetType(Boolean), GetType(SampleFor3442))
-
-        Public Property IsSpinning As Boolean
-            Get
-                Return CBool(GetValue(IsSpinningProperty))
-            End Get
-            Set(ByVal value As Boolean)
-                SetValue(IsSpinningProperty, value)
-            End Set
-        End Property
-    End Class
-#End If
 
     Public Class TestCases
         Private pause_ As Boolean

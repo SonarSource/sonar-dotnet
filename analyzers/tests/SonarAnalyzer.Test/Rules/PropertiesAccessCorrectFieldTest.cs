@@ -26,28 +26,28 @@ public class PropertiesAccessCorrectFieldTest
     private readonly VerifierBuilder builderCS = new VerifierBuilder<CS.PropertiesAccessCorrectField>();
     private readonly VerifierBuilder builderVB = new VerifierBuilder<VB.PropertiesAccessCorrectField>();
 
-    private static IEnumerable<MetadataReference> AdditionalReferences =>
-        NuGetMetadataReference.MvvmLightLibs("5.4.1.1")
-            .Concat(MetadataReferenceFacade.WindowsBase)
-            .Concat(MetadataReferenceFacade.PresentationFramework);
+    private static IEnumerable<MetadataReference> MvvmReferences => NuGetMetadataReference.MvvmLightLibs("5.4.1.1");
+    private static IEnumerable<MetadataReference> WpfReferences => MetadataReferenceFacade.PresentationFramework;
 
     [TestMethod]
     public void PropertiesAccessCorrectField_CS() =>
-        builderCS.AddPaths("PropertiesAccessCorrectField.cs").AddReferences(AdditionalReferences).Verify();
+        builderCS.AddPaths("PropertiesAccessCorrectField.cs").AddReferences(MvvmReferences).Verify();
 
     [TestMethod]
     public void PropertiesAccessCorrectField_CS_Latest() =>
         builderCS.AddPaths("PropertiesAccessCorrectField.Latest.cs", "PropertiesAccessCorrectField.Latest.Partial.cs").WithOptions(LanguageOptions.CSharpLatest).Verify();
 
     [TestMethod]
+    [OSCondition(OperatingSystems.Windows)]
     public void PropertiesAccessCorrectField_CS_NetFramework() =>
-        builderCS.AddPaths("PropertiesAccessCorrectField.NetFramework.cs").AddReferences(AdditionalReferences).WithNetFrameworkOnly().VerifyNoIssues();
+        builderCS.AddPaths("PropertiesAccessCorrectField.NetFramework.cs").AddReferences(WpfReferences).WithNetFrameworkOnly().VerifyNoIssues();
 
     [TestMethod]
+    [OSCondition(OperatingSystems.Windows)]
     public void PropertiesAccessCorrectField_VB_NetFramework() =>
-        builderVB.AddPaths("PropertiesAccessCorrectField.NetFramework.vb").AddReferences(AdditionalReferences).WithNetFrameworkOnly().VerifyNoIssues();
+        builderVB.AddPaths("PropertiesAccessCorrectField.NetFramework.vb").AddReferences(WpfReferences).WithNetFrameworkOnly().VerifyNoIssues();
 
     [TestMethod]
     public void PropertiesAccessCorrectField_VB() =>
-        builderVB.AddPaths("PropertiesAccessCorrectField.vb").AddReferences(AdditionalReferences).WithOptions(LanguageOptions.FromVisualBasic14).Verify();
+        builderVB.AddPaths("PropertiesAccessCorrectField.vb").AddReferences(MvvmReferences).WithOptions(LanguageOptions.FromVisualBasic14).Verify();
 }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using GalaSoft.MvvmLight;
 using System.Runtime.CompilerServices;
-using System.Windows;
 
 class NonCompliantClass_FromRspec
 {

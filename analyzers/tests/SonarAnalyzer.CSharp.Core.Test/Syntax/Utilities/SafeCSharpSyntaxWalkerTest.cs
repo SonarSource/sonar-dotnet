@@ -25,6 +25,10 @@ public class SafeCSharpSyntaxWalkerTest
         new Walker().SafeVisit(SyntaxFactory.ParseSyntaxTree("void Method() { }").GetRoot()).Should().BeTrue();
 
     [TestMethod]
+    public void GivenVisitThrowsInsufficientExecutionStack_SafeVisit_ReturnsFalse() =>
+        new ThrowingWalker().SafeVisit(SyntaxFactory.ParseExpression("sentinel")).Should().BeFalse();
+
+    [TestMethod]
     public void GivenSyntaxNodeWithHighDepth_SafeVisit_ReturnsFalse()
     {
         var method = SyntaxFactory.MethodDeclaration(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)), "Method");
@@ -43,8 +47,15 @@ public class SafeCSharpSyntaxWalkerTest
 
         method = method.AddBodyStatements(node);
 
-        new Walker().SafeVisit(method).Should().BeFalse();
+        // The test thread's stack size depends on the environment, so walk on a thread with a small fixed stack to exhaust it on every OS.
+        FixedStackThread.Run(() => new Walker().SafeVisit(method)).Should().BeFalse();
     }
 
     private class Walker : SafeCSharpSyntaxWalker { }
+
+    private sealed class ThrowingWalker : Walker
+    {
+        public override void VisitIdentifierName(IdentifierNameSyntax node) =>
+            throw new InsufficientExecutionStackException();
+    }
 }

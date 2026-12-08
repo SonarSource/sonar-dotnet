@@ -44,3 +44,22 @@ Public Class Repro3442
     End Property
 
 End Class
+
+Namespace Tests.Diagnostics
+    ' https://github.com/SonarSource/sonar-dotnet/issues/3442
+' Also see "Add WPF support in unit tests when targeting .Net Core" https://github.com/SonarSource/sonar-dotnet/issues/4883
+Public Class SampleFor3442
+    Inherits System.Windows.Controls.Primitives.ButtonBase
+
+    Public Shared ReadOnly IsSpinningProperty As DependencyProperty = DependencyProperty.Register("IsSpinning", GetType(Boolean), GetType(SampleFor3442))
+
+    Public Property IsSpinning As Boolean
+        Get
+            Return CBool(GetValue(IsSpinningProperty))
+        End Get
+        Set(ByVal value As Boolean)
+            SetValue(IsSpinningProperty, value)
+        End Set
+    End Property
+End Class
+End Namespace

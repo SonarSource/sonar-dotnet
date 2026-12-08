@@ -260,7 +260,8 @@ public class UnnecessaryUsingsTest
 
         // Fully qualified: "UnnecessaryUsings" alone would bind to this test class's own UnnecessaryUsings() test method, not the analyzer type.
         var visitor = new SonarAnalyzer.CSharp.Rules.UnnecessaryUsings.CSharpRemovableUsingWalker(model, reportedUsings.Add, ImmutableHashSet<EquivalentNameSyntax>.Empty, null);
-        var fullyVisited = SonarAnalyzer.CSharp.Rules.UnnecessaryUsings.VisitCompilationUnit(visitor, compilationUnit);
+        // The test thread's stack size depends on the environment, so walk on a thread with a small fixed stack to exhaust it on every OS.
+        var fullyVisited = FixedStackThread.Run(() => SonarAnalyzer.CSharp.Rules.UnnecessaryUsings.VisitCompilationUnit(visitor, compilationUnit));
         if (fullyVisited)
         {
             SonarAnalyzer.CSharp.Rules.UnnecessaryUsings.CheckUnnecessaryUsings(model, reportedUsings.Add, compilationUnit.Usings, visitor.NecessaryNamespaces);

@@ -27,6 +27,7 @@ namespace SonarAnalyzer.Test.Rules
         private readonly VerifierBuilder builderVB = new VerifierBuilder<VB.MarkWindowsFormsMainWithStaThread>().WithConcurrentAnalysis(false);
 
         [TestMethod]
+        [OSCondition(OperatingSystems.Windows)]
         public void MarkWindowsFormsMainWithStaThread_CS() =>
             builderCS
                 .AddPaths("MarkWindowsFormsMainWithStaThread.cs")
@@ -35,6 +36,7 @@ namespace SonarAnalyzer.Test.Rules
                 .Verify();
 
         [TestMethod]
+        [OSCondition(OperatingSystems.Windows)]
         public void MarkWindowsFormsMainWithStaThread_CSharp15() =>
             builderCS
                 .AddPaths("MarkWindowsFormsMainWithStaThread.CSharp15.cs")
@@ -44,6 +46,7 @@ namespace SonarAnalyzer.Test.Rules
                 .Verify();
 
         [TestMethod]
+        [OSCondition(OperatingSystems.Windows)]
         public void MarkWindowsFormsMainWithStaThread_VB() =>
             builderVB
                 .AddPaths("MarkWindowsFormsMainWithStaThread.vb")
@@ -52,6 +55,7 @@ namespace SonarAnalyzer.Test.Rules
                 .Verify();
 
         [TestMethod]
+        [OSCondition(OperatingSystems.Windows)]
         public void MarkWindowsFormsMainWithStaThread_ClassLibrary_CS() =>
             builderCS
                 .AddPaths("MarkWindowsFormsMainWithStaThread.cs")
@@ -61,6 +65,7 @@ namespace SonarAnalyzer.Test.Rules
                 .VerifyNoIssues();
 
         [TestMethod]
+        [OSCondition(OperatingSystems.Windows)]
         public void MarkWindowsFormsMainWithStaThread_ClassLibrary_VB() =>
             builderVB
                 .AddPaths("MarkWindowsFormsMainWithStaThread.vb")

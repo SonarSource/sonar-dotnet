@@ -26,9 +26,12 @@ namespace SonarAnalyzer.Test.Rules
 
         [TestMethod]
         public void DoNotCallExitMethods() =>
-            builder.AddPaths("DoNotCallExitMethods.cs")
-                .AddReferences(MetadataReferenceFacade.SystemWindowsForms)
-                .Verify();
+            builder.AddPaths("DoNotCallExitMethods.cs").Verify();
+
+        [TestMethod]
+        [OSCondition(OperatingSystems.Windows)]
+        public void DoNotCallExitMethods_Windows() =>
+            builder.AddPaths("DoNotCallExitMethods.Windows.cs").AddReferences(MetadataReferenceFacade.SystemWindowsForms).Verify();
 
         [TestMethod]
         public void DoNotCallExitMethods_CSharp9() =>

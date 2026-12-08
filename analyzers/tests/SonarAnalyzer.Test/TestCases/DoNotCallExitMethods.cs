@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace Tests.Diagnostics
 {
@@ -10,8 +9,6 @@ namespace Tests.Diagnostics
         {
             Environment.Exit(0); // Noncompliant {{Remove this call to 'Environment.Exit' or ensure it is really required.}}
 //                      ^^^^
-            System.Windows.Forms.Application.Exit(); // Noncompliant {{Remove this call to 'Application.Exit' or ensure it is really required.}}
-//                                           ^^^^
             Application.Exit();
         }
 

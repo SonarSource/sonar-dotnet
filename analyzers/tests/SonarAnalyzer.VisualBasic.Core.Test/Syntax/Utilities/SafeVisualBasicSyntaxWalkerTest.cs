@@ -20,9 +20,15 @@ namespace SonarAnalyzer.VisualBasic.Core.Syntax.Utilities.Test;
 [TestClass]
 public class SafeVisualBasicSyntaxWalkerTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void GivenSyntaxNodeWithReasonableDepth_SafeVisit_ReturnsTrue() =>
         new Walker().SafeVisit(SyntaxFactory.ParseSyntaxTree("Public Function Main(Arg as Boolean) As Boolean").GetRoot()).Should().BeTrue();
+
+    [TestMethod]
+    public void GivenVisitThrowsInsufficientExecutionStack_SafeVisit_ReturnsFalse() =>
+        new ThrowingWalker().SafeVisit(SyntaxFactory.ParseExpression("sentinel")).Should().BeFalse();
 
     [TestMethod]
     public void GivenSyntaxNodeWithHighDepth_SafeVisit_ReturnsFalse()
@@ -36,8 +42,16 @@ public class SafeVisualBasicSyntaxWalkerTest
             End Class
             """;
 
-        new Walker().SafeVisit(VisualBasicSyntaxTree.ParseText(code).GetCompilationUnitRoot()).Should().BeFalse();
+        var root = VisualBasicSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken).GetCompilationUnitRoot();
+        // The test thread's stack size depends on the environment, so walk on a thread with a small fixed stack to exhaust it on every OS.
+        FixedStackThread.Run(() => new Walker().SafeVisit(root)).Should().BeFalse();
     }
 
     private class Walker : SafeVisualBasicSyntaxWalker { }
+
+    private sealed class ThrowingWalker : Walker
+    {
+        public override void VisitIdentifierName(IdentifierNameSyntax node) =>
+            throw new InsufficientExecutionStackException();
+    }
 }

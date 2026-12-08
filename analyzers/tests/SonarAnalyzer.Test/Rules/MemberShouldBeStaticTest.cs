@@ -37,10 +37,12 @@ public class MemberShouldBeStaticTest
             .Verify();
 
     [TestMethod]
+    [OSCondition(OperatingSystems.Windows)]
     public void MemberShouldBeStatic_WinForms() =>
         builder.AddPaths("MemberShouldBeStatic.WinForms.cs").AddReferences(MetadataReferenceFacade.SystemWindowsForms).Verify();
 
     [TestMethod]
+    [OSCondition(OperatingSystems.Windows)]
     public void MemberShouldBeStatic_Xaml() =>
         builder.AddPaths("MemberShouldBeStatic.Xaml.cs").AddReferences(MetadataReferenceFacade.PresentationFramework).Verify();
 
