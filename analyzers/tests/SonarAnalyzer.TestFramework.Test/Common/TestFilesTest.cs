@@ -27,8 +27,14 @@ public class TestFilesTest
     [TestMethod]
     public void TestPath_ThisTestHasArbitraryLongNameSoWeTestTheBranchThatDependsOnVeryLongTestNames_ThisIsAFunctionalName_DoNotGetInspiredExlamationMark_ThisIsNotCleanAtAllExclamationMark()
     {
-        TestFiles.TestPath(TestContext, "This is also pretty long file name that will make sure we exceed the maximum reasonable file length 1.txt").Should().Contain("TooLongTestName.0");
-        TestFiles.TestPath(TestContext, "This is also pretty long file name that will make sure we exceed the maximum reasonable file length 2.txt").Should().Contain("TooLongTestName.1");
+        var first = TestFiles.TestPath(TestContext, "This is also pretty long file name that will make sure we exceed the maximum reasonable file length 1.txt");
+        var second = TestFiles.TestPath(TestContext, "This is also pretty long file name that will make sure we exceed the maximum reasonable file length 2.txt");
+        // Deliberately not checking the actual ordinal numbers as they depend
+        // on test ordering and whether the test directory was cleaned up before
+        // the test run.
+        Directory.GetParent(first).Name.Should().StartWith("TooLongTestName.");
+        Directory.GetParent(second).Name.Should().StartWith("TooLongTestName.");
+        Path.GetDirectoryName(first).Should().NotBe(Path.GetDirectoryName(second));
     }
 
     [TestMethod]

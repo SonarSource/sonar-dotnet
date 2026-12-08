@@ -43,7 +43,7 @@ public class CopyPasteTokenAnalyzerTest
 
     [TestMethod]
     public void Verify_Unique_CSharp11() =>
-        Verify("Unique.Csharp11.cs", x =>
+        Verify("Unique.CSharp11.cs", x =>
         {
             x.Should().HaveCount(155);
             x.Count(token => token.TokenValue == "$str").Should().Be(16);
@@ -53,7 +53,7 @@ public class CopyPasteTokenAnalyzerTest
 
     [TestMethod]
     public void Verify_Unique_CSharp12() =>
-        Verify("Unique.Csharp12.cs", x =>
+        Verify("Unique.CSharp12.cs", x =>
         {
             x.Should().HaveCount(81);
             x.Count(token => token.TokenValue == "$str").Should().Be(4);
