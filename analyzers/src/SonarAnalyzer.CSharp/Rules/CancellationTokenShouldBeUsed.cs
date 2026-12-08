@@ -26,10 +26,24 @@ namespace SonarAnalyzer.CSharp.Rules;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnalyzer
 {
-    private readonly record struct CtSource(ExpressionSyntax Expression, bool IsStatic, SyntaxToken? DeclarationToken)
+    private readonly record struct CtSource(ExpressionSyntax Expression, bool IsStatic, SyntaxToken? DeclarationToken);
+
+    private readonly record struct CtOwner(ISymbol Symbol, ITypeSymbol Type)
+    {
+        public ExpressionSyntax Expression =>
+            Symbol is IParameterSymbol || Symbol.IsStatic
+                ? Symbol.Name.EscapedIdentifierName
+                : SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.ThisExpression(), Symbol.Name.EscapedIdentifierName);
+
+        public CtSource ToSource(ExpressionSyntax expression) =>
+            new(expression, Symbol.IsStatic, Symbol.FirstDeclaringReferenceIdentifier);
+    }
+
+    // The best member source for code that can use any member (instance code) and for static code, where an instance source is unusable.
+    private readonly record struct MemberCtSources(CtSource? Any, CtSource? Static)
     {
         public CtSource? For(IMethodSymbol method) =>
-            !method.IsStatic || IsStatic ? this : null;
+            method.IsStatic ? Static : Any;
     }
 
     private static readonly ImmutableArray<string> ExcludedHostLifetimeTokens = ImmutableArray.Create("ApplicationStarted", "ApplicationStopped");
@@ -48,7 +62,7 @@ public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnaly
                     compilationStart.RegisterSymbolStartAction(
                         symbolStart =>
                         {
-                            var memberCtSource = FindMemberCtSource(ctTypeCache, (INamedTypeSymbol)symbolStart.Symbol);
+                            var memberSources = FindMemberCtSources(ctTypeCache, MemberOwners((INamedTypeSymbol)symbolStart.Symbol));
 
                             symbolStart.RegisterCodeBlockStartAction<SyntaxKind>(
                                 codeBlockStart =>
@@ -57,7 +71,7 @@ public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnaly
                                     // where 'this' is not accessible and instance CT members cannot be referenced.
                                     if (!codeBlockStart.CodeBlock.SyntaxTree.IsGenerated(CSharpGeneratedCodeRecognizer.Instance)
                                         && codeBlockStart.OwningSymbol is IMethodSymbol owningMethod
-                                        && (FindParameterCtSource(ctTypeCache, owningMethod) ?? memberCtSource?.For(owningMethod)) is { } ctSource)
+                                        && (FindCtSource(ctTypeCache, ParameterOwners(owningMethod)) ?? memberSources.For(owningMethod)) is { } ctSource)
                                     {
                                         // Invocations in base()/this() initializer arguments are part of this code block
                                         // but 'this' is not accessible there. Skip them via span intersection (O(1));
@@ -91,48 +105,42 @@ public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnaly
                 }
             });
 
-    /// <summary>
-    /// Returns the first field or property of <paramref name="type"/> that is, or wraps (one level deep), a <see cref="CancellationToken"/>.
-    /// The <see cref="CtSource.IsStatic"/> flag is preserved so callers can exclude instance sources from static contexts.
-    /// Returns <see langword="default"/> when no such member exists.
-    /// </summary>
-    private static CtSource? FindMemberCtSource(ConcurrentDictionary<ITypeSymbol, IdentifierNameSyntax> ctTypeCache, INamedTypeSymbol type)
-    {
-        foreach (var member in type.GetMembers())
-        {
-            if (AsFieldOrProperty(member) is { } fieldOrProp && !IsFixedCancelledToken(fieldOrProp))
-            {
-                var memberExpr = member.IsStatic
-                    ? (ExpressionSyntax)fieldOrProp.Name.EscapedIdentifierName
-                    : SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, SyntaxFactory.ThisExpression(), fieldOrProp.Name.EscapedIdentifierName);
-                if (fieldOrProp.SymbolType is { } memberType
-                    && (memberType.Is(KnownType.System_Threading_CancellationToken)
-                        ? memberExpr
-                        : FindOneLevelDeepCtSource(ctTypeCache, memberExpr, memberType)) is { } source)
-                {
-                    return new(source, member.IsStatic, member.FirstDeclaringReferenceIdentifier);
-                }
-            }
-        }
+    private static CtOwner[] MemberOwners(INamedTypeSymbol type) =>
+        type.GetMembers()
+            .Where(x => AsFieldOrProperty(x) is { } fieldOrProp && !IsFixedCancelledToken(fieldOrProp) && fieldOrProp.SymbolType is not null)
+            .Select(x => new CtOwner(x, x.SymbolType))
+            .ToArray();
 
-        return null;
+    private static IEnumerable<CtOwner> ParameterOwners(IMethodSymbol method) =>
+        method.Parameters.Select(x => new CtOwner(x, x.Type));
+
+    // A static method can not use an instance source. Select again among the static owners instead of dropping the best source, so a usable static one is not lost.
+    private static MemberCtSources FindMemberCtSources(ConcurrentDictionary<ITypeSymbol, IdentifierNameSyntax> ctTypeCache, CtOwner[] memberOwners)
+    {
+        var any = FindCtSource(ctTypeCache, memberOwners);
+        return new(any, any is null or { IsStatic: true } ? any : FindCtSource(ctTypeCache, memberOwners.Where(x => x.Symbol.IsStatic)));
     }
 
     /// <summary>
-    /// Returns a syntax expression referencing the first parameter of <paramref name="method"/> that is, or wraps (one level deep),
-    /// a <see cref="CancellationToken"/>. Returns <see langword="null"/> when no such parameter exists.
+    /// Returns the source of the first owner that is a <see cref="CancellationToken"/>; otherwise of the first owner that wraps one (one level deep).
+    /// A direct token wins over a wrapper regardless of declaration order. Within the same tier, declaration order decides.
+    /// Returns <see langword="null"/> when no owner is or wraps a token.
     /// </summary>
-    private static CtSource? FindParameterCtSource(ConcurrentDictionary<ITypeSymbol, IdentifierNameSyntax> ctTypeCache, IMethodSymbol method)
+    private static CtSource? FindCtSource(ConcurrentDictionary<ITypeSymbol, IdentifierNameSyntax> ctTypeCache, IEnumerable<CtOwner> owners)
     {
-        foreach (var param in method.Parameters)
+        foreach (var owner in owners)
         {
-            if (param.Type.Is(KnownType.System_Threading_CancellationToken))
+            if (owner.Type.Is(KnownType.System_Threading_CancellationToken))
             {
-                return new(param.Name.EscapedIdentifierName, method.IsStatic, param.FirstDeclaringReferenceIdentifier);
+                return owner.ToSource(owner.Expression);
             }
-            else if (FindOneLevelDeepCtSource(ctTypeCache, param.Name.EscapedIdentifierName, param.Type) is { } deepSource)
+        }
+
+        foreach (var owner in owners)
+        {
+            if (FindOneLevelDeepCtSource(ctTypeCache, owner.Expression, owner.Type) is { } source)
             {
-                return new(deepSource, method.IsStatic, param.FirstDeclaringReferenceIdentifier);
+                return owner.ToSource(source);
             }
         }
 

@@ -118,6 +118,26 @@ public class StaticLocalFunctionCases
     }
 }
 
+public class StaticLocalFunctionStaticWrapperBeforeInstanceTokenCases
+{
+    private static readonly Dep StaticDep = new Dep();
+    private static readonly StaticTokenHolder StaticHolder = new StaticTokenHolder();
+    private readonly CancellationToken _token; // Secondary
+
+    public void Method()
+    {
+        static void StaticLocal()
+        {
+            StaticDep.M(); // Noncompliant {{Pass the 'this._token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}} - 'this' is not accessible here, pass the token to the static local function
+        }
+    }
+
+    public class StaticTokenHolder
+    {
+        public CancellationToken Shutdown { get; }
+    }
+}
+
 // ─── Producer call already configured via .WithCancellation(...)/.ConfigureAwait(...) — S9426 territory, not S8949's ──
 
 public class AlreadyConfiguredWithCancellationCases

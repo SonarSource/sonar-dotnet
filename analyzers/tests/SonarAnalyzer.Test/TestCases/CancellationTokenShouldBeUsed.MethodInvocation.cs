@@ -194,12 +194,12 @@ public class ShutdownTokenHolder
 public class MemberSourceOrderCases
 {
     private readonly Dependency _dep = new Dependency();
-    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder(); // Secondary
-    private readonly CancellationToken _token;
+    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder();
+    private readonly CancellationToken _token; // Secondary
 
     public void Method()
     {
-        _dep.Do(); // Noncompliant {{Pass the 'this._holder.Shutdown' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}} Imprecise message NET-5339
+        _dep.Do(); // Noncompliant {{Pass the 'this._token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}} NET-5339
     }
 }
 
@@ -221,7 +221,7 @@ public class ParameterSourceOrderCases
 
     public void WrapperFirst(ShutdownTokenHolder holder, CancellationToken token) // Secondary
     {
-        _dep.Do(); // Noncompliant {{Pass the 'holder.Shutdown' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}} Imprecise message NET-5339
+        _dep.Do(); // Noncompliant {{Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}} NET-5339
     }
 
     public void DirectFirst(CancellationToken token, ShutdownTokenHolder holder) // Secondary
@@ -230,9 +230,49 @@ public class ParameterSourceOrderCases
     }
 }
 
+public class StaticWrapperBeforeInstanceTokenCases
+{
+    private static readonly Dependency Dep = new Dependency();
+    private static readonly ShutdownTokenHolder StaticHolder = new ShutdownTokenHolder(); // Secondary [static]
+    private readonly CancellationToken _token; // Secondary [instance]
+
+    public static void StaticMethod()
+    {
+        Dep.Do(); // Noncompliant [static] {{Pass the 'StaticHolder.Shutdown' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+
+    public void InstanceMethod()
+    {
+        Dep.Do(); // Noncompliant [instance] {{Pass the 'this._token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+}
+
+public class InstanceWrapperBeforeStaticTokenCases
+{
+    private static readonly Dependency Dep = new Dependency();
+    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder();
+    private static readonly CancellationToken StaticToken; // Secondary
+
+    public static void StaticMethod()
+    {
+        Dep.Do(); // Noncompliant {{Pass the 'StaticToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+}
+
+public class WrapperParameterBeforeDirectMemberCases
+{
+    private readonly Dependency _dep = new Dependency();
+    private readonly CancellationToken _token;
+
+    public void Method(ShutdownTokenHolder holder) // Secondary
+    {
+        _dep.Do(); // Noncompliant {{Pass the 'holder.Shutdown' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+}
+
 // ─── Non-CT parameter shadows CT member ──────────────────────────────────────
 // A non-CT parameter with the same name as a CT field/property does NOT take
-// precedence; FindParameterCtSource skips non-CT params, so the member is used.
+// precedence; the parameter lookup (FindCtSource over ParameterOwners) skips non-CT params, so the member is used.
 // A CT parameter with the same name DOES take precedence; secondary points to it.
 
 public class ShadowingFieldCases

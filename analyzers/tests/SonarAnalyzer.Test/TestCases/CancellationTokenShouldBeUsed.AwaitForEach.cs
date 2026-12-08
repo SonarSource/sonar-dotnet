@@ -129,12 +129,12 @@ public class ShutdownTokenHolder
 
 public class MemberSourceOrderCases
 {
-    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder(); // Secondary
-    private readonly CancellationToken _token;
+    private readonly ShutdownTokenHolder _holder = new ShutdownTokenHolder();
+    private readonly CancellationToken _token; // Secondary
 
     public async Task Noncompliant()
     {
-        await foreach (var item in Producer.GetItemsAsync()) // Noncompliant {{Pass the 'this._holder.Shutdown' to this 'await foreach' via 'WithCancellation' to allow cancellation of the operation.}} Imprecise message NET-5339
+        await foreach (var item in Producer.GetItemsAsync()) // Noncompliant {{Pass the 'this._token' to this 'await foreach' via 'WithCancellation' to allow cancellation of the operation.}} NET-5339
         {
             _token.ThrowIfCancellationRequested();
         }
