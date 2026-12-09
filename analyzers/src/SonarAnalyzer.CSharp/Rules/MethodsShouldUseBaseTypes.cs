@@ -107,15 +107,15 @@ namespace SonarAnalyzer.CSharp.Rules
             var identifierParent = GetFirstNonParenthesizedParent(identifier);
 
             return identifierParent switch
-                   {
-                       ConditionalAccessExpressionSyntax conditionalAccess => HandleConditionalAccess(conditionalAccess, identifier, semanticModel, callSite),
-                       MemberAccessExpressionSyntax => GetFirstNonParenthesizedParent(identifierParent) is InvocationExpressionSyntax invocationExpression
-                                                           ? HandleInvocation(identifier, semanticModel.GetSymbolInfo(invocationExpression).Symbol, semanticModel, callSite)
-                                                           : HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(identifierParent).Symbol, callSite),
-                       ArgumentSyntax => semanticModel.GetTypeInfo(identifier).ConvertedType,
-                       ElementAccessExpressionSyntax => HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(identifierParent).Symbol, callSite),
-                       _ => null
-                   };
+            {
+                ConditionalAccessExpressionSyntax conditionalAccess => HandleConditionalAccess(conditionalAccess, identifier, semanticModel, callSite),
+                MemberAccessExpressionSyntax => GetFirstNonParenthesizedParent(identifierParent) is InvocationExpressionSyntax invocationExpression
+                                                    ? HandleInvocation(identifier, semanticModel.GetSymbolInfo(invocationExpression).Symbol, semanticModel, callSite)
+                                                    : HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(identifierParent).Symbol, callSite),
+                ArgumentSyntax => semanticModel.GetTypeInfo(identifier).ConvertedType,
+                ElementAccessExpressionSyntax => HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(identifierParent).Symbol, callSite),
+                _ => null
+            };
         }
 
         private static ITypeSymbol HandleConditionalAccess(ConditionalAccessExpressionSyntax conditionalAccess, SyntaxNode identifier, SemanticModel semanticModel, IAssemblySymbol callSite)
@@ -125,12 +125,15 @@ namespace SonarAnalyzer.CSharp.Rules
                 : conditionalAccess.WhenNotNull;
 
             return conditionalAccessExpression switch
-                   {
-                       MemberBindingExpressionSyntax { Name: { } } binding => HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(binding.Name).Symbol, callSite),
-                       InvocationExpressionSyntax { Expression: MemberBindingExpressionSyntax memberBinding } => HandleInvocation(identifier, semanticModel.GetSymbolInfo(memberBinding).Symbol,
-                           semanticModel, callSite),
-                       _ => null
-                   };
+            {
+                MemberBindingExpressionSyntax { Name: { } } binding => HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(binding.Name).Symbol, callSite),
+                InvocationExpressionSyntax { Expression: MemberBindingExpressionSyntax memberBinding } => HandleInvocation(
+                    identifier,
+                    semanticModel.GetSymbolInfo(memberBinding).Symbol,
+                    semanticModel,
+                    callSite),
+                _ => null
+            };
         }
 
         private static ITypeSymbol HandlePropertyOrField(SyntaxNode identifier, ISymbol symbol, IAssemblySymbol callSite)

@@ -50,15 +50,17 @@ namespace SonarAnalyzer.CSharp.Rules
                 KnownType.Azure_ResourceManager_ArmClient);
 
         protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(c =>
-            {
-                if (c.AzureFunctionMethod() is not null
-                    && IsReusableClient(c)
-                    && !IsAssignedForReuse(c))
+            context.RegisterNodeAction(
+                c =>
                 {
-                    c.ReportIssue(Rule, c.Node);
-                }
-            },
-            SyntaxKind.ObjectCreationExpression, SyntaxKindEx.ImplicitObjectCreationExpression);
+                    if (c.AzureFunctionMethod() is not null
+                        && IsReusableClient(c)
+                        && !IsAssignedForReuse(c))
+                    {
+                        c.ReportIssue(Rule, c.Node);
+                    }
+                },
+                SyntaxKind.ObjectCreationExpression,
+                SyntaxKindEx.ImplicitObjectCreationExpression);
     }
 }

@@ -50,7 +50,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     Title,
                     c =>
                     {
-                        var newRoot = root.ReplaceNode(literal,
+                        var newRoot = root.ReplaceNode(
+                            literal,
                             literal.WithToken(newLiteral).WithTriviaFrom(literal));
                         return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
                     },

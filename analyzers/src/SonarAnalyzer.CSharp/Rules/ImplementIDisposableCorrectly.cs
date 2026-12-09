@@ -43,11 +43,12 @@ namespace SonarAnalyzer.CSharp.Rules
 
                     var typeDeclarationSyntax = (TypeDeclarationSyntax)c.Node;
                     var declarationIdentifier = typeDeclarationSyntax.Identifier;
-                    var checker = new DisposableChecker(typeDeclarationSyntax.BaseList,
-                                                        declarationIdentifier,
-                                                        c.Model.GetDeclaredSymbol(typeDeclarationSyntax),
-                                                        c.Node.GetDeclarationTypeName(),
-                                                        c.Model);
+                    var checker = new DisposableChecker(
+                        typeDeclarationSyntax.BaseList,
+                        declarationIdentifier,
+                        c.Model.GetDeclaredSymbol(typeDeclarationSyntax),
+                        c.Node.GetDeclarationTypeName(),
+                        c.Model);
 
                     var locations = checker.GetIssueLocations(typeDeclarationSyntax);
                     if (locations.Any())
@@ -88,9 +89,10 @@ namespace SonarAnalyzer.CSharp.Rules
                     var iDisposableInterfaceSyntax = baseTypes?.Types.FirstOrDefault(IsOrImplementsIDisposable);
                     if (iDisposableInterfaceSyntax != null)
                     {
-                        AddSecondaryLocation(iDisposableInterfaceSyntax.GetLocation(),
-                                             $"Remove 'IDisposable' from the list of interfaces implemented by '{typeSymbol.Name}'"
-                                             + $" and override the base {nodeType} 'Dispose' implementation instead.");
+                        AddSecondaryLocation(
+                            iDisposableInterfaceSyntax.GetLocation(),
+                            $"Remove 'IDisposable' from the list of interfaces implemented by '{typeSymbol.Name}'"
+                            + $" and override the base {nodeType} 'Dispose' implementation instead.");
                     }
 
                     if (HasVirtualDisposeBool(typeSymbol.BaseType))
@@ -107,9 +109,10 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     if (!FindMethodDeclarations(typeSymbol, IsDisposeBool).Any())
                     {
-                        AddSecondaryLocation(typeIdentifier.GetLocation(),
-                                             $"Provide 'protected' overridable implementation of 'Dispose(bool)' on "
-                                             + $"'{typeSymbol.Name}' or mark the type as 'sealed'.");
+                        AddSecondaryLocation(
+                            typeIdentifier.GetLocation(),
+                            $"Provide 'protected' overridable implementation of 'Dispose(bool)' on "
+                            + $"'{typeSymbol.Name}' or mark the type as 'sealed'.");
                     }
 
                     var destructor = FindMethodImplementationOrAbstractDeclaration(typeSymbol, x => x.IsDestructor, typeDeclarationSyntax)
@@ -140,9 +143,10 @@ namespace SonarAnalyzer.CSharp.Rules
 
                 if (!HasStatementsCount(destructorSyntax, 1) || !CallsVirtualDispose(destructorSyntax, argumentValue: a => IsLiteralArgument(a, SyntaxKind.FalseKeyword)))
                 {
-                    AddSecondaryLocation(destructorSyntax.Identifier.GetLocation(),
-                                         $"Modify '{typeSymbol.Name}.~{typeSymbol.Name}()' so that it calls 'Dispose(false)' and "
-                                         + "then returns.");
+                    AddSecondaryLocation(
+                        destructorSyntax.Identifier.GetLocation(),
+                        $"Modify '{typeSymbol.Name}.~{typeSymbol.Name}()' so that it calls 'Dispose(false)' and "
+                        + "then returns.");
                 }
             }
 
@@ -223,14 +227,16 @@ namespace SonarAnalyzer.CSharp.Rules
                 (semanticModel.GetSymbolInfo(baseType.Type).Symbol as INamedTypeSymbol).Is(KnownType.System_IDisposable);
 
             private bool CallsSuppressFinalize(BaseMethodDeclarationSyntax methodDeclaration) =>
-                methodDeclaration.ContainsMethodInvocation(semanticModel,
+                methodDeclaration.ContainsMethodInvocation(
+                    semanticModel,
                     method => method.Expression.NameIs(nameof(GC.SuppressFinalize))
                         && method is { ArgumentList.Arguments: { Count: 1 } arguments }
                         && arguments[0] is { Expression: ThisExpressionSyntax },
                     KnownMethods.IsGcSuppressFinalize);
 
             private bool CallsVirtualDispose(BaseMethodDeclarationSyntax methodDeclaration, Func<ArgumentSyntax, bool> argumentValue) =>
-                methodDeclaration.ContainsMethodInvocation(semanticModel,
+                methodDeclaration.ContainsMethodInvocation(
+                    semanticModel,
                     method => method.Expression.NameIs(nameof(IDisposable.Dispose))
                         && method is { ArgumentList.Arguments: { Count: 1 } arguments }
                         && arguments[0] is var argument

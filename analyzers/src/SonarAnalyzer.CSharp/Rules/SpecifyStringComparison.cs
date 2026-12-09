@@ -43,7 +43,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     {
                         c.ReportIssue(rule, invocation, invocation.Expression.ToString());
                     }
-                }, SyntaxKind.InvocationExpression);
+                },
+                SyntaxKind.InvocationExpression);
         }
 
         private static bool IsInvalidCall(ExpressionSyntax expression, SemanticModel semanticModel)

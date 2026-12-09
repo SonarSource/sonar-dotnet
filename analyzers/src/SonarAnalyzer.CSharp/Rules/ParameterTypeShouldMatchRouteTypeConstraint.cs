@@ -129,7 +129,8 @@ public sealed class ParameterTypeShouldMatchRouteTypeConstraint : SonarDiagnosti
             {
                 routeParameters
                     .GetOrAdd(routeParam.Parts[0], _ => new List<RouteParameter>(1))
-                    .Add(new(routeParam.Parts.Length == 2 ? routeParam.Parts[1] : ImplicitStringConstraint,
+                    .Add(new(
+                        routeParam.Parts.Length == 2 ? routeParam.Parts[1] : ImplicitStringConstraint,
                         route,
                         CalculateRouteParamLocation(routeNode.GetLocation(), routeNode, routeParam.Param)));
             }

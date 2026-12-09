@@ -113,8 +113,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 return false;
             }
 
-            canBe = CanTypeParameterBeVariant(typeParameter, variance, returnType,
-                true, false);
+            canBe = CanTypeParameterBeVariant(typeParameter, variance, returnType, true, false);
 
             if (!canBe)
             {
@@ -134,11 +133,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             foreach (var baseInterface in interfaceType.AllInterfaces)
             {
-                var canBeVariant = CanTypeParameterBeVariant(
-                    typeParameter, variance,
-                    baseInterface,
-                    true,
-                    false);
+                var canBeVariant = CanTypeParameterBeVariant(typeParameter, variance, baseInterface, true, false);
 
                 if (!canBeVariant)
                 {
@@ -205,11 +200,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
 
-            canBe = CanTypeParameterBeVariant(
-                typeParameter, variance,
-                method.ReturnType,
-                true,
-                false);
+            canBe = CanTypeParameterBeVariant(typeParameter, variance, method.ReturnType, true, false);
 
             if (!canBe)
             {

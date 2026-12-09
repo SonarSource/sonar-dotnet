@@ -44,7 +44,10 @@ public sealed class RedundantCast : SonarDiagnosticAnalyzer
             c =>
             {
                 var castExpression = (BinaryExpressionSyntax)c.Node;
-                CheckCastExpression(c, castExpression.Left, castExpression.Right,
+                CheckCastExpression(
+                    c,
+                    castExpression.Left,
+                    castExpression.Right,
                     castExpression.OperatorToken.CreateLocation(castExpression.Right));
             },
             SyntaxKind.AsExpression);

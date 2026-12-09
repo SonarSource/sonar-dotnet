@@ -35,7 +35,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var leadingTrivia = node.GetLeadingTrivia();
             var trailingTrivia = node.GetTrailingTrivia();
-            return root.ReplaceNode(node,
+            return root.ReplaceNode(
+                node,
                 SyntaxFactory.MemberAccessExpression(
                     SyntaxKind.SimpleMemberAccessExpression,
                     typeNode,

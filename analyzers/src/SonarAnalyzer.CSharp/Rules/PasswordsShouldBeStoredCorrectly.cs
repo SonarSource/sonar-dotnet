@@ -150,7 +150,10 @@ public sealed class PasswordsShouldBeStoredCorrectly : SonarDiagnosticAnalyzer
                 context,
                 diagnosticMessage,
                 tracker.MatchArgument(ArgumentDescriptor.MethodInvocation(
-                    KnownType.Org_BouncyCastle_Crypto_Generators_SCrypt, "Generate", argumentName, argumentPosition)),
+                    KnownType.Org_BouncyCastle_Crypto_Generators_SCrypt,
+                    "Generate",
+                    argumentName,
+                    argumentPosition)),
                 x => ArgumentLessThan(x, threshold));
     }
 

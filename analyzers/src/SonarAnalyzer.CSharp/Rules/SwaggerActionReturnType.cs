@@ -70,9 +70,11 @@ public sealed class SwaggerActionReturnType : SonarDiagnosticAnalyzer
                             {
                                 nodeContext.ReportIssue(Rule, methodDeclaration.Identifier, method.ResponseInvocations.ToSecondaryLocations(), GetMessage(method.Symbol));
                             }
-                        }, SyntaxKind.MethodDeclaration);
+                        },
+                            SyntaxKind.MethodDeclaration);
                     }
-                }, SymbolKind.NamedType);
+                },
+                    SymbolKind.NamedType);
             }
         });
 

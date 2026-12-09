@@ -36,23 +36,25 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(
-               c =>
-               {
-                   var eventField = (EventFieldDeclarationSyntax)c.Node;
-                   var eventFirstVariable = eventField.Declaration.Variables.FirstOrDefault();
+                c =>
+                {
+                    var eventField = (EventFieldDeclarationSyntax)c.Node;
+                    var eventFirstVariable = eventField.Declaration.Variables.FirstOrDefault();
 
-                   if (eventFirstVariable != null)
-                   {
-                       AnalyzeEventType(c, eventFirstVariable, eventField.Declaration.Type.GetLocation);
-                   }
-               }, SyntaxKind.EventFieldDeclaration);
+                    if (eventFirstVariable != null)
+                    {
+                        AnalyzeEventType(c, eventFirstVariable, eventField.Declaration.Type.GetLocation);
+                    }
+                },
+                SyntaxKind.EventFieldDeclaration);
 
             context.RegisterNodeAction(
-               c =>
-               {
-                   var eventDeclaration = (EventDeclarationSyntax)c.Node;
-                   AnalyzeEventType(c, eventDeclaration, eventDeclaration.Type.GetLocation);
-               }, SyntaxKind.EventDeclaration);
+                c =>
+                {
+                    var eventDeclaration = (EventDeclarationSyntax)c.Node;
+                    AnalyzeEventType(c, eventDeclaration, eventDeclaration.Type.GetLocation);
+                },
+                SyntaxKind.EventDeclaration);
         }
 
         private static void AnalyzeEventType(SonarSyntaxNodeReportingContext analysisContext, SyntaxNode eventNode,

@@ -83,7 +83,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 TitleThrow,
                 c =>
                 {
-                    var newRoot = root.ReplaceNode(methodBody,
+                    var newRoot = root.ReplaceNode(
+                        methodBody,
                         methodBody.WithStatements(
                             SyntaxFactory.List(
                                 new StatementSyntax[]

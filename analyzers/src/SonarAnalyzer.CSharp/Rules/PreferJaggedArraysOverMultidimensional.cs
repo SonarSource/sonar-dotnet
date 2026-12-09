@@ -30,27 +30,31 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(
-                c => AnalyzeNode<VariableDeclarationSyntax>(c,
-                    (semanticModel, variable) => semanticModel.GetDeclaredSymbol(variable.Variables[0]).SymbolType,
-                    variable => variable.Variables[0].Identifier.GetLocation()),
+                c => AnalyzeNode<VariableDeclarationSyntax>(
+                        c,
+                        (semanticModel, variable) => semanticModel.GetDeclaredSymbol(variable.Variables[0]).SymbolType,
+                        variable => variable.Variables[0].Identifier.GetLocation()),
                 SyntaxKind.VariableDeclaration);
 
             context.RegisterNodeAction(
-                c => AnalyzeNode<ParameterSyntax>(c,
-                    (semanticModel, parameter) => semanticModel.GetDeclaredSymbol(parameter)?.Type,
-                    parameter => parameter.Identifier.GetLocation()),
+                c => AnalyzeNode<ParameterSyntax>(
+                        c,
+                        (semanticModel, parameter) => semanticModel.GetDeclaredSymbol(parameter)?.Type,
+                        parameter => parameter.Identifier.GetLocation()),
                 SyntaxKind.Parameter);
 
             context.RegisterNodeAction(
-                c => AnalyzeNode<MethodDeclarationSyntax>(c,
-                    (semanticModel, method) => semanticModel.GetDeclaredSymbol(method)?.ReturnType,
-                    method => method.Identifier.GetLocation()),
+                c => AnalyzeNode<MethodDeclarationSyntax>(
+                        c,
+                        (semanticModel, method) => semanticModel.GetDeclaredSymbol(method)?.ReturnType,
+                        method => method.Identifier.GetLocation()),
                 SyntaxKind.MethodDeclaration);
 
             context.RegisterNodeAction(
-                c => AnalyzeNode<PropertyDeclarationSyntax>(c,
-                    (semanticModel, property) => semanticModel.GetDeclaredSymbol(property)?.Type,
-                    property => property.Identifier.GetLocation()),
+                c => AnalyzeNode<PropertyDeclarationSyntax>(
+                        c,
+                        (semanticModel, property) => semanticModel.GetDeclaredSymbol(property)?.Type,
+                        property => property.Identifier.GetLocation()),
                 SyntaxKind.PropertyDeclaration);
         }
 

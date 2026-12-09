@@ -65,17 +65,16 @@ public class DocumentBasedFixAllProvider : FixAllProvider
         switch (fixAllContext.Scope)
         {
             case FixAllScope.Document:
-                return Task.FromResult(CodeAction.Create(title,
+                return Task.FromResult(CodeAction.Create(
+                    title,
                     async ct => fixAllContext.Document.WithSyntaxRoot(
                         await GetFixedDocumentAsync(fixAllContext, fixAllContext.Document).ConfigureAwait(false))));
 
             case FixAllScope.Project:
-                return Task.FromResult(CodeAction.Create(title,
-                    ct => GetFixedProjectAsync(fixAllContext, fixAllContext.Project)));
+                return Task.FromResult(CodeAction.Create(title, ct => GetFixedProjectAsync(fixAllContext, fixAllContext.Project)));
 
             case FixAllScope.Solution:
-                return Task.FromResult(CodeAction.Create(title,
-                    ct => GetFixedSolutionAsync(fixAllContext)));
+                return Task.FromResult(CodeAction.Create(title, x => GetFixedSolutionAsync(fixAllContext)));
 
             default:
                 return Task.FromResult<CodeAction>(null);
@@ -144,13 +143,17 @@ public class DocumentBasedFixAllProvider : FixAllProvider
                 diagnostic.Properties);
 
             var fixes = new List<CodeAction>();
-            var context = new CodeFixContext(currentDocument, newDiagnostic, (a, d) =>
-            {
-                lock (fixes)
+            var context = new CodeFixContext(
+                currentDocument,
+                newDiagnostic,
+                (a, _) =>
                 {
-                    fixes.Add(a);
-                }
-            }, fixAllContext.CancellationToken);
+                    lock (fixes)
+                    {
+                        fixes.Add(a);
+                    }
+                },
+                fixAllContext.CancellationToken);
             await fixAllContext.CodeFixProvider.RegisterCodeFixesAsync(context).ConfigureAwait(false);
 
             var action = fixes.FirstOrDefault(fix => fix.EquivalenceKey == fixAllContext.CodeActionEquivalenceKey);
@@ -220,7 +223,8 @@ public class DocumentBasedFixAllProvider : FixAllProvider
                 var annotation = diagnosticAnnotationPairs.GetByA(elementDiagnosticPairs[original]);
                 return rewritten.WithAdditionalAnnotations(annotation);
             },
-            null, null);
+            null,
+            null);
     }
 
     private static void CreateAnnotationForDiagnostics(System.Collections.Immutable.ImmutableArray<Diagnostic> diagnostics,

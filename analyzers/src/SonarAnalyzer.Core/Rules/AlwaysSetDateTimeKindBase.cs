@@ -30,16 +30,18 @@ public abstract class AlwaysSetDateTimeKindBase<TSyntaxKind> : SonarDiagnosticAn
     protected AlwaysSetDateTimeKindBase() : base(DiagnosticId) { }
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            if (Language.Syntax.ObjectCreationTypeIdentifier(c.Node) is { IsMissing: false } identifier
-                && Array.Exists(ValidNames, x => x.Equals(identifier.ValueText, Language.NameComparison))
-                && IsDateTimeConstructorWithoutKindParameter(c.Node, c.Model))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, c.Node);
-            }
-        },
-        ObjectCreationExpression);
+                if (Language.Syntax.ObjectCreationTypeIdentifier(c.Node) is { IsMissing: false } identifier
+                    && Array.Exists(ValidNames, x => x.Equals(identifier.ValueText, Language.NameComparison))
+                    && IsDateTimeConstructorWithoutKindParameter(c.Node, c.Model))
+                {
+                    c.ReportIssue(Rule, c.Node);
+                }
+            },
+            ObjectCreationExpression);
 
     protected static bool IsDateTimeConstructorWithoutKindParameter(SyntaxNode objectCreation, SemanticModel semanticModel) =>
         semanticModel.GetSymbolInfo(objectCreation).Symbol is IMethodSymbol ctor

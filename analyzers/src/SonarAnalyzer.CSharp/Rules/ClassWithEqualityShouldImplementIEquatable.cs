@@ -48,7 +48,8 @@ namespace SonarAnalyzer.CSharp.Rules
                         .Where(IsIEquatableEqualsMethodCandidate)
                         .ToList()
                         .ForEach(ms => c.ReportIssue(rule, classDeclaration.Identifier, ms.Parameters[0].Type.Name));
-                }, SyntaxKind.ClassDeclaration);
+                },
+                SyntaxKind.ClassDeclaration);
         }
 
         private bool ImplementsIEquatableInterface(ITypeSymbol classSymbol) =>

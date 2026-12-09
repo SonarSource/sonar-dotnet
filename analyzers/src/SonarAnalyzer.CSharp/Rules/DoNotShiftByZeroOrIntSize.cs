@@ -184,8 +184,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             if (shiftSuggestion == 0)
             {
-                return string.Format(MessageFormatUseLargerTypeOrPromote,
-                    "less than " + typeSizeInBits);
+                return string.Format(MessageFormatUseLargerTypeOrPromote, "less than " + typeSizeInBits);
             }
 
             return string.Format(MessageFormatUseLargerTypeOrPromote, shiftSuggestion);

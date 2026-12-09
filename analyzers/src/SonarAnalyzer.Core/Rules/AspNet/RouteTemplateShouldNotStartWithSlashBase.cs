@@ -50,12 +50,14 @@ public abstract class RouteTemplateShouldNotStartWithSlashBase<TSyntaxKind>() : 
                         {
                             controllerActionInfo.Push(new ActionParametersInfo(RouteAttributeTemplateArguments(methodSymbol.GetAttributes())));
                         }
-                    }, Language.SyntaxKind.MethodDeclarations);
+                    },
+                        Language.SyntaxKind.MethodDeclarations);
 
                     symbolStartContext.RegisterSymbolEndAction(symbolEndContext =>
                         ReportIssues(symbolEndContext, symbol, controllerActionInfo));
                 }
-            }, SymbolKind.NamedType);
+            },
+                SymbolKind.NamedType);
         });
 
     private void ReportIssues(SonarSymbolReportingContext context, INamedTypeSymbol controllerSymbol, ConcurrentStack<ActionParametersInfo> actions)

@@ -29,14 +29,16 @@ public sealed class ConstructorOverridableCall : SonarDiagnosticAnalyzer
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterSymbolStartAction(c =>
-        {
-            if (c.Symbol is IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType.IsSealed: false } constructor
-                && !constructor.ContainingType.DerivesFrom(KnownType.Nancy_NancyModule))
+        context.RegisterSymbolStartAction(
+            c =>
             {
-                c.RegisterSyntaxNodeAction(cc => CheckOverridableCallInConstructor(cc, constructor), SyntaxKind.InvocationExpression);
-            }
-        }, SymbolKind.Method);
+                if (c.Symbol is IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType.IsSealed: false } constructor
+                    && !constructor.ContainingType.DerivesFrom(KnownType.Nancy_NancyModule))
+                {
+                    c.RegisterSyntaxNodeAction(cc => CheckOverridableCallInConstructor(cc, constructor), SyntaxKind.InvocationExpression);
+                }
+            },
+            SymbolKind.Method);
 
     private static void CheckOverridableCallInConstructor(SonarSyntaxNodeReportingContext context, IMethodSymbol constructor)
     {

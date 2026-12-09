@@ -54,22 +54,24 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private static void RegisterActionForDestructor(SonarCodeFixContext context, SyntaxNode root, SyntaxNode method) =>
-            context.RegisterCodeFix(TitleRemoveDestructor,
-                                    c =>
-                                    {
-                                        var newRoot = root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia);
-                                        return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
-                                    },
-                                    context.Diagnostics);
+            context.RegisterCodeFix(
+                TitleRemoveDestructor,
+                c =>
+                {
+                    var newRoot = root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia);
+                    return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
+                },
+                context.Diagnostics);
 
         private static void RegisterActionForConstructor(SonarCodeFixContext context, SyntaxNode root, SyntaxNode method) =>
-            context.RegisterCodeFix(TitleRemoveConstructor,
-                                    c =>
-                                    {
-                                        var newRoot = root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia);
-                                        return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
-                                    },
-                                    context.Diagnostics);
+            context.RegisterCodeFix(
+                TitleRemoveConstructor,
+                c =>
+                {
+                    var newRoot = root.RemoveNode(method, SyntaxRemoveOptions.KeepNoTrivia);
+                    return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
+                },
+                context.Diagnostics);
 
         private static void RegisterActionForBaseCall(SonarCodeFixContext context, SyntaxNode root, SyntaxNode initializer)
         {
@@ -78,13 +80,14 @@ namespace SonarAnalyzer.CSharp.Rules
                 return;
             }
 
-            context.RegisterCodeFix(TitleRemoveBaseCall,
-                                    c =>
-                                    {
-                                        var newRoot = RemoveInitializer(root, constructor);
-                                        return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
-                                    },
-                                    context.Diagnostics);
+            context.RegisterCodeFix(
+                TitleRemoveBaseCall,
+                c =>
+                {
+                    var newRoot = RemoveInitializer(root, constructor);
+                    return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
+                },
+                context.Diagnostics);
         }
 
         private static SyntaxNode RemoveInitializer(SyntaxNode root, ConstructorDeclarationSyntax constructor)

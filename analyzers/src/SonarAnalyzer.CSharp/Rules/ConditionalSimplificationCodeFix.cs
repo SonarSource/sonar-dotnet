@@ -83,9 +83,10 @@ namespace SonarAnalyzer.CSharp.Rules
                         conditional.Condition.TryGetExpressionComparedToNull(out compared, out var comparedIsNullInTrue);
                         if (context.IsCoalesceAssignmentSupported && ConditionalSimplification.IsCoalesceAssignmentCandidate(conditional, compared))
                         {
-                            return CoalesceAssignmentExpression(context,
-                                                                ((AssignmentExpressionSyntax)conditional.GetFirstNonParenthesizedParent()).Left,
-                                                                (comparedIsNullInTrue ? conditional.WhenTrue : conditional.WhenFalse).WithoutEnclosingParentheses);
+                            return CoalesceAssignmentExpression(
+                                context,
+                                ((AssignmentExpressionSyntax)conditional.GetFirstNonParenthesizedParent()).Left,
+                                (comparedIsNullInTrue ? conditional.WhenTrue : conditional.WhenFalse).WithoutEnclosingParentheses);
                         }
                     }
                     break;

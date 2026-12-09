@@ -42,13 +42,16 @@ namespace SonarAnalyzer.Core.Rules
         protected DoNotLockWeakIdentityObjectsBase() : base(DiagnosticId) { }
 
         protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-            {
-                var lockExpression = Language.Syntax.NodeExpression(c.Node);
-                if (c.Model.GetSymbolInfo(lockExpression).Symbol?.SymbolType is { } lockExpressionType && lockExpressionType.DerivesFromAny(weakIdentityTypes))
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
+                c =>
                 {
-                    c.ReportIssue(Rule, lockExpression, lockExpressionType.Name);
-                }
-            }, SyntaxKind);
+                    var lockExpression = Language.Syntax.NodeExpression(c.Node);
+                    if (c.Model.GetSymbolInfo(lockExpression).Symbol?.SymbolType is { } lockExpressionType && lockExpressionType.DerivesFromAny(weakIdentityTypes))
+                    {
+                        c.ReportIssue(Rule, lockExpression, lockExpressionType.Name);
+                    }
+                },
+                SyntaxKind);
     }
 }

@@ -61,7 +61,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
                             VerifyXPathDocumentConstructor(c, objectCreation);
                         },
-                        SyntaxKind.ObjectCreationExpression, SyntaxKindEx.ImplicitObjectCreationExpression);
+                        SyntaxKind.ObjectCreationExpression,
+                        SyntaxKindEx.ImplicitObjectCreationExpression);
 
                     ccc.RegisterNodeAction(
                         c =>

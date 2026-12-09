@@ -64,7 +64,8 @@ public sealed class DoNotMarkEnumsWithFlags : SonarDiagnosticAnalyzer
                 {
                     c.ReportIssue(Rule, enumDeclaration.Identifier, invalidMembers);
                 }
-            }, SyntaxKind.EnumDeclaration);
+            },
+            SyntaxKind.EnumDeclaration);
 
     private static BigInteger? GetEnumValueOrDefault(IFieldSymbol enumMember) =>
         enumMember.HasConstantValue

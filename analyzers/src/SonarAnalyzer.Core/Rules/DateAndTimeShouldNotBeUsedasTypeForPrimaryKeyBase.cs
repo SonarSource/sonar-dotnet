@@ -43,13 +43,16 @@ public abstract class DateAndTimeShouldNotBeUsedasTypeForPrimaryKeyBase<TSyntaxK
         {
             if (ShouldRegisterAction(startContext.Compilation))
             {
-                startContext.RegisterNodeAction(Language.GeneratedCodeRecognizer, nodeContext =>
-                {
-                    foreach (var propertyType in TypeNodesOfTemporalKeyProperties(nodeContext))
+                startContext.RegisterNodeAction(
+                    Language.GeneratedCodeRecognizer,
+                    nodeContext =>
                     {
-                        nodeContext.ReportIssue(Rule, propertyType, Language.Syntax.NodeIdentifier(propertyType)?.ValueText);
-                    }
-                }, Language.SyntaxKind.ClassDeclaration);
+                        foreach (var propertyType in TypeNodesOfTemporalKeyProperties(nodeContext))
+                        {
+                            nodeContext.ReportIssue(Rule, propertyType, Language.Syntax.NodeIdentifier(propertyType)?.ValueText);
+                        }
+                    },
+                    Language.SyntaxKind.ClassDeclaration);
             }
         });
 

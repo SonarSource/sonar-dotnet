@@ -35,7 +35,8 @@ public static class IssueReporter
         "S1481",
         "S1871");
 
-    private static readonly Regex VbNetErrorPattern = new Regex(@"\s+error(\s+\S+)?\s*:",
+    private static readonly Regex VbNetErrorPattern = new Regex(
+        @"\s+error(\s+\S+)?\s*:",
         RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
         Constants.DefaultRegexTimeout);
 
@@ -147,7 +148,8 @@ public static class IssueReporter
             diagnostic.Descriptor.HelpLinkUri,
             diagnostic.Descriptor.CustomTags.ToArray());
 
-        return Diagnostic.Create(descriptor,
+        return Diagnostic.Create(
+            descriptor,
             mappedLocation,
             diagnostic.AdditionalLocations.Select(x => x.EnsureMappedLocation()).ToImmutableList(),
             diagnostic.Properties);

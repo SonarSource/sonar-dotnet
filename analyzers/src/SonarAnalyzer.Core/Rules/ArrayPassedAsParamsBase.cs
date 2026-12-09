@@ -32,19 +32,22 @@ public abstract class ArrayPassedAsParamsBase<TSyntaxKind, TArgumentNode> : Sona
     protected ArrayPassedAsParamsBase() : base(DiagnosticId) {}
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            if (LastArgumentIfArrayCreation(c.Node) is { } lastArgument
-                && c.Model.GetSymbolInfo(c.Node).Symbol is IMethodSymbol methodSymbol
-                && Language.MethodParameterLookup(c.Node, methodSymbol) is { } parameterLookup
-                && parameterLookup.TryGetSymbol(lastArgument, out var param)
-                && param is { IsParams: true }
-                && !IsArrayOfCandidateTypes(lastArgument, parameterLookup, param, c.Model)
-                && !IsJaggedArrayParam(param))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, lastArgument.GetLocation());
-            }
-        }, ExpressionKinds);
+                if (LastArgumentIfArrayCreation(c.Node) is { } lastArgument
+                    && c.Model.GetSymbolInfo(c.Node).Symbol is IMethodSymbol methodSymbol
+                    && Language.MethodParameterLookup(c.Node, methodSymbol) is { } parameterLookup
+                    && parameterLookup.TryGetSymbol(lastArgument, out var param)
+                    && param is { IsParams: true }
+                    && !IsArrayOfCandidateTypes(lastArgument, parameterLookup, param, c.Model)
+                    && !IsJaggedArrayParam(param))
+                {
+                    c.ReportIssue(Rule, lastArgument.GetLocation());
+                }
+            },
+            ExpressionKinds);
 
     private static bool IsJaggedArrayParam(IParameterSymbol param) =>
         param.Type is IArrayTypeSymbol { ElementType: IArrayTypeSymbol };
