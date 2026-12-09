@@ -2,8 +2,9 @@
 
   <PropertyGroup>
     <!-- .NET Framework 4.8 tests require Windows, so net48 is built and tested only there.
-         NuGet restore still sees net48 on every OS, so packages.lock.json is the same everywhere. -->
-    <TargetFrameworks>net48;net11.0</TargetFrameworks>
+         NuGet restore still sees net48 on every OS, so packages.lock.json is the same everywhere. 
+         Visual Studio picks the default runtime based on order, so we put net48 last. -->
+    <TargetFrameworks>net11.0;net48</TargetFrameworks>
     <TargetFrameworks Condition="!$([MSBuild]::IsOSPlatform('Windows')) and '$(MSBuildIsRestoring)' != 'true'">net11.0</TargetFrameworks>
     <SonarQubeTestProject>false</SonarQubeTestProject>
   </PropertyGroup>
