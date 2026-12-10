@@ -533,8 +533,8 @@
       },
       "System.Reflection.MetadataLoadContext": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "IixPUjMvqADBklO1Cz9OiEcfxIwFptmAwnm02DVTmW5JW4k06HU76boTVxPMChOvalE6FFJH3H82gO8+sgDhwQ=="
+        "resolved": "10.0.16",
+        "contentHash": "3614MmetPf9w0TT52lnXGDqxUF7ZAZ5FqV7JzoApmqal1oiWd6bMd/vpzBGZWRVPZArpM2IRCItosqDavo7OoQ=="
       },
       "System.Resources.ResourceManager": {
         "type": "Transitive",
@@ -601,7 +601,7 @@
       "Internal.SonarAnalyzer.ShimLayer.Generator": {
         "type": "Project",
         "dependencies": {
-          "System.Reflection.MetadataLoadContext": "[11.0.0, )"
+          "System.Reflection.MetadataLoadContext": "[10.0.16, )"
         }
       },
       "sonaranalyzer.cfg": {
