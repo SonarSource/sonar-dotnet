@@ -54,5 +54,32 @@ namespace MyLibrary
         {
             return (T) Convert.ChangeType(value, typeof(T));
         }
+
+        public void Jagged<T>(T[][] values) { }                                 // Compliant NET-5262
+        public void JaggedMultiDimensional<T>(T[][,] values) { }                // Compliant NET-5262
+        public void JaggedNotUsed<T, U>(T[][] values) { }                       // Noncompliant NET-5262
+        public void JaggedInGeneric<T>(List<T[][]> values) { }                  // Compliant NET-5262
+        public void NestedInGeneric<T>(Outer<T>.Inner value) { }                // Compliant NET-5262
+        public void NestedInGenericTwoLevels<T>(Outer<T>.Inner.Deep value) { }  // Compliant NET-5262
+        public void NestedInGenericArray<T>(Outer<T>.Inner[] values) { }        // Compliant NET-5262
+        public void NestedInGenericArgument<T>(List<Outer<T>.Inner> values) { } // Compliant NET-5262
+        public void NestedNotUsed<T, U>(Outer<T>.Inner value) { }               // Noncompliant NET-5262
+        public void NestedOfNonGeneric<T>(Plain.Inner value) { }                // Noncompliant NET-5262
+        public void NestedTypeArgumentOnly<T>(Outer<int>.Inner<T> value) { }    // Compliant NET-5262
+    }
+
+    public class Outer<T>
+    {
+        public class Inner
+        {
+            public class Deep { }
+        }
+
+        public class Inner<U> { }
+    }
+
+    public class Plain
+    {
+        public class Inner { }
     }
 }

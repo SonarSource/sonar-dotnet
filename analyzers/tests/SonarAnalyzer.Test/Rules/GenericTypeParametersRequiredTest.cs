@@ -25,5 +25,9 @@ namespace SonarAnalyzer.Test.Rules
         [TestMethod]
         public void GenericTypeParametersRequired() =>
             new VerifierBuilder<GenericTypeParametersRequired>().AddPaths("GenericTypeParametersRequired.cs").Verify();
+
+        [TestMethod]
+        public void GenericTypeParametersRequired_Latest() =>
+            new VerifierBuilder<GenericTypeParametersRequired>().AddPaths("GenericTypeParametersRequired.Latest.cs").WithOptions(LanguageOptions.CSharpLatest).Verify();
     }
 }

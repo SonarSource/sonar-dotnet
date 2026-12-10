@@ -42,44 +42,16 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var argumentTypes = methodDeclaration
-                            .ParameterList
-                            .Parameters
-                            .Select(p => c.Model.GetDeclaredSymbol(p)?.Type);
+                        .ParameterList
+                        .Parameters
+                        .Select(p => c.Model.GetDeclaredSymbol(p)?.Type)
+                        .ToArray();
 
-                    var typeParametersInArguments = new HashSet<ITypeParameterSymbol>();
-                    foreach (var argumentType in argumentTypes)
-                    {
-                        AddTypeParameters(argumentType, typeParametersInArguments);
-                    }
-
-                    if (typeParameters.Except(typeParametersInArguments).Any())
+                    if (typeParameters.Any(typeParameter => !argumentTypes.Any(x => x.ContainsTypeParameter(typeParameter))))
                     {
                         c.ReportIssue(Rule, methodDeclaration.Identifier);
                     }
                 },
                 SyntaxKind.MethodDeclaration);
-
-        private static void AddTypeParameters(ITypeSymbol argumentSymbol, ISet<ITypeParameterSymbol> set)
-        {
-            var localArgumentSymbol = argumentSymbol;
-
-            if (localArgumentSymbol is IArrayTypeSymbol arrayTypeSymbol)
-            {
-                localArgumentSymbol = arrayTypeSymbol.ElementType;
-            }
-
-            if (localArgumentSymbol.Is(TypeKind.TypeParameter))
-            {
-                set.Add(localArgumentSymbol as ITypeParameterSymbol);
-            }
-
-            if (localArgumentSymbol is INamedTypeSymbol namedSymbol)
-            {
-                foreach (var typeParam in namedSymbol.TypeArguments)
-                {
-                    AddTypeParameters(typeParam, set);
-                }
-            }
-        }
     }
 }
