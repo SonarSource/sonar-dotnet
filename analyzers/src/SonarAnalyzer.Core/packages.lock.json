@@ -50,9 +50,9 @@
       },
       "SonarAnalyzer.CommonsConfigurations": {
         "type": "Direct",
-        "requested": "[2.37.0.15708, )",
-        "resolved": "2.37.0.15708",
-        "contentHash": "wjy3iszCgGQnqv1hCqCYrnkiu9fmTw2azFSg0W+1UMg2jueEEtV/C80YyJ9vX/1QweZHQg0Dz9q+EXOQ0K6mqA=="
+        "requested": "[2.38.0.15814, )",
+        "resolved": "2.38.0.15814",
+        "contentHash": "eo0gCC/DiwgINfKVStdiWKIEE/lr41eFeeo+KAIy285BouUySiNoqJS3+p44atteRoe9wUQsKx+CcqowWdKFyQ=="
       },
       "SonarAnalyzer.CSharp.Styling": {
         "type": "Direct",
