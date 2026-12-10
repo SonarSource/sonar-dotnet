@@ -172,17 +172,9 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
         private static bool AreParameterTypesEqual(IEnumerable<IParameterSymbol> first, IEnumerable<IParameterSymbol> second) =>
             first.Equals(second, AreParameterTypesEqual);
 
-        private static bool AreParameterTypesEqual(IParameterSymbol first, IParameterSymbol second)
-        {
-            if (first.RefKind != second.RefKind)
-            {
-                return false;
-            }
-
-            return first.Type.TypeKind == TypeKind.TypeParameter
-                ? second.Type.TypeKind == TypeKind.TypeParameter
-                : Equals(first.Type.OriginalDefinition, second.Type.OriginalDefinition);
-        }
+        private static bool AreParameterTypesEqual(IParameterSymbol first, IParameterSymbol second) =>
+            first.RefKind == second.RefKind
+            && first.Type.IsStructurallyEquivalentTo(second.Type, TypeParameterEquivalence.ByMethodOrdinal);
 
         private static bool IsDecreasingAccess(Accessibility baseAccess, Accessibility memberAccess, bool isOverride)
         {

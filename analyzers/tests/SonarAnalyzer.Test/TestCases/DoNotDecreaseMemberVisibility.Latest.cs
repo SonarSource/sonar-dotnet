@@ -111,9 +111,9 @@ namespace MyLibrary
 
         private void Method_11<V>(int count) { } // Noncompliant
 
-        private void Method_12<V, T>(T obj, V obj2) { } // Noncompliant
+        private void Method_12<V, T>(T obj, V obj2) { } // Compliant NET-1621, different signature: the type parameters are swapped
 
-        private void Method_13<V, T>(T obj, IEnumerable<T> obj2) { } // Noncompliant
+        private void Method_13<V, T>(T obj, IEnumerable<T> obj2) { } // Compliant NET-1621, different signature: the type parameters are swapped
 
         private void Method_14(int count) { } // Noncompliant
 

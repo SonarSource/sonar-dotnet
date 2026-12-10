@@ -92,9 +92,9 @@ namespace MyLibrary
 
         private void Method_11<V>(int count) { } // Noncompliant
 
-        private void Method_12<V, T>(T obj, V obj2) { } // Noncompliant
+        private void Method_12<V, T>(T obj, V obj2) { } // Compliant NET-1621, different signature: the type parameters are swapped
 
-        private void Method_13<V, T>(T obj, IEnumerable<T> obj2) { } // Noncompliant
+        private void Method_13<V, T>(T obj, IEnumerable<T> obj2) { } // Compliant NET-1621, different signature: the type parameters are swapped
 
         private void Method_14(int count) { } // Noncompliant
 
@@ -193,7 +193,64 @@ namespace Repro_8666
 
     public class DerivedClass : BaseClass
     {
-        private void DoSomething(IEnumerable<string> numbers) { }   // Noncompliant - FP: the method in the derived class has different arguments
+        private void DoSomething(IEnumerable<string> numbers) { }   // Compliant NET-1621, different type argument
+    }
+}
+
+namespace Repro_1621
+{
+    public class Outer<T>
+    {
+        public class Inner { }
+    }
+
+    public class BaseClass
+    {
+        protected virtual void Nested(Dictionary<string, List<int>> x) { }
+        protected virtual void Arrays(IEnumerable<int[]> x) { }
+        protected virtual void Tuples((int, string) x) { }
+        protected virtual void NestedType(Outer<int>.Inner x) { }
+        protected virtual void Swapped<T, U>(T first, U second) { }
+        protected virtual void Renamed<T, U>(T first, U second) { }
+        protected virtual int this[IEnumerable<int> index] => 0;
+    }
+
+    public class DerivedDifferent : BaseClass
+    {
+        private void Nested(Dictionary<string, List<string>> x) { }     // Compliant NET-1621
+        private void Arrays(IEnumerable<string[]> x) { }                // Compliant NET-1621
+        private void Tuples((int, int) x) { }                           // Compliant NET-1621
+        private void NestedType(Outer<string>.Inner x) { }              // Compliant NET-1621
+        private void Swapped<T, U>(U first, T second) { }               // Compliant NET-1621, the type parameters are swapped
+        private int this[IEnumerable<string> index] => 0;               // Compliant NET-1621
+    }
+
+    public class DerivedSame : BaseClass
+    {
+        private void Nested(Dictionary<string, List<int>> x) { }        // Noncompliant
+        private void Arrays(IEnumerable<int[]> x) { }                   // Noncompliant
+        private void Tuples((int, string) x) { }                        // Noncompliant
+        private void NestedType(Outer<int>.Inner x) { }                 // Noncompliant
+        private void Renamed<A, B>(A first, B second) { }               // Noncompliant
+        private int this[IEnumerable<int> index] => 0;                  // Noncompliant
+    }
+}
+
+namespace DynamicAsObject
+{
+    public class BaseClass
+    {
+        protected virtual void Top(object x) { }
+        protected virtual void Nested(IEnumerable<object> x) { }
+        protected virtual void Arrays(object[] x) { }
+    }
+
+    public class DerivedClass : BaseClass
+    {
+        // FN NET-5379: dynamic is the same type as object in a signature, so these hide the base members. Only Nested is new in this PR, Top and Arrays were already missed.
+        private void Top(dynamic x) { }                 // Compliant
+        private void Nested(IEnumerable<dynamic> x) { } // Compliant
+        private void Arrays(dynamic[] x) { }            // Compliant
     }
 }
 
