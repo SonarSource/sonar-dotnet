@@ -68,6 +68,100 @@ namespace Tests.Diagnostics
 
         void Foo8<T>(KeyValuePair<KeyValuePair<T, int>, string> ids);
         void Foo8<U>(KeyValuePair<KeyValuePair<U, int>, string> messages, string delimiter = "\n"); // Noncompliant
+
+        void Foo9<T>(T[] messages);
+        void Foo9<T>(T[] messages, string delimiter = "\n"); // Noncompliant NET-5264
+
+        void Foo10<T>(T[][] messages);
+        void Foo10<V>(V[][] messages, string delimiter = "\n"); // Noncompliant NET-5264
+
+        void Foo11<T>(T[,] messages);
+        void Foo11<V>(V[,] messages, string delimiter = "\n"); // Noncompliant NET-5264
+
+        void Foo12<T>(List<T[]> messages);
+        void Foo12<V>(List<V[]> messages, string delimiter = "\n"); // Noncompliant NET-5264
+
+        void Foo13<T>(T[] messages);
+        void Foo13<V>(V[,] messages, string delimiter = "\n"); // Compliant, different array rank
+
+        void Foo14<T>(T[] messages);
+        void Foo14<V>(string[] messages, string delimiter = "\n"); // Compliant, string[] is not V[]
+
+        void Foo15<T>(T[] messages);
+        void Foo15<V>(V[][] messages, string delimiter = "\n"); // Compliant, different nesting depth
+
+        void Foo16<T, U>(T first, U second);
+        void Foo16<T, U>(U first, T second, string delimiter = "\n"); // Compliant NET-5264, the type parameters are swapped
+
+        void Foo17<T, U>(T[] first, U second);
+        void Foo17<T, U>(U[] first, T second, string delimiter = "\n"); // Compliant NET-5264, the type parameters are swapped
+
+        void Foo18<T>(Outer<T>.Inner messages);
+        void Foo18<V>(Outer<V>.Inner messages, string delimiter = "\n"); // Noncompliant NET-5264
+
+        void Foo19<T>(Outer<T>.Inner messages);
+        void Foo19<V>(Outer<int>.Inner messages, string delimiter = "\n"); // Compliant NET-5264, the containing type differs
+
+        // FN NET-5379: dynamic is the same type as object in a signature, so these overlap. They are reported once IsStructurallyEquivalentTo handles it, then this test needs updating.
+        void FooDynamic1(object messages);
+        void FooDynamic1(dynamic messages, string delimiter = "\n"); // Compliant
+
+        void FooDynamic2(object[] messages);
+        void FooDynamic2(dynamic[] messages, string delimiter = "\n"); // Compliant
+
+        void FooDynamic3(IEnumerable<object> messages);
+        void FooDynamic3(IEnumerable<dynamic> messages, string delimiter = "\n"); // Compliant
+    }
+
+    public class Outer<T>
+    {
+        public class Inner { }
+    }
+
+    // The default of the longer overload is reachable when a call can only bind to it
+    public class RefKindOverloads
+    {
+        public void ByRef(int x) { }
+        public void ByRef(ref int x, int y = 0) { } // Compliant NET-5264, ByRef(ref v) binds here and uses the default
+
+        public void ByOut(int x) { }
+        public void ByOut(out int x, int y = 0) { x = 0; } // Compliant NET-5264, ByOut(out v) binds here and uses the default
+
+        public void ByIn(int x) { }
+        public void ByIn(in int x, int y = 0) { } // Compliant NET-5264, ByIn(in v) binds here and uses the default
+
+        public void RefToValue(ref int x) { }
+        public void RefToValue(int x, int y = 0) { } // Compliant NET-5264, RefToValue(v) binds here and uses the default
+
+        public void OutToValue(out int x) { x = 0; }
+        public void OutToValue(int x, int y = 0) { } // Compliant NET-5264, OutToValue(v) binds here and uses the default
+
+        public void RefToOut(ref int x) { }
+        public void RefToOut(out int x, int y = 0) { x = 0; } // Compliant NET-5264, RefToOut(out v) binds here and uses the default
+
+        public void InToOut(in int x) { }
+        public void InToOut(out int x, int y = 0) { x = 0; } // Compliant NET-5264, InToOut(out v) binds here and uses the default
+
+        public void RefToIn(ref int x) { }
+        public void RefToIn(in int x, int y = 0) { } // Compliant NET-5264, RefToIn(v) binds here and uses the default
+
+        public void OutToRef(out int x) { x = 0; }
+        public void OutToRef(ref int x, int y = 0) { } // Compliant NET-5264, OutToRef(ref v) binds here and uses the default
+
+        public void OutToIn(out int x) { x = 0; }
+        public void OutToIn(in int x, int y = 0) { } // Compliant NET-5264, OutToIn(v) binds here and uses the default
+
+        public void SameRef(ref int x) { }
+        public void SameRef(ref int x, int y = 0) { } // Noncompliant
+
+        public void SameOut(out int x) { x = 0; }
+        public void SameOut(out int x, int y = 0) { x = 0; } // Noncompliant
+
+        public void SameIn(in int x) { }
+        public void SameIn(in int x, int y = 0) { } // Noncompliant
+
+        public void InTakesValue(in int x) { }
+        public void InTakesValue(int x, int y = 0) { } // Noncompliant, InTakesValue(v) binds to the first overload
     }
 
     public interface IInterfaceWithDefaultImpl

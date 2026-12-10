@@ -68,11 +68,7 @@ public abstract class ArgumentTracker<TSyntaxKind> : SyntaxTrackerBase<TSyntaxKi
     private bool RefKindMatches(ArgumentDescriptor descriptor, SyntaxNode argumentNode) =>
         descriptor.RefKind is not { } expectedRefKind // When null: No RefKind constraint was specified
         || ArgumentRefKind(argumentNode) is not { } actualRefKind // When null: In VB, the argument does not need ref/out keywords on the call side
-        || expectedRefKind == actualRefKind
-        // For parameter ref kind "in", on the call side "in" is optional or can be "ref" instead
-        // For "ref readonly" parameters, "none", "in" and "ref" are allowed on the call side
-        || (expectedRefKind is RefKindEx.In && actualRefKind is RefKind.None or RefKind.Ref)
-        || (expectedRefKind is RefKindEx.RefReadOnlyParameter && actualRefKind is RefKind.None or RefKind.Ref or RefKindEx.In);
+        || expectedRefKind.AcceptedCallSideRefKinds.Contains(actualRefKind);
 
     private static bool ParameterMatches(IParameterSymbol parameter, Func<IParameterSymbol, bool> parameterConstraint, Func<IMethodSymbol, bool> invokedMemberConstraint)
     {

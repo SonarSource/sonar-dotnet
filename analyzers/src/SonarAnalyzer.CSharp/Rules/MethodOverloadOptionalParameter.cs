@@ -104,28 +104,13 @@ namespace SonarAnalyzer.CSharp.Rules
             hidingInfo.HiddenMethod.Parameters.IndexOf(hidingInfo.ParameterToReportOn) < hidingInfo.HiddenMethod.Parameters.Length - 1;
 
         private static bool IsMethodHidingOriginal(IMethodSymbol candidateHidingMethod, IMethodSymbol method) =>
-            candidateHidingMethod.Parameters
-                                 .Zip(method.Parameters, (param1, param2) => new { param1, param2 })
-                                 .All(p => AreTypesEqual(p.param1.Type, p.param2.Type)
-                                           && p.param1.IsOptional == p.param2.IsOptional);
+            candidateHidingMethod.Parameters.Zip(method.Parameters, IsParameterHiding).All(x => x);
 
-        private static bool AreTypesEqual(ITypeSymbol t1, ITypeSymbol t2) =>
-            Equals(t1, t2)
-            || (t1.Is(TypeKind.TypeParameter) && t2.Is(TypeKind.TypeParameter))
-            || AreGenericInstancesTypesEqual(t1, t2);
-
-        private static bool AreGenericInstancesTypesEqual(ITypeSymbol t1, ITypeSymbol t2)
-        {
-            if (!t1.OriginalDefinition.Equals(t2.OriginalDefinition))
-            {
-                return false;
-            }
-            if (t1 is INamedTypeSymbol named1 && t2 is INamedTypeSymbol named2)
-            {
-                return named1.TypeArguments.SequenceEqual(named2.TypeArguments, AreTypesEqual);
-            }
-            return false;
-        }
+        // Generic constraints are not considered yet, see NET-5397. Before C# 12, "in" does not accept "ref" and this is a FP: accepted tradeoff, the pattern is rare.
+        private static bool IsParameterHiding(IParameterSymbol hiding, IParameterSymbol hidden) =>
+            hiding.IsOptional == hidden.IsOptional
+            && hidden.RefKind.AcceptedCallSideRefKinds.All(x => hiding.RefKind.AcceptedCallSideRefKinds.Contains(x)) // The default is only reachable by a call that the hiding method cannot take
+            && hiding.Type.IsStructurallyEquivalentTo(hidden.Type, TypeParameterEquivalence.ByMethodOrdinal);
 
         private static bool ShouldSkip(IMethodSymbol methodSymbol) =>
             methodSymbol.InterfaceMembers().Any()

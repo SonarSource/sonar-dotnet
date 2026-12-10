@@ -103,3 +103,33 @@ public union SampleUnion(Sample, SampleWithMethod)
     void Method(string[] messages) { }
     void Method(string[] messages, string delimiter = "\n") { } // Noncompliant
 }
+
+public class RefReadOnlyOverloads
+{
+    public void ToOut(ref readonly int x) { }
+    public void ToOut(out int x, int y = 0) { x = 0; } // Compliant NET-5264, ToOut(out v) binds here and uses the default
+
+    public void RefToRefReadonly(ref int x) { }
+    public void RefToRefReadonly(ref readonly int x, int y = 0) { } // Compliant NET-5264, RefToRefReadonly(v) binds here and uses the default
+
+    public void OutToRefReadonly(out int x) { x = 0; }
+    public void OutToRefReadonly(ref readonly int x, int y = 0) { } // Compliant NET-5264, OutToRefReadonly(v) binds here and uses the default
+
+    public void InToRefReadonly(in int x) { }
+    public void InToRefReadonly(ref readonly int x, int y = 0) { } // Noncompliant
+
+    public void SameRefReadonly(ref readonly int x) { }
+    public void SameRefReadonly(ref readonly int x, int y = 0) { } // Noncompliant
+
+    public void TakesValue(ref readonly int x) { }
+    public void TakesValue(int x, int y = 0) { } // Noncompliant, TakesValue(v) binds to the first overload
+
+    public void TakesRef(ref readonly int x) { }
+    public void TakesRef(ref int x, int y = 0) { } // Noncompliant, TakesRef(ref v) binds to the first overload
+
+    public void TakesIn(ref readonly int x) { }
+    public void TakesIn(in int x, int y = 0) { } // Noncompliant, TakesIn(in v) binds to the first overload
+
+    public void ValueToRefReadonly(int x) { }
+    public void ValueToRefReadonly(ref readonly int x, int y = 0) { } // Compliant NET-5264, ValueToRefReadonly(in v) binds here and uses the default
+}
