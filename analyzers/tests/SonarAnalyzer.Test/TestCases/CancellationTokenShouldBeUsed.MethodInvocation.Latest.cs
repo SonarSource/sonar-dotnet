@@ -214,6 +214,14 @@ public class AlreadyConfiguredWithCancellationCases
         }
     }
 
+    public async Task Noncompliant_PlainProducerCall(CancellationToken token) // Secondary
+    {
+        // NET-5213: with S9426 enabled as well, only S8949 reports this call, see CancellationTokenShouldBeUsed.BothRules.cs
+        await foreach (var item in GetItemsAsync()) // Noncompliant
+        {
+        }
+    }
+
     public async Task Noncompliant_ConfigureAwaitOnly(CancellationToken token) // Secondary
     {
         // ConfigureAwait alone does not wire cancellation - unlike WithCancellation, it must not exclude S8949's suggestion

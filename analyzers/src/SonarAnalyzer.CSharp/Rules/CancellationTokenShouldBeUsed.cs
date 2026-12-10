@@ -46,6 +46,9 @@ public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnaly
             method.IsStatic ? Static : Any;
     }
 
+    // The context of one code block; CandidateCache is shared by the whole compilation.
+    private readonly record struct CtContext(CtSource CtSource, IMethodSymbol OwningMethod, ConcurrentDictionary<MethodGroupKey, ImmutableArray<string>> CandidateCache);
+
     private static readonly ImmutableArray<string> ExcludedHostLifetimeTokens = ImmutableArray.Create("ApplicationStarted", "ApplicationStopped");
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(RuleS8949, RuleS9426);
@@ -78,6 +81,7 @@ public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnaly
                                         // static CT could be passed but the FN is acceptable, FPs are not. A constructor
                                         // can't be async, so this guard is a no-op for await-foreach-based node kinds.
                                         var initializerSpan = (codeBlockStart.CodeBlock as ConstructorDeclarationSyntax)?.Initializer?.Span;
+                                        var ctContext = new CtContext(ctSource, owningMethod, candidateCache);
                                         codeBlockStart.RegisterNodeAction(
                                             nodeContext =>
                                             {
@@ -86,11 +90,11 @@ public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnaly
                                                     switch (nodeContext.Node.Kind())
                                                     {
                                                         case SyntaxKind.InvocationExpression:
-                                                            AnalyzeInvocation(nodeContext, ctSource, owningMethod, candidateCache);
+                                                            AnalyzeInvocation(nodeContext, ctContext);
                                                             break;
                                                         case SyntaxKind.ForEachStatement:
                                                         case SyntaxKindEx.ForEachVariableStatement:
-                                                            AnalyzeAwaitForEach(nodeContext, ctSource);
+                                                            AnalyzeAwaitForEach(nodeContext, ctContext);
                                                             break;
                                                     }
                                                 }
@@ -235,4 +239,17 @@ public sealed partial class CancellationTokenShouldBeUsed : SonarDiagnosticAnaly
     private static bool IsNewCancellationTokenTrue(ExpressionSyntax expression) =>
         ObjectCreationFactory.TryCreate(expression) is { ArgumentList.Arguments: { Count: 1 } arguments }
         && arguments[0].Expression.IsKind(SyntaxKind.TrueLiteralExpression);
+
+    // 'default' passes nothing, unlike CancellationToken.None, which is a deliberate opt-out. The same in S8949 and S9426.
+    private static bool IsDefaultLiteral(ExpressionSyntax expression) =>
+        expression.RemoveParentheses() is { RawKind: (int)SyntaxKind.DefaultExpression or (int)SyntaxKindEx.DefaultLiteralExpression };
+
+    // Arguments bound to a CancellationToken parameter. ParameterLookup resolves named and reordered args correctly;
+    // params CT[] is skipped because its element type (CancellationToken[]) does not match CT.
+    private static IEnumerable<ArgumentSyntax> CancellationTokenArguments(InvocationExpressionSyntax invocation, IMethodSymbol method)
+    {
+        var paramLookup = new CSharpMethodParameterLookup(invocation.ArgumentList, method);
+        return invocation.ArgumentList.Arguments.Where(x =>
+            paramLookup.TryGetSymbol(x, out var param) && param.Type.NullableUnderlyingTypeOrSelf().Is(KnownType.System_Threading_CancellationToken));
+    }
 }

@@ -61,31 +61,13 @@ public class CancellationTokenShouldBeUsedAwaitForEachTest
                 """)
             .VerifyNoIssues();
 
-    // NET-5213 reproducer: both rules fire on the same call, each suggesting a different fix for the same missing token. S8949 should win, S9426 should stay silent.
+    // NET-5213: both rules are enabled to see where they report the same call.
     [TestMethod]
-    public void CancellationTokenShouldBeUsed_BothRules_ReportSameCall() =>
+    public void CancellationTokenShouldBeUsed_BothRules_CS() =>
         new VerifierBuilder<CancellationTokenShouldBeUsed>()
             .WithOnlyDiagnostics(CancellationTokenShouldBeUsed.RuleS8949, CancellationTokenShouldBeUsed.RuleS9426)
             .WithOptions(LanguageOptions.CSharpLatest)
-            .AddSnippet("""
-                using System.Collections.Generic;
-                using System.Runtime.CompilerServices;
-                using System.Threading;
-                using System.Threading.Tasks;
-
-                public class C
-                {
-                    static async IAsyncEnumerable<int> GetItemsAsync([EnumeratorCancellation] CancellationToken token = default) { yield return 1; await Task.Yield(); }
-
-                    public async Task M(CancellationToken token) // Secondary [flow1, flow2]
-                    {
-                        await foreach (var item in GetItemsAsync()) // Noncompliant [flow1] {{Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
-                                                                    // Noncompliant@-1 [flow2] {{Pass the 'token' to this 'await foreach' via 'WithCancellation' to allow cancellation of the operation.}}
-                        {
-                        }
-                    }
-                }
-                """)
+            .AddPaths("CancellationTokenShouldBeUsed.BothRules.cs")
             .Verify();
 
 #endif

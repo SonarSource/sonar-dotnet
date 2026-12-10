@@ -30,33 +30,33 @@ public sealed partial class CancellationTokenShouldBeUsed
     internal static readonly DiagnosticDescriptor RuleS9426 = DescriptorFactory.Create(DiagnosticIdS9426, MessageFormatS9426);
     private static readonly string[] WithCancellationOrConfigureAwait = [WithCancellation, nameof(Task.ConfigureAwait), ToBlockingEnumerable];
 
-    private static void AnalyzeAwaitForEach(SonarSyntaxNodeReportingContext context, CtSource ctSource)
+    private static void AnalyzeAwaitForEach(SonarSyntaxNodeReportingContext context, CtContext ctContext)
     {
         if (CommonForEachStatementSyntaxWrapper.IsInstance(context.Node)
             && (CommonForEachStatementSyntaxWrapper)context.Node is { AwaitKeyword.RawKind: (int)SyntaxKind.AwaitKeyword, Expression: { } foreachExpression }
-            && UnwrapConfiguredAsyncEnumerable(context.Model, (ExpressionSyntax)foreachExpression.RemoveParentheses()) is { } sourceExpression
-            && !IsTokenPassedToProducer(context.Model, sourceExpression)
+            && UnwrapConfiguredAsyncEnumerable(context, (ExpressionSyntax)foreachExpression.RemoveParentheses(), ctContext) is { } sourceExpression
             && context.Model.GetTypeInfo(sourceExpression, context.Cancel).Type is { } expressionType
-            && (expressionType.Is(KnownType.System_Collections_Generic_IAsyncEnumerable_T) || expressionType.Implements(KnownType.System_Collections_Generic_IAsyncEnumerable_T)))
+            && (expressionType.Is(KnownType.System_Collections_Generic_IAsyncEnumerable_T) || expressionType.Implements(KnownType.System_Collections_Generic_IAsyncEnumerable_T))
+            && !IsTokenPassedOrPassableToProducer(context, sourceExpression, ctContext))
         {
             context.ReportIssue(
                 RuleS9426,
                 sourceExpression.GetIdentifier()?.GetLocation() ?? sourceExpression.GetLocation(),
-                [ctSource.DeclarationToken?.ToSecondaryLocation()],
-                messageArgs: ctSource.Expression.ToString());
+                [ctContext.CtSource.DeclarationToken?.ToSecondaryLocation()],
+                messageArgs: ctContext.CtSource.Expression.ToString());
         }
     }
 
     // Peels off chained WithCancellation/ConfigureAwait calls (either order) to reach the real source - see rspec Exceptions.
-    // Null once WithCancellation is found - already excluded. Deliberately inline-only: a variable already holding
+    // Null once WithCancellation is found - already excluded - or once S8949 reports a call of the chain. Deliberately inline-only: a variable already holding
     // ConfiguredCancelableAsyncEnumerable<T> may carry a token applied upstream that we have no way to verify.
-    private static ExpressionSyntax UnwrapConfiguredAsyncEnumerable(SemanticModel model, ExpressionSyntax expression)
+    private static ExpressionSyntax UnwrapConfiguredAsyncEnumerable(SonarSyntaxNodeReportingContext context, ExpressionSyntax expression, CtContext ctContext)
     {
         while (expression is InvocationExpressionSyntax { Expression.LeftOfDot: { } receiver } invocation
-            && model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method
+            && context.Model.GetSymbolInfo(invocation, context.Cancel).Symbol is IMethodSymbol method
             && IsConfiguredAsyncEnumerableCall(method))
         {
-            if (TerminatesConfiguredChain(method, invocation))
+            if (TerminatesConfiguredChain(method, invocation) || IsReportedByS8949(context, invocation, method, ctContext))
             {
                 return null;
             }
@@ -70,36 +70,42 @@ public sealed partial class CancellationTokenShouldBeUsed
         || method.IsAny(KnownType.System_Runtime_CompilerServices_ConfiguredCancelableAsyncEnumerable_T, WithCancellationOrConfigureAwait);
 
     private static bool TerminatesConfiguredChain(IMethodSymbol method, InvocationExpressionSyntax invocation) =>
-        (method.Name == WithCancellation && !IsDefaultArgument(invocation))
-        || (method.Name == ToBlockingEnumerable && HasExplicitCancellationTokenArgument(invocation, method) && !IsDefaultArgument(invocation));
+        (method.Name is WithCancellation or ToBlockingEnumerable) && HasExplicitCancellationTokenArgument(invocation, method);
 
-    private static bool HasExplicitCancellationTokenArgument(InvocationExpressionSyntax invocation, IMethodSymbol method)
-    {
-        var paramLookup = new CSharpMethodParameterLookup(invocation.ArgumentList, method);
-        return invocation.ArgumentList.Arguments.Any(x =>
-            paramLookup.TryGetSymbol(x, out var param) && param.Type.NullableUnderlyingTypeOrSelf().Is(KnownType.System_Threading_CancellationToken));
-    }
+    private static bool HasExplicitCancellationTokenArgument(InvocationExpressionSyntax invocation, IMethodSymbol method) =>
+        CancellationTokenArguments(invocation, method).Any(x => !IsDefaultLiteral(x.Expression));
 
-    // CancellationToken.None is the established explicit opt-out (see S8949's own message); bare 'default' is not - it never
-    // overrides an [EnumeratorCancellation] parameter, so it must not be treated as having wired anything.
-    private static bool IsDefaultArgument(InvocationExpressionSyntax invocation) =>
-        invocation.ArgumentList.Arguments[0].Expression.RemoveParentheses() is { RawKind: (int)SyntaxKind.DefaultExpression or (int)SyntaxKindEx.DefaultLiteralExpression };
+    // S8949 reports the call (a 'default' token, or a token that could be passed), so S9426 leaves it to S8949 to avoid reporting it twice.
+    // While S8949 is disabled, S9426 reports the call itself.
+    private static bool IsReportedByS8949(SonarSyntaxNodeReportingContext context, InvocationExpressionSyntax invocation, IMethodSymbol method, CtContext ctContext) =>
+        RuleS8949.IsEnabled(context) && S8949MessageFormat(context.Model, invocation, method, ctContext) is not null;
 
     // A token passed to a CancellationToken parameter of the producer is used by it, with or without [EnumeratorCancellation] - see rspec Exceptions.
+    // A producer call S8949 reports (a 'default' token, or a token that could be passed) is left to S8949.
     // The producer call might be stored in a variable before the loop rather than inlined - ResolveAssignedValue looks through that.
-    private static bool IsTokenPassedToProducer(SemanticModel model, ExpressionSyntax expression) =>
-        ResolveAssignedValue(expression) is InvocationExpressionSyntax invocation
-        && model.GetSymbolInfo(invocation).Symbol is IMethodSymbol method
-        && HasExplicitCancellationTokenArgument(invocation, method);
+    private static bool IsTokenPassedOrPassableToProducer(SonarSyntaxNodeReportingContext context, ExpressionSyntax expression, CtContext ctContext) =>
+        Unwrap(ResolveAssignedValue(expression)) is InvocationExpressionSyntax invocation
+        && context.Model.GetSymbolInfo(invocation, context.Cancel).Symbol is IMethodSymbol method
+        && (HasExplicitCancellationTokenArgument(invocation, method) || IsReportedByS8949(context, invocation, method, ctContext));
+
+    // NET-5375: local until the shared walking helpers exist. Looks through parentheses and '!' only. Other wrappers (casts, '?.') and expressions with several
+    // operands ('??', '?:') are not handled, which is the FP tracked by NET-5410.
+    private static ExpressionSyntax Unwrap(ExpressionSyntax expression) =>
+        expression switch
+        {
+            ParenthesizedExpressionSyntax { Expression: { } inner } => Unwrap(inner),
+            PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKindEx.SuppressNullableWarningExpression, Operand: { } operand } => Unwrap(operand),
+            _ => expression,
+        };
 
     // Walks back through simple, unambiguous reassignments/declarations only - bails out (stops) on loops or branches
     // where the value could differ, so this never turns a real issue into a missed one with any confidence loss.
     private static ExpressionSyntax ResolveAssignedValue(ExpressionSyntax expression)
     {
-        while (expression is IdentifierNameSyntax identifier
+        while (Unwrap(expression) is IdentifierNameSyntax identifier
             && CSharpFacade.Instance.AssignmentFinder.FindLinearPrecedingAssignment(identifier.Identifier.ValueText, identifier) is PrecedingAssignment.Found { Assignment: ExpressionSyntax resolved })
         {
-            expression = (ExpressionSyntax)resolved.RemoveParentheses();
+            expression = resolved;
         }
         return expression;
     }

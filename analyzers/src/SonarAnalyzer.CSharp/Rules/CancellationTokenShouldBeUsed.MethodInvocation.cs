@@ -15,8 +15,6 @@
  * along with this program; if not, see https://sonarsource.com/license/ssal/
  */
 
-using System.Collections.Concurrent;
-
 namespace SonarAnalyzer.CSharp.Rules;
 
 // S8949: the overload accepting a CancellationToken should be used instead of an overload that doesn't.
@@ -32,57 +30,44 @@ public sealed partial class CancellationTokenShouldBeUsed
     // Reused across calls: each call's ReplaceNode produces its own private tree, so there's no cross-call collision to guard against.
     private static readonly SyntaxAnnotation SpeculativeInvocationAnnotation = new();
 
-    private static void AnalyzeInvocation(
-        SonarSyntaxNodeReportingContext nodeContext,
-        CtSource ctSource,
-        IMethodSymbol owningMethod,
-        ConcurrentDictionary<MethodGroupKey, ImmutableArray<string>> candidateCache)
+    private static void AnalyzeInvocation(SonarSyntaxNodeReportingContext nodeContext, CtContext ctContext)
     {
         var invocation = (InvocationExpressionSyntax)nodeContext.Node;
         if (nodeContext.Model.GetSymbolInfo(invocation, nodeContext.Cancel).Symbol is IMethodSymbol method
-            && !IsAlreadyConfiguredWithCancellation(nodeContext.Model, invocation, nodeContext.Cancel))
+            && !IsAlreadyConfiguredWithCancellation(nodeContext.Model, invocation, nodeContext.Cancel)
+            && S8949MessageFormat(nodeContext.Model, invocation, method, ctContext) is { } messageFormat)
         {
-            if (HasCancellationTokenArgument(nodeContext, invocation, method, ctSource))
-            {
-                return;
-            }
-
-            var searchType = (method.ReducedFrom ?? method).ContainingType;
-            var ctParamNames = candidateCache.GetOrAdd(new MethodGroupKey(searchType, method.Name), x =>
-                x.Type
-                    .GetMembers(x.Name)
-                    .OfType<IMethodSymbol>()
-                    .Where(x => !x.IsHiddenFromIntelliSense)
-                    .Select(x => x.Parameters.FirstOrDefault(p => p.Type.NullableUnderlyingTypeOrSelf().Is(KnownType.System_Threading_CancellationToken))?.Name)
-                    .WhereNotNull()
-                    .Distinct()
-                    .ToImmutableArray());
-
-            if (!ctParamNames.IsDefaultOrEmpty && ctParamNames.Any(x => CanSpeculativelyPassCt(nodeContext.Model, invocation, method, x, ctSource.Expression, owningMethod)))
-            {
-                ReportIssue(nodeContext, invocation, ctSource, MessageFormatS8949);
-            }
+            ReportIssue(nodeContext, invocation, ctContext.CtSource, messageFormat);
         }
     }
 
-    // An arg bound to a CT parameter means we are already on the CT overload - reports only if it's the 'default' sentinel.
-    // Speculative binding would produce a duplicate CT arg and fail; handle directly. ParameterLookup resolves named
-    // and reordered args correctly; params CT[] is skipped because its element type (CancellationToken[]) does not match CT.
-    private static bool HasCancellationTokenArgument(SonarSyntaxNodeReportingContext nodeContext, InvocationExpressionSyntax invocation, IMethodSymbol method, CtSource ctSource)
+    // The message S8949 reports the call with, null if it does not report it.
+    // An arg bound to a CT parameter means we are already on the CT overload - reported only if it's the 'default' sentinel.
+    // Speculative binding would produce a duplicate CT arg and fail, so that case is handled directly.
+    private static string S8949MessageFormat(SemanticModel model, InvocationExpressionSyntax invocation, IMethodSymbol method, CtContext ctContext)
     {
-        var paramLookup = new CSharpMethodParameterLookup(invocation.ArgumentList, method);
-        foreach (var arg in invocation.ArgumentList.Arguments)
+        if (CancellationTokenArguments(invocation, method).Any())
         {
-            if (paramLookup.TryGetSymbol(arg, out var param) && param.Type.NullableUnderlyingTypeOrSelf().Is(KnownType.System_Threading_CancellationToken))
-            {
-                if (arg.Expression.RawKind is (int)SyntaxKind.DefaultExpression or (int)SyntaxKindEx.DefaultLiteralExpression)
-                {
-                    ReportIssue(nodeContext, invocation, ctSource, MessageFormatS8949Default);
-                }
-                return true;
-            }
+            return HasExplicitCancellationTokenArgument(invocation, method) ? null : MessageFormatS8949Default;
         }
-        return false;
+        return CanPassCancellationToken(model, invocation, method, ctContext) ? MessageFormatS8949 : null;
+    }
+
+    // True when the token in scope can be passed to the call: a same-named member (the method itself or an overload) has a CancellationToken parameter and the call still binds with it.
+    private static bool CanPassCancellationToken(SemanticModel model, InvocationExpressionSyntax invocation, IMethodSymbol method, CtContext ctContext)
+    {
+        var (ctSource, owningMethod, candidateCache) = ctContext;
+        var searchType = (method.ReducedFrom ?? method).ContainingType;
+        var ctParamNames = candidateCache.GetOrAdd(new MethodGroupKey(searchType, method.Name), x =>
+            x.Type
+                .GetMembers(x.Name)
+                .OfType<IMethodSymbol>()
+                .Where(x => !x.IsHiddenFromIntelliSense)
+                .Select(x => x.Parameters.FirstOrDefault(p => p.Type.NullableUnderlyingTypeOrSelf().Is(KnownType.System_Threading_CancellationToken))?.Name)
+                .WhereNotNull()
+                .Distinct()
+                .ToImmutableArray());
+        return !ctParamNames.IsDefaultOrEmpty && ctParamNames.Any(x => CanSpeculativelyPassCt(model, invocation, method, x, ctSource.Expression, owningMethod));
     }
 
     private static void ReportIssue(SonarSyntaxNodeReportingContext nodeContext, InvocationExpressionSyntax invocation, CtSource ctSource, string messageFormat) =>

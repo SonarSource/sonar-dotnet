@@ -215,7 +215,7 @@ public class EnumeratorCancellationCases
     {
         var items = GetItemsAsync(token);
         items = GetItemsAsyncUndecorated(); // reassigned to a producer that does NOT wire the token
-        await foreach (var item in items) // Noncompliant — the straight-line-preceding assignment is what actually matters, not the first one
+        await foreach (var item in items) // Noncompliant — the straight-line-preceding assignment is what actually matters, not the first one. Only S9426 is enabled here; with S8949 enabled it reports this producer call instead, see CancellationTokenShouldBeUsed.BothRules.cs
         {
         }
     }
@@ -272,9 +272,31 @@ public class EnumeratorCancellationCases
         }
     }
 
+    // NET-5213: a bare 'default' passes nothing, unlike 'CancellationToken.None' - the same as in S8949.
+    public async Task Noncompliant_DefaultLiteralArgument(CancellationToken token) // Secondary
+    {
+        await foreach (var item in GetItemsAsync(default)) // Noncompliant
+        {
+        }
+    }
+
+    public async Task Noncompliant_NamedDefaultLiteralArgument(CancellationToken token) // Secondary
+    {
+        await foreach (var item in GetItemsAsync(token: default)) // Noncompliant
+        {
+        }
+    }
+
+    public async Task Noncompliant_DefaultExpressionArgument(CancellationToken token) // Secondary
+    {
+        await foreach (var item in GetItemsAsync(default(CancellationToken))) // Noncompliant
+        {
+        }
+    }
+
     public async Task Noncompliant_RelyingOnDefaultValue(CancellationToken token) // Secondary
     {
-        await foreach (var item in GetItemsAsync()) // Noncompliant — no argument supplied, the [EnumeratorCancellation] parameter keeps its default value, nothing is actually wired
+        await foreach (var item in GetItemsAsync()) // Noncompliant — no argument supplied, the [EnumeratorCancellation] parameter keeps its default value, nothing is actually wired. Only S9426 is enabled here; with S8949 enabled it reports this producer call instead, see CancellationTokenShouldBeUsed.BothRules.cs
         {
         }
     }
@@ -282,6 +304,76 @@ public class EnumeratorCancellationCases
     public async Task Compliant_Parenthesized(CancellationToken token)
     {
         await foreach (var item in (GetItemsAsync(token))) // Compliant — parens around the source expression must not defeat the [EnumeratorCancellation] exclusion
+        {
+        }
+    }
+}
+
+// ─── The token is passed to the producer, but the call is wrapped — NET-5213, NET-5375 ──
+
+public class WrappedProducerCases
+{
+    static async IAsyncEnumerable<int> GetItemsAsync([EnumeratorCancellation] CancellationToken token = default) { yield return 1; await Task.Yield(); }
+    static async IAsyncEnumerable<int> Empty() { await Task.Yield(); yield break; }
+    IAsyncEnumerable<int> GetInstanceItems(CancellationToken token = default) => GetItemsAsync(token);
+
+    public async Task Compliant_NullForgiving(CancellationToken token)
+    {
+        await foreach (var item in GetItemsAsync(token)!) // Compliant — '!' does not defeat the [EnumeratorCancellation] exclusion
+        {
+        }
+    }
+
+    public async Task Compliant_NullForgivingInVariable(CancellationToken token)
+    {
+        var items = GetItemsAsync(token)!;
+        await foreach (var item in items) // Compliant
+        {
+        }
+    }
+
+    public async Task Compliant_NullForgivingOnVariable(CancellationToken token)
+    {
+        var items = GetItemsAsync(token);
+        await foreach (var item in items!) // Compliant — '!' on the loop variable does not stop the lookup of the stored producer call
+        {
+        }
+    }
+
+    public async Task Compliant_NullForgivingOnAlias(CancellationToken token)
+    {
+        var items = GetItemsAsync(token);
+        var alias = items!;
+        await foreach (var item in alias) // Compliant
+        {
+        }
+    }
+
+    // Known FPs, tracked by NET-5410: only parentheses and '!' are looked through, so the token passed to the call is not found.
+    public async Task Noncompliant_FP_ConditionalAccess(WrappedProducerCases other, CancellationToken token) // Secondary
+    {
+        await foreach (var item in other?.GetInstanceItems(token)) // Noncompliant FP NET-5410
+        {
+        }
+    }
+
+    public async Task Noncompliant_FP_Cast(CancellationToken token) // Secondary
+    {
+        await foreach (var item in (IAsyncEnumerable<int>)GetItemsAsync(token)) // Noncompliant FP NET-5410
+        {
+        }
+    }
+
+    public async Task Noncompliant_FP_Coalesce(CancellationToken token) // Secondary
+    {
+        await foreach (var item in GetItemsAsync(token) ?? Empty()) // Noncompliant FP NET-5410
+        {
+        }
+    }
+
+    public async Task Noncompliant_FP_Ternary(CancellationToken token, bool flag) // Secondary
+    {
+        await foreach (var item in flag ? GetItemsAsync(token) : Empty()) // Noncompliant FP NET-5410
         {
         }
     }

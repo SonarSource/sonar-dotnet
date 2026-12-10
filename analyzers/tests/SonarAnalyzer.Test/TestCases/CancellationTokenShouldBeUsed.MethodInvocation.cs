@@ -46,6 +46,9 @@ public class Dependency
     // After speculative binding, type inference yields the concrete return type.
     public T Identity<T>(T value) => value;
     public T Identity<T>(T value, CancellationToken ct) => value;
+
+    // Two CT parameters: a token is passed if any of them is not 'default'
+    public void Two(CancellationToken first, CancellationToken second) { }
 }
 
 public static class DependencyExtensions
@@ -409,6 +412,30 @@ public class NamedCtArgCases
     public void Noncompliant(CancellationToken token) // Secondary
     {
         _dep.Do(ct: default(CancellationToken), s: "hello"); // Noncompliant {{Pass the 'token' instead of 'default' to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+
+    public void Noncompliant_ParenthesizedDefault(CancellationToken token) // Secondary
+    {
+        _dep.Do(ct: (default(CancellationToken)), s: "hello"); // Noncompliant {{Pass the 'token' instead of 'default' to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
+    }
+}
+
+// ─── Several CT arguments: a token is passed if any of them is not 'default' ─────────────────
+
+public class MultipleCtArgCases
+{
+    private readonly Dependency _dep = new Dependency();
+
+    public void Compliant(CancellationToken token)
+    {
+        _dep.Two(default(CancellationToken), token); // Compliant — the second argument is a real token
+        _dep.Two(token, default(CancellationToken)); // Compliant — the first argument is a real token
+        _dep.Two(token, token);   // Compliant
+    }
+
+    public void Noncompliant(CancellationToken token) // Secondary
+    {
+        _dep.Two(default(CancellationToken), default(CancellationToken)); // Noncompliant {{Pass the 'token' instead of 'default' to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.}}
     }
 }
 
