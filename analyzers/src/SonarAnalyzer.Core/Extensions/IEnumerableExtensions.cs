@@ -208,13 +208,13 @@ public static class IEnumerableExtensions
                 0 => null,
                 1 => string.Concat(singleQuoteOrBlank, wordCollection.First(), singleQuoteOrBlank),
                 _ => new StringBuilder(singleQuoteOrBlank)
-                        .Append(string.Join($"{singleQuoteOrBlank}, {singleQuoteOrBlank}", wordCollection.Take(wordCollection.Count - 1)))
-                        .Append(singleQuoteOrBlank)
-                        .Append(" and ")
-                        .Append(singleQuoteOrBlank)
-                        .Append(wordCollection.Last())
-                        .Append(singleQuoteOrBlank)
-                        .ToString(),
+                    .Append(string.Join($"{singleQuoteOrBlank}, {singleQuoteOrBlank}", wordCollection.Take(wordCollection.Count - 1)))
+                    .Append(singleQuoteOrBlank)
+                    .Append(" and ")
+                    .Append(singleQuoteOrBlank)
+                    .Append(wordCollection.Last())
+                    .Append(singleQuoteOrBlank)
+                    .ToString(),
             };
         }
     }

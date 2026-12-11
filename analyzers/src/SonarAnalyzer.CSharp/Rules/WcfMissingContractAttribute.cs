@@ -76,13 +76,13 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool HasAnyMethodWithOperationContract(INamespaceOrTypeSymbol namedType) =>
             namedType.GetMembers()
-                     .OfType<IMethodSymbol>()
-                     .Any(m => m.HasAttribute(KnownType.System_ServiceModel_OperationContractAttribute));
+                .OfType<IMethodSymbol>()
+                .Any(m => m.HasAttribute(KnownType.System_ServiceModel_OperationContractAttribute));
 
         private static TypeDeclarationSyntax GetTypeDeclaration(SonarSymbolReportingContext context, ISymbol namedType) =>
             namedType.DeclaringSyntaxReferences
-                     .Where(x => context.ShouldAnalyzeTree(x.SyntaxTree, CSharpGeneratedCodeRecognizer.Instance))
-                     .Select(x => x.GetSyntax() as TypeDeclarationSyntax)
-                     .FirstOrDefault(x => x is not null);
+                .Where(x => context.ShouldAnalyzeTree(x.SyntaxTree, CSharpGeneratedCodeRecognizer.Instance))
+                .Select(x => x.GetSyntax() as TypeDeclarationSyntax)
+                .FirstOrDefault(x => x is not null);
     }
 }

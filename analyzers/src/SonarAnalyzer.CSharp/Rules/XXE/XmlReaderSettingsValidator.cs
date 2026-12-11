@@ -103,10 +103,10 @@ namespace SonarAnalyzer.CSharp.Rules.XXE
             // First we search for object creations at the syntax level to see if the object is created inline
             // and if not we look for the identifier declaration.
             invocation.DescendantNodes()
-                      .Union(symbol.LocationNodes(invocation))
-                      .Where(x => x?.Kind() is SyntaxKind.ObjectCreationExpression or SyntaxKindEx.ImplicitObjectCreationExpression)
-                      .Select(ObjectCreationFactory.Create)
-                      .FirstOrDefault(objectCreation => IsXmlReaderSettingsCreationWithInitializer(objectCreation, semanticModel));
+                .Union(symbol.LocationNodes(invocation))
+                .Where(x => x?.Kind() is SyntaxKind.ObjectCreationExpression or SyntaxKindEx.ImplicitObjectCreationExpression)
+                .Select(ObjectCreationFactory.Create)
+                .FirstOrDefault(objectCreation => IsXmlReaderSettingsCreationWithInitializer(objectCreation, semanticModel));
 
         private static bool IsXmlReaderSettingsCreationWithInitializer(IObjectCreation objectCreation, SemanticModel semanticModel) =>
             objectCreation.Initializer != null && objectCreation.TypeSymbol(semanticModel).Is(KnownType.System_Xml_XmlReaderSettings);

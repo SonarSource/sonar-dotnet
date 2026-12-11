@@ -28,13 +28,13 @@ namespace SonarAnalyzer.VisualBasic.Rules
             context.RegisterNodeAction(c =>
                 {
                     if (c.Node.Ancestors()
-                        .TakeWhile(x => !x.IsAnyKind(
-                            SyntaxKind.MultiLineFunctionLambdaExpression,
-                            SyntaxKind.SingleLineFunctionLambdaExpression,
-                            SyntaxKind.MultiLineSubLambdaExpression,
-                            SyntaxKind.SingleLineSubLambdaExpression))
-                        .OfType<TernaryConditionalExpressionSyntax>()
-                        .Any())
+                            .TakeWhile(x => !x.IsAnyKind(
+                                SyntaxKind.MultiLineFunctionLambdaExpression,
+                                SyntaxKind.SingleLineFunctionLambdaExpression,
+                                SyntaxKind.MultiLineSubLambdaExpression,
+                                SyntaxKind.SingleLineSubLambdaExpression))
+                            .OfType<TernaryConditionalExpressionSyntax>()
+                            .Any())
                     {
                         c.ReportIssue(Rule, c.Node);
                     }

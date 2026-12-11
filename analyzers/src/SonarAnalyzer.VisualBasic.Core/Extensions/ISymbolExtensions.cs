@@ -29,7 +29,7 @@ public static class ISymbolExtensions
         location.SourceTree?.GetRoot() is { } locationRootNode
         && locationRootNode == node.SyntaxTree.GetRoot()
         && locationRootNode.FindNode(location.SourceSpan)
-                           .FirstAncestorOrSelf<VariableDeclaratorSyntax>() is { } declaration
+            .FirstAncestorOrSelf<VariableDeclaratorSyntax>() is { } declaration
             ? declaration.DescendantNodes()
             : Enumerable.Empty<SyntaxNode>();
 }

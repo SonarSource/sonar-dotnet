@@ -29,7 +29,7 @@ public static class ArgumentSyntaxExtensions
     {
         internal IEnumerable<ISymbol> GetSymbolsOfKnownType(KnownType knownType, SemanticModel semanticModel) =>
             syntaxList.GetArgumentsOfKnownType(knownType, semanticModel)
-                      .Select(argument => semanticModel.GetSymbolInfo(argument.GetExpression()).Symbol);
+                .Select(argument => semanticModel.GetSymbolInfo(argument.GetExpression()).Symbol);
 
         private IEnumerable<ArgumentSyntax> GetArgumentsOfKnownType(KnownType knownType, SemanticModel semanticModel) =>
             syntaxList.Where(argument => semanticModel.GetTypeInfo(argument.GetExpression()).Type.Is(knownType));

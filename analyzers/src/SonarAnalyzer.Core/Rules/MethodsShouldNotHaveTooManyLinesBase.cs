@@ -49,8 +49,8 @@ namespace SonarAnalyzer.Core.Rules
 
                     var baseMethod = (TBaseMethodSyntax)c.Node;
                     var linesCount = GetMethodTokens(baseMethod).SelectMany(token => token.LineNumbers())
-                                                                .Distinct()
-                                                                .LongCount();
+                        .Distinct()
+                        .LongCount();
 
                     if (linesCount > Max)
                     {

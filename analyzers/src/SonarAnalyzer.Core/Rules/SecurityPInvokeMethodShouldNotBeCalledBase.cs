@@ -45,8 +45,8 @@ namespace SonarAnalyzer.Core.Rules
             (symbol.IsExtern
                 ? symbol.GetAttributes(KnownType.System_Runtime_InteropServices_DllImportAttribute)
                 : symbol.GetAttributes(KnownType.System_Runtime_InteropServices_LibraryImportAttribute))
-                    .SelectMany(x => x.ConstructorArguments) // Both attributes have a single constructor which takes a single string "library" argument
-                    .Any(x => x.Value is string stringValue && IsInterop(stringValue));
+                .SelectMany(x => x.ConstructorArguments) // Both attributes have a single constructor which takes a single string "library" argument
+                .Any(x => x.Value is string stringValue && IsInterop(stringValue));
 
         protected virtual string GetMethodName(ISymbol symbol, SemanticModel semanticModel) =>
             symbol.Name;

@@ -49,8 +49,8 @@ namespace SonarAnalyzer.Core.Rules
                     }
 
                     var watchedAttributes = symbol.GetMembers()
-                                                  .SelectMany(m => m.GetAttributes(AttributesToFind))
-                                                  .ToList();
+                        .SelectMany(m => m.GetAttributes(AttributesToFind))
+                        .ToList();
 
                     var errorMessage = GetErrorMessage(watchedAttributes);
                     var declaringSyntax = symbol.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax();

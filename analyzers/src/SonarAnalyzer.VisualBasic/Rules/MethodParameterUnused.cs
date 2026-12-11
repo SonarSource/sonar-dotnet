@@ -100,11 +100,11 @@ namespace SonarAnalyzer.VisualBasic.Rules
         private static List<ParameterSyntax> GetUnusedParameters(MethodBlockBaseSyntax methodBlock)
         {
             var usedIdentifiers = methodBlock.Statements.SelectMany(x => x.DescendantNodes())
-                    .Where(node => node.IsKind(SyntaxKind.IdentifierName) && IsVarOrParameter(node))
-                    .Cast<IdentifierNameSyntax>()
-                    .Select(x => x.Identifier.ValueText)
-                    .WhereNotNull()
-                    .ToHashSet(StringComparer.InvariantCultureIgnoreCase);
+                .Where(node => node.IsKind(SyntaxKind.IdentifierName) && IsVarOrParameter(node))
+                .Cast<IdentifierNameSyntax>()
+                .Select(x => x.Identifier.ValueText)
+                .WhereNotNull()
+                .ToHashSet(StringComparer.InvariantCultureIgnoreCase);
 
             return methodBlock.BlockStatement.ParameterList.Parameters
                 .Where(p => !usedIdentifiers.Contains(p.Identifier.Identifier.ValueText))

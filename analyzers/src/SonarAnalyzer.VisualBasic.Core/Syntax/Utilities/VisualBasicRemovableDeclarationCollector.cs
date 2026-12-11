@@ -36,12 +36,12 @@ public class VisualBasicRemovableDeclarationCollector : RemovableDeclarationColl
     {
         var fieldLikeNodes = TypeDeclarations
             .SelectMany(typeDeclaration => MatchingDeclarations(typeDeclaration, kinds)
-                .Select(x => new NodeAndModel<FieldDeclarationSyntax>((FieldDeclarationSyntax)x, typeDeclaration.Model)));
+                                            .Select(x => new NodeAndModel<FieldDeclarationSyntax>((FieldDeclarationSyntax)x, typeDeclaration.Model)));
 
         return fieldLikeNodes
             .SelectMany(fieldLikeNode => fieldLikeNode.Node.Declarators.SelectMany(x => x.Names)
-                .Select(name => CreateNodeSymbolAndModel(name, fieldLikeNode.Model))
-                .Where(x => IsRemovable(x.Symbol, maxAccessibility)));
+                                            .Select(name => CreateNodeSymbolAndModel(name, fieldLikeNode.Model))
+                                            .Where(x => IsRemovable(x.Symbol, maxAccessibility)));
     }
 
     public override TypeBlockSyntax OwnerOfSubnodes(TypeStatementSyntax node) =>

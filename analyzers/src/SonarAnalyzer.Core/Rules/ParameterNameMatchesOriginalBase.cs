@@ -58,8 +58,8 @@ namespace SonarAnalyzer.Core.Rules
         private void VerifyParameters(SonarSyntaxNodeReportingContext context, TMethodDeclarationSyntax methodSyntax, IList<IParameterSymbol> expectedParameters, string expectedLocation)
         {
             foreach (var item in ParameterIdentifiers(methodSyntax)
-                                    .Zip(expectedParameters, (actual, expected) => new { actual, expected })
-                                    .Where(x => !x.actual.ValueText.Equals(x.expected.Name, Language.NameComparison)))
+                .Zip(expectedParameters, (actual, expected) => new { actual, expected })
+                .Where(x => !x.actual.ValueText.Equals(x.expected.Name, Language.NameComparison)))
             {
                 context.ReportIssue(Rule, item.actual, item.actual.ValueText, item.expected.Name, expectedLocation);
             }
