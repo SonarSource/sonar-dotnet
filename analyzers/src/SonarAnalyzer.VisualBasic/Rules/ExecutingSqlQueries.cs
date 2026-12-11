@@ -44,7 +44,7 @@ public sealed class ExecutingSqlQueries : ExecutingSqlQueriesBase<SyntaxKind, Ex
 
     protected override bool IsSensitiveExpression(ExpressionSyntax expression, SemanticModel model) =>
         IsConcatenation(expression, model)
-        || expression.IsKind(SyntaxKind.InterpolatedStringExpression)
+        || (expression is InterpolatedStringExpressionSyntax interpolation && HasNonConstantInterpolation(interpolation, model))
         || (expression is InvocationExpressionSyntax invocation && IsInvocationOfInterest(invocation, model));
 
     protected override SyntaxToken SecondaryIdentifier(ExpressionSyntax node, string identifierNameToFind) =>
@@ -65,8 +65,11 @@ public sealed class ExecutingSqlQueries : ExecutingSqlQueriesBase<SyntaxKind, Ex
         && expression is BinaryExpressionSyntax concatenation
         && !IsConcatenationOfConstants(concatenation, model);
 
+    private static bool HasNonConstantInterpolation(InterpolatedStringExpressionSyntax interpolation, SemanticModel model) =>
+        interpolation.Contents.OfType<InterpolationSyntax>().Any(x => !IsConstantOrConditionalOfConstants(x.Expression, model, requireString: true));
+
     private static bool AllConstants(List<ArgumentSyntax> arguments, SemanticModel model) =>
-        arguments.TrueForAll(x => x.GetExpression().HasConstantValue(model, strict: true));
+        arguments.TrueForAll(x => IsConstantOrConditionalOfConstants(x.GetExpression(), model));
 
     private static bool IsConcatenationOperator(SyntaxNode node) =>
         node.IsKind(SyntaxKind.ConcatenateExpression)
@@ -74,13 +77,13 @@ public sealed class ExecutingSqlQueries : ExecutingSqlQueriesBase<SyntaxKind, Ex
 
     private static bool IsConcatenationOfConstants(BinaryExpressionSyntax binaryExpression, SemanticModel model)
     {
-        if ((model.GetTypeInfo(binaryExpression).Type is not null) && binaryExpression.Right.HasConstantValue(model, strict: true))
+        if (model.GetTypeInfo(binaryExpression).Type is not null && IsConstantOrConditionalOfConstants(binaryExpression.Right, model))
         {
             var nestedLeft = binaryExpression.Left;
             var nestedBinary = nestedLeft as BinaryExpressionSyntax;
             while (nestedBinary is not null)
             {
-                if (nestedBinary.Right.HasConstantValue(model, strict: true)
+                if (IsConstantOrConditionalOfConstants(nestedBinary.Right, model)
                     && (IsConcatenationOperator(nestedBinary) || nestedBinary.HasConstantValue(model, strict: true)))
                 {
                     nestedLeft = nestedBinary.Left;
@@ -91,8 +94,21 @@ public sealed class ExecutingSqlQueries : ExecutingSqlQueriesBase<SyntaxKind, Ex
                     return false;
                 }
             }
-            return nestedLeft.HasConstantValue(model, strict: true);
+            return IsConstantOrConditionalOfConstants(nestedLeft, model);
         }
         return false;
+    }
+
+    private static bool IsConstantOrConditionalOfConstants(ExpressionSyntax expression, SemanticModel model, bool requireString = false)
+    {
+        if (expression.HasConstantValue(model, strict: true))
+        {
+            return !requireString || model.GetTypeInfo(expression).Type?.SpecialType == SpecialType.System_String;
+        }
+
+        return expression.RemoveParentheses() is TernaryConditionalExpressionSyntax conditional
+            && model.GetTypeInfo(conditional).Type?.SpecialType == SpecialType.System_String
+            && IsConstantOrConditionalOfConstants(conditional.WhenTrue, model, requireString: true)
+            && IsConstantOrConditionalOfConstants(conditional.WhenFalse, model, requireString: true);
     }
 }

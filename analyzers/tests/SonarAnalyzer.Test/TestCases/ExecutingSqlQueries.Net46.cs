@@ -331,16 +331,16 @@ namespace Tests.Diagnostics
             string query = "SELECT id FROM users";
             if(onlyEnabled)
                 query += " WHERE enabled = 1";
-            string query2 = $"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}"; // Secondary [c2, c3]
+            string query2 = $"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}";
 
             var command = new SqliteCommand(query, connection);  // Compliant
             command.CommandText = query;    // Compliant
 
-            var command2 = new SqliteCommand(query2, connection);  // Noncompliant [c2] - FP
-            command2.CommandText = query2;    // Noncompliant [c3] - FP
+            var command2 = new SqliteCommand(query2, connection);  // Compliant
+            command2.CommandText = query2;    // Compliant
 
-            var command3 = new SqliteCommand($"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}", connection);  // Noncompliant - FP
-            command3.CommandText = $"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}";    // Noncompliant - FP
+            var command3 = new SqliteCommand($"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}", connection);  // Compliant
+            command3.CommandText = $"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}";    // Compliant
         }
     }
 }

@@ -116,18 +116,18 @@ namespace Tests.Diagnostics
             string query = "SELECT id FROM users";
             if(onlyEnabled)
                 query += " WHERE enabled = 1";
-            string query2 = $"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}"; // Secondary [c1, c2, c3]
+            string query2 = $"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}";
 
             context.Database.ExecuteSqlCommand(query); // Compliant
-            context.Database.ExecuteSqlCommand(query2); // Noncompliant [c1] - FP
+            context.Database.ExecuteSqlCommand(query2); // Compliant
             context.Database.ExecuteSqlCommand($"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}"); // Compliant
 
             context.Database.ExecuteSqlCommandAsync(query); // Compliant
-            context.Database.ExecuteSqlCommandAsync(query2); // Noncompliant [c2] - FP
+            context.Database.ExecuteSqlCommandAsync(query2); // Compliant
             context.Database.ExecuteSqlCommandAsync($"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}"); // Compliant
 
             context.Query<User>().FromSql(query); // Compliant
-            context.Query<User>().FromSql(query2); // Noncompliant [c3] - FP
+            context.Query<User>().FromSql(query2); // Compliant
             context.Query<User>().FromSql($"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}"); // Compliant
         }
     }

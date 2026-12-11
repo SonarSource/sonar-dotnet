@@ -285,16 +285,16 @@ Namespace Tests.Diagnostics
             If onlyEnabled Then
                 query += " WHERE enabled = 1"
             End If
-            Dim query2 As String = $"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}" ' Secondary [c2, c3]
+            Dim query2 As String = $"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}"
 
             Dim command As New MSSqlite.SqliteCommand(query, connection)  ' Compliant
             command.CommandText = query    ' Compliant
 
-            Dim command2 As New MSSqlite.SqliteCommand(query2, connection)  ' Noncompliant [c2] - FP
-            command2.CommandText = query2    ' Noncompliant [c3] - FP
+            Dim command2 As New MSSqlite.SqliteCommand(query2, connection)  ' Compliant
+            command2.CommandText = query2    ' Compliant
 
-            Dim command3 As New MSSqlite.SqliteCommand($"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}", connection)  ' Noncompliant - FP
-            command3.CommandText = $"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}"    ' Noncompliant - FP
+            Dim command3 As New MSSqlite.SqliteCommand($"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}", connection)  ' Compliant
+            command3.CommandText = $"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}"    ' Compliant
         End Sub
     End Class
 End Namespace

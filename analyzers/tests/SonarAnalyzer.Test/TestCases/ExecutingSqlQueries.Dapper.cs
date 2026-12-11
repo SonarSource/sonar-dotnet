@@ -211,19 +211,58 @@ namespace Tests.Diagnostics
         }
     }
 
+    // NET-1558
     // https://github.com/SonarSource/sonar-dotnet/issues/9602
     class Repro_9602
     {
         public void ConstantQuery(IDbConnection dbConnection, bool onlyEnabled)
         {
             string query = "SELECT id FROM users";
-            if(onlyEnabled)
+            if (onlyEnabled)
                 query += " WHERE enabled = 1";
-            string query2 = $"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}"; // Secondary - FP
+            string interpolatedQuery = $"SELECT id FROM users{(onlyEnabled ? " WHERE enabled = 1" : "")}";
 
             dbConnection.Query<int>(query); // Compliant
-            dbConnection.Query<int>(query2); // Noncompliant - FP
-            dbConnection.Query<int>($"SELECT id FROM users {(onlyEnabled ? "WHERE enabled = 1" : "")}"); // Noncompliant - FP
+            dbConnection.Query<int>(interpolatedQuery); // Compliant
+            dbConnection.Query<int>($"SELECT id FROM users{(onlyEnabled ? " WHERE enabled = 1" : "")}"); // Compliant
+        }
+
+        public void ConditionalRuntimeClause(IDbConnection dbConnection, bool onlyEnabled, string clause)
+        {
+            dbConnection.Query<int>($"SELECT id FROM users{(onlyEnabled ? clause : "")}"); // Noncompliant
+        }
+
+        public void FixedQueryFragments(IDbConnection dbConnection, bool onlyEnabled, bool sort)
+        {
+            const string TableName = "users";
+            dbConnection.Query<int>($"SELECT id FROM {TableName}{(onlyEnabled ? " WHERE enabled = 1" : sort ? " ORDER BY id" : "")}"); // Compliant
+            dbConnection.Query<int>((onlyEnabled ? "SELECT id" : "SELECT name") + " FROM users"); // Compliant
+            dbConnection.Query<int>(string.Concat("SELECT id FROM users", onlyEnabled ? " WHERE enabled = 1" : "")); // Compliant
+            dbConnection.Query<int>(string.Format("SELECT id FROM users{0}", onlyEnabled ? " WHERE enabled = 1" : "")); // Compliant
+            dbConnection.Query<int>($"SELECT id FROM {(onlyEnabled ? "users" : "admins"),6}"); // Compliant
+        }
+
+        public void RuntimeFormattedFragments(IDbConnection dbConnection, bool onlyEnabled, string clause)
+        {
+            dbConnection.Query<int>($"SELECT id FROM users WHERE id = {42}"); // Noncompliant, numeric interpolation uses runtime formatting
+            dbConnection.Query<int>($"SELECT id FROM users WHERE id = {(onlyEnabled ? 42 : 43):D3}"); // Noncompliant
+            dbConnection.Query<int>(string.Concat("SELECT id FROM users", onlyEnabled ? clause : "")); // Noncompliant
+        }
+
+        public void ConditionalAppendFromHelper(IDbConnection dbConnection, int minimumPower)
+        {
+            var parameters = new DynamicParameters();
+            string query = "SELECT id FROM users";
+            if (minimumPower > 0)
+                query += GenerateWhere(minimumPower, parameters);
+
+            dbConnection.Query<int>(query, parameters); // Compliant, the assignment scan stops at the conditional append
+        }
+
+        private static string GenerateWhere(int minimumPower, DynamicParameters parameters)
+        {
+            parameters.Add("@minPower", minimumPower);
+            return " WHERE power > @minPower";
         }
     }
 }

@@ -15,7 +15,7 @@ Namespace Tests.Diagnostics
             context.Database.ExecuteSqlCommand(query) ' Compliant, not concat or format
             context.Database.ExecuteSqlCommand("" & query) ' Noncompliant
             context.Database.ExecuteSqlCommand("" + query) ' Noncompliant
-            context.Database.ExecuteSqlCommand($"", parameters) ' Noncompliant, interpolated string with argument transformed in RawQuery
+            context.Database.ExecuteSqlCommand($"", parameters) ' Compliant, interpolation has no holes
             context.Database.ExecuteSqlCommand(query, parameters) ' Compliant, not concat or format
             context.Database.ExecuteSqlCommand("" & query, parameters) ' Noncompliant
             context.Database.ExecuteSqlCommand("" + query, parameters) ' Noncompliant
@@ -37,7 +37,7 @@ Namespace Tests.Diagnostics
             context.Database.ExecuteSqlCommandAsync(query) ' Compliant, not concat or format
             context.Database.ExecuteSqlCommandAsync("" & query) ' Noncompliant
             context.Database.ExecuteSqlCommandAsync("" + query) ' Noncompliant
-            context.Database.ExecuteSqlCommandAsync($"", parameters) ' Noncompliant, interpolated string with argument transformed in RawQuery
+            context.Database.ExecuteSqlCommandAsync($"", parameters) ' Compliant, interpolation has no holes
             context.Database.ExecuteSqlCommandAsync(query, parameters) ' Compliant, not concat or format
             context.Database.ExecuteSqlCommandAsync("" & query, parameters) ' Noncompliant
             context.Database.ExecuteSqlCommandAsync("" + query, parameters) ' Noncompliant
@@ -56,7 +56,7 @@ Namespace Tests.Diagnostics
             context.Query(Of User)().FromSql(query) ' Compliant, not concat or format
             context.Query(Of User)().FromSql("" & "") ' Compliant, constants are safe
             context.Query(Of User)().FromSql("" + "") ' Compliant, constants are safe
-            context.Query(Of User)().FromSql($"", parameters) ' Noncompliant, interpolated string with argument transformed in RawQuery
+            context.Query(Of User)().FromSql($"", parameters) ' Compliant, interpolation has no holes
             context.Query(Of User)().FromSql("", parameters) ' Compliant, the parameters are sanitized
             context.Query(Of User)().FromSql(query, parameters) ' Compliant, not concat or format
             context.Query(Of User)().FromSql("" & query, parameters) ' Noncompliant
@@ -104,18 +104,18 @@ Namespace Tests.Diagnostics
             If onlyEnabled Then
                 query += " WHERE enabled = 1"
             End If
-            Dim query2 As String = $"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}" ' Secondary [c1,c2,c3]
+            Dim query2 As String = $"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}"
 
             context.Database.ExecuteSqlCommand(query) ' Compliant
-            context.Database.ExecuteSqlCommand(query2) ' Noncompliant [c1] - FP
+            context.Database.ExecuteSqlCommand(query2) ' Compliant
             context.Database.ExecuteSqlCommand($"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}") ' Compliant
 
             context.Database.ExecuteSqlCommandAsync(query) ' Compliant
-            context.Database.ExecuteSqlCommandAsync(query2) ' Noncompliant [c2] - FP
+            context.Database.ExecuteSqlCommandAsync(query2) ' Compliant
             context.Database.ExecuteSqlCommandAsync($"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}") ' Compliant
 
             context.Query(Of User)().FromSql(query) ' Compliant
-            context.Query(Of User)().FromSql(query2) ' Noncompliant [c3] - FP
+            context.Query(Of User)().FromSql(query2) ' Compliant
             context.Query(Of User)().FromSql($"SELECT id FROM users {(If(onlyEnabled, "WHERE enabled = 1", ""))}") ' Compliant
         End Sub
     End Class

@@ -86,6 +86,21 @@ namespace Tests.Diagnostics
             new QueryDefinition(string.Concat("SELECT * FROM c WHERE c.id = '", userInput, "'")); // Noncompliant
         }
 
+        // NET-1558
+        public void QueryDefinition_ConditionalClause(string type, string after, string clause)
+        {
+            new QueryDefinition("SELECT * FROM c WHERE c.type = @type"
+                + (after is null ? "" : " AND c.sortKey < @after")
+                + " ORDER BY c.sortKey DESC") // Compliant
+                .WithParameter("@type", type)
+                .WithParameter("@after", after);
+
+            new QueryDefinition("SELECT * FROM c WHERE c.type = @type" // Noncompliant
+                + (after is null ? "" : clause)
+                + " ORDER BY c.sortKey DESC")
+                .WithParameter("@type", type);
+        }
+
         public void QueryDefinition_VariableAssignment(string userInput)
         {
             string query = $"SELECT * FROM c WHERE c.id = '{userInput}'"; // Secondary
