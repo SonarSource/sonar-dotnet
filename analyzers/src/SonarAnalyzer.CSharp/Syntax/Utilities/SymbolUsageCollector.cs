@@ -73,6 +73,7 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
     private readonly Compilation compilation;
     private readonly HashSet<string> knownSymbolNames;
     private readonly bool hasExtensionBlockIndexers;
+    private readonly bool hasIndexers;
     private readonly Dictionary<IMethodSymbol, IMethodSymbol> extensionAccessorsByImplementation;
     private SemanticModel model;
 
@@ -88,6 +89,7 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
         this.compilation = compilation;
         knownSymbolNames = knownSymbols.Select(Name).ToHashSet();
         hasExtensionBlockIndexers = knownSymbols.Any(IsExtensionBlockIndexer);
+        hasIndexers = knownSymbols.Any(x => x is IPropertySymbol { IsIndexer: true });
         extensionAccessorsByImplementation = knownSymbols
             .OfType<IPropertySymbol>()
             .Where(x => x.ContainingType.IsExtensionBlock)
@@ -290,7 +292,8 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
     {
         if (node.Expression.IsKind(SyntaxKind.ThisExpression)
             || knownSymbolNames.Contains(node.Expression.GetIdentifier()?.ValueText)
-            || knownSymbolNames.Contains(model.GetTypeInfo(node.Expression).Type?.Name))
+            || knownSymbolNames.Contains(model.GetTypeInfo(node.Expression).Type?.Name)
+            || hasIndexers)
         {
             StoreIndexerUsage(node, Symbols(node));
         }
@@ -520,10 +523,10 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
 
     private void TryStoreExtensionIndexerUsage(ExpressionSyntax node)
     {
-        if (hasExtensionBlockIndexers)
+        if (hasIndexers || hasExtensionBlockIndexers)
         {
             var symbols = Symbols(node);
-            if (symbols.Any(IsExtensionBlockIndexer))
+            if (symbols.Any(x => x is IPropertySymbol { IsIndexer: true }))
             {
                 StoreIndexerUsage(node, symbols);
             }
