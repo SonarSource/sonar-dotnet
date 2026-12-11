@@ -98,8 +98,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     if (HasVirtualDisposeBool(typeSymbol.BaseType))
                     {
                         VerifyDisposeOverrideCallsBase(FindMethodImplementationOrAbstractDeclaration(typeSymbol, IsDisposeBool, typeDeclarationSyntax)
-                                                       .OfType<MethodDeclarationSyntax>()
-                                                       .FirstOrDefault());
+                            .OfType<MethodDeclarationSyntax>()
+                            .FirstOrDefault());
                     }
 
                     return secondaryLocations;
@@ -122,8 +122,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     VerifyDestructor(destructor);
 
                     var disposeMethod = FindMethodImplementationOrAbstractDeclaration(typeSymbol, KnownMethods.IsIDisposableDispose, typeDeclarationSyntax)
-                                        .OfType<MethodDeclarationSyntax>()
-                                        .FirstOrDefault();
+                        .OfType<MethodDeclarationSyntax>()
+                        .FirstOrDefault();
 
                     VerifyDispose(disposeMethod, typeSymbol.IsSealed);
                 }
@@ -212,7 +212,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 if (disposeMethodSymbol.IsAbstract || disposeMethodSymbol.IsVirtual)
                 {
                     var modifier = disposeMethod.Modifiers
-                                                .FirstOrDefault(m => m.IsAnyKind(NotAllowedDisposeModifiers));
+                        .FirstOrDefault(m => m.IsAnyKind(NotAllowedDisposeModifiers));
 
                     AddSecondaryLocation(modifier.GetLocation(), $"'{typeSymbol.Name}.Dispose()' should not be 'virtual' or 'abstract'.");
                 }
@@ -268,10 +268,10 @@ namespace SonarAnalyzer.CSharp.Rules
 
             private static bool HasVirtualDisposeBool(ITypeSymbol typeSymbol) =>
                 typeSymbol.SelfAndBaseTypes
-                          .SelectMany(type => type.GetMembers())
-                          .OfType<IMethodSymbol>()
-                          .Where(IsDisposeBool)
-                          .Any(symbol => !symbol.IsAbstract);
+                    .SelectMany(type => type.GetMembers())
+                    .OfType<IMethodSymbol>()
+                    .Where(IsDisposeBool)
+                    .Any(symbol => !symbol.IsAbstract);
 
             private static bool IsLiteralArgument(ArgumentSyntax argument, SyntaxKind literalTokenKind) =>
                 argument is { Expression: LiteralExpressionSyntax { Token: var token } } && token.IsKind(literalTokenKind);

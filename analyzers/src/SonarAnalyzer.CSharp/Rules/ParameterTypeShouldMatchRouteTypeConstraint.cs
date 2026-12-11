@@ -85,8 +85,12 @@ public sealed class ParameterTypeShouldMatchRouteTypeConstraint : SonarDiagnosti
             .SelectMany(property => routeParams[property.Name].Select(routeParam => new { RouteParam = routeParam, Property = property }))
             .Where(x => !IsTypeMatchRouteConstraint(x.Property.SymbolType, x.RouteParam.Constraint, compilation))
             .SelectMany(x => x.Property.DeclaringSyntaxReferences
-                .Where(r => r.GetSyntax() is PropertyDeclarationSyntax)
-                .Select(r => new PropertyTypeMismatch(((PropertyDeclarationSyntax)r.GetSyntax()).Type, x.RouteParam.Constraint, x.RouteParam.FromRoute, x.RouteParam.RouteParamLocation)))
+                                .Where(r => r.GetSyntax() is PropertyDeclarationSyntax)
+                                .Select(r => new PropertyTypeMismatch(
+                                                ((PropertyDeclarationSyntax)r.GetSyntax()).Type,
+                                                x.RouteParam.Constraint,
+                                                x.RouteParam.FromRoute,
+                                                x.RouteParam.RouteParamLocation)))
             .ToList();
 
         bool IsPropertyWithParameterAttributeInRoute(ISymbol member) =>

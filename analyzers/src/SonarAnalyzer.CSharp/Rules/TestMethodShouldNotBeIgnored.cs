@@ -28,9 +28,9 @@ namespace SonarAnalyzer.CSharp.Rules
         private static readonly ImmutableArray<KnownType> TrackedTestIdentifierAttributes =
             // xUnit has it's own "ignore" mechanism (by providing a (Skip = "reason") string in the attribute, so there is always an explanation for the test being skipped).
             KnownType.TestMethodAttributesOfMSTest
-            .Concat(KnownType.TestMethodAttributesOfNUnit)
-            .Append(KnownType.Microsoft_VisualStudio_TestTools_UnitTesting_TestClassAttribute)
-            .ToImmutableArray();
+                .Concat(KnownType.TestMethodAttributesOfNUnit)
+                .Append(KnownType.Microsoft_VisualStudio_TestTools_UnitTesting_TestClassAttribute)
+                .ToImmutableArray();
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
 

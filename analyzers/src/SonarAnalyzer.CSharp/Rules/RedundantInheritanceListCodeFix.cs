@@ -55,7 +55,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static SyntaxNode RemoveDeclaration(SyntaxNode root, BaseListSyntax baseList, int redundantIndex)
         {
             var newBaseList = baseList.RemoveNode(baseList.Types[redundantIndex], SyntaxRemoveOptions.KeepNoTrivia)
-                                      .WithAdditionalAnnotations(Formatter.Annotation);
+                .WithAdditionalAnnotations(Formatter.Annotation);
 
             if (newBaseList.Types.Count != 0)
             {

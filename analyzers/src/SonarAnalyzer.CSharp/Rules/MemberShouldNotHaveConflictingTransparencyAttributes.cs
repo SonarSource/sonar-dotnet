@@ -69,8 +69,8 @@ namespace SonarAnalyzer.CSharp.Rules
                                                                       Dictionary<SyntaxNode, AttributeSyntax> nodesWithSecurityCritical)
         {
             var assemblySecurityCriticalAttribute = compilationContext.Compilation.Assembly
-                                                                      .GetAttributes(KnownType.System_Security_SecurityCriticalAttribute)
-                                                                      .FirstOrDefault();
+                .GetAttributes(KnownType.System_Security_SecurityCriticalAttribute)
+                .FirstOrDefault();
 
             if (assemblySecurityCriticalAttribute is not null)
             {

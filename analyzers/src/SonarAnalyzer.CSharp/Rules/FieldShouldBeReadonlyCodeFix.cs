@@ -51,7 +51,7 @@ namespace SonarAnalyzer.CSharp.Rules
                         var newFieldDeclaration = HasAnyAccessibilityModifier(fieldDeclaration)
                             ? fieldDeclaration.AddModifiers(readonlyToken)
                             : fieldDeclaration.WithoutLeadingTrivia()
-                                    .AddModifiers(readonlyToken.WithLeadingTrivia(fieldDeclaration.GetLeadingTrivia()));
+                                .AddModifiers(readonlyToken.WithLeadingTrivia(fieldDeclaration.GetLeadingTrivia()));
 
                         var newRoot = root.ReplaceNode(fieldDeclaration, newFieldDeclaration);
                         return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

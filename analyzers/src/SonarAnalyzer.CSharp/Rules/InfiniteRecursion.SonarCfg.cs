@@ -103,8 +103,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     alreadyProcessed.Add(reachable.Key);
 
                     var reportOnOptions = reachable.Value.OfType<JumpBlock>()
-                                                   .Where(jb => jb.JumpNode is GotoStatementSyntax)
-                                                   .ToList();
+                        .Where(jb => jb.JumpNode is GotoStatementSyntax)
+                        .ToList();
 
                     if (!reportOnOptions.Any())
                     {

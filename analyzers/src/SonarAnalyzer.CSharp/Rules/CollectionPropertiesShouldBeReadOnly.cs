@@ -80,9 +80,9 @@ namespace SonarAnalyzer.CSharp.Rules
             foreach (var @interface in propertySymbol.ContainingType.Interfaces)
             {
                 if (@interface.GetMembers()
-                              .OfType<IPropertySymbol>()
-                              .Where(x => x.Name == propertySymbol.Name)
-                              .Any(x => Equals(propertySymbol.ContainingType.FindImplementationForInterfaceMember(x), propertySymbol)))
+                        .OfType<IPropertySymbol>()
+                        .Where(x => x.Name == propertySymbol.Name)
+                        .Any(x => Equals(propertySymbol.ContainingType.FindImplementationForInterfaceMember(x), propertySymbol)))
                 {
                     return true;
                 }

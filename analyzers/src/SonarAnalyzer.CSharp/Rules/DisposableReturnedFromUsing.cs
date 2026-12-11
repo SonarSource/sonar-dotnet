@@ -72,9 +72,9 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var declaredSymbols = localDeclarationStatement.Declaration.Variables
-                                .Select(syntax => c.Model.GetDeclaredSymbol(syntax))
-                                .WhereNotNull()
-                                .ToHashSet();
+                        .Select(syntax => c.Model.GetDeclaredSymbol(syntax))
+                        .WhereNotNull()
+                        .ToHashSet();
 
                     CheckReturns(c, usingKeyword, localDeclarationStatement.Parent, declaredSymbols);
                 },

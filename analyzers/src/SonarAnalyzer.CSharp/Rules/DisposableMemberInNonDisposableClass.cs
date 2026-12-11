@@ -59,9 +59,9 @@ namespace SonarAnalyzer.CSharp.Rules
         private static string GetMessage(SonarSymbolReportingContext context, INamespaceOrTypeSymbol namedType)
         {
             var disposableFields = namedType.GetMembers()
-                                            .OfType<IFieldSymbol>()
-                                            .Where(fs => fs.IsNonStaticNonPublicDisposableField(context.Compilation.LanguageVersion))
-                                            .ToHashSet();
+                .OfType<IFieldSymbol>()
+                .Where(fs => fs.IsNonStaticNonPublicDisposableField(context.Compilation.LanguageVersion))
+                .ToHashSet();
 
             if (disposableFields.Count == 0)
             {
@@ -69,16 +69,16 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var otherInitializationsOfFields = namedType.GetMembers()
-                                                        .OfType<IMethodSymbol>()
-                                                        .SelectMany(m => GetAssignmentsToFieldsIn(m, context.Compilation))
-                                                        .Where(f => disposableFields.Contains(f));
+                .OfType<IMethodSymbol>()
+                .SelectMany(m => GetAssignmentsToFieldsIn(m, context.Compilation))
+                .Where(f => disposableFields.Contains(f));
 
             return disposableFields.Where(IsOwnerSinceDeclaration)
-                                   .Union(otherInitializationsOfFields)
-                                   .Distinct()
-                                   .Select(symbol => $"'{symbol.Name}'")
-                                   .OrderBy(name => name)
-                                   .JoinAnd();
+                .Union(otherInitializationsOfFields)
+                .Distinct()
+                .Select(symbol => $"'{symbol.Name}'")
+                .OrderBy(name => name)
+                .JoinAnd();
         }
 
         private static IEnumerable<IFieldSymbol> GetAssignmentsToFieldsIn(ISymbol m, Compilation compilation)
@@ -90,10 +90,10 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             return method.BodyDescendantNodes
-                         .OfType<AssignmentExpressionSyntax>()
-                         .Where(n => n.IsKind(SyntaxKind.SimpleAssignmentExpression) && n.Right is ObjectCreationExpressionSyntax)
-                         .Select(n => compilation.GetSemanticModel(method.SyntaxTree).GetSymbolInfo(n.Left).Symbol)
-                         .OfType<IFieldSymbol>();
+                .OfType<AssignmentExpressionSyntax>()
+                .Where(n => n.IsKind(SyntaxKind.SimpleAssignmentExpression) && n.Right is ObjectCreationExpressionSyntax)
+                .Select(n => compilation.GetSemanticModel(method.SyntaxTree).GetSymbolInfo(n.Left).Symbol)
+                .OfType<IFieldSymbol>();
         }
 
         private static bool IsOwnerSinceDeclaration(ISymbol symbol) =>

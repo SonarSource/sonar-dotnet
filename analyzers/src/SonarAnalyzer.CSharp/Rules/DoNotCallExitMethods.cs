@@ -37,14 +37,14 @@ namespace SonarAnalyzer.CSharp.Rules
             // Do not report if call is inside Main or is a TopLevelStatement.
             invocationSyntax.Ancestors().OfType<GlobalStatementSyntax>().Any()
                 ? invocationSyntax.Ancestors()
-                      .Any(x => x?.Kind() is
+                    .Any(x => x?.Kind() is
                         SyntaxKindEx.LocalFunctionStatement
                         or SyntaxKind.ParenthesizedLambdaExpression
                         or SyntaxKind.SimpleLambdaExpression
                         or SyntaxKind.AnonymousMethodExpression)
                 : !invocationSyntax.Ancestors().OfType<BaseMethodDeclarationSyntax>().Where(x => x.IdentifierOrDefault?.ValueText == "Main")
-                      .Select(m => semanticModel.GetDeclaredSymbol(m))
-                      .Select(s => s.IsMainMethod())
-                      .FirstOrDefault();
+                    .Select(m => semanticModel.GetDeclaredSymbol(m))
+                    .Select(s => s.IsMainMethod())
+                    .FirstOrDefault();
     }
 }

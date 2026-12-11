@@ -33,8 +33,8 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override async Task RegisterCodeFixesAsync(SyntaxNode root, SonarCodeFixContext context)
         {
             if (root.FindNode(context.Diagnostics.First().Location.SourceSpan, getInnermostNodeForTie: true)
-                .FirstAncestorOrSelf<SyntaxNode>(x => x.IsAnyKind(EmptyMethod.SupportedSyntaxKinds))
-                .GetBody() is { CloseBraceToken.IsMissing: false, OpenBraceToken.IsMissing: false } body)
+                    .FirstAncestorOrSelf<SyntaxNode>(x => x.IsAnyKind(EmptyMethod.SupportedSyntaxKinds))
+                    .GetBody() is { CloseBraceToken.IsMissing: false, OpenBraceToken.IsMissing: false } body)
             {
                 await RegisterCodeFixesForMethodsAsync(context, root, body).ConfigureAwait(false);
             }
@@ -49,14 +49,14 @@ namespace SonarAnalyzer.CSharp.Rules
                     var newMethodBody = methodBody;
                     newMethodBody = newMethodBody
                         .WithOpenBraceToken(newMethodBody.OpenBraceToken
-                            .WithTrailingTrivia(SyntaxFactory.TriviaList()
-                                .Add(SyntaxFactory.EndOfLine(Environment.NewLine))));
+                        .WithTrailingTrivia(SyntaxFactory.TriviaList()
+                        .Add(SyntaxFactory.EndOfLine(Environment.NewLine))));
 
                     newMethodBody = newMethodBody
                         .WithCloseBraceToken(newMethodBody.CloseBraceToken
-                            .WithLeadingTrivia(SyntaxFactory.TriviaList()
-                                .Add(SyntaxFactory.Comment("// Method intentionally left empty."))
-                                .Add(SyntaxFactory.EndOfLine(Environment.NewLine))));
+                        .WithLeadingTrivia(SyntaxFactory.TriviaList()
+                        .Add(SyntaxFactory.Comment("// Method intentionally left empty."))
+                        .Add(SyntaxFactory.EndOfLine(Environment.NewLine))));
 
                     var newRoot = methodBody.Parent is AccessorDeclarationSyntax accessor
                         ? root.ReplaceNode(
@@ -95,8 +95,8 @@ namespace SonarAnalyzer.CSharp.Rules
                                             SyntaxFactory.ArgumentList(),
                                             null))
                                 }))
-                                .WithTriviaFrom(methodBody)
-                                .WithAdditionalAnnotations(Formatter.Annotation));
+                            .WithTriviaFrom(methodBody)
+                            .WithAdditionalAnnotations(Formatter.Annotation));
                     return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
                 },
                 context.Diagnostics);

@@ -25,8 +25,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static readonly ImmutableArray<KnownType> AllowedIndexerTypes =
             new[] { KnownType.System_Object, KnownType.System_String, KnownType.System_Index, KnownType.System_Range }
-            .Concat(KnownType.IntegralNumbers)
-            .ToImmutableArray();
+                .Concat(KnownType.IntegralNumbers)
+                .ToImmutableArray();
 
         private static readonly DiagnosticDescriptor Rule =
             DescriptorFactory.Create(DiagnosticId, MessageFormat);

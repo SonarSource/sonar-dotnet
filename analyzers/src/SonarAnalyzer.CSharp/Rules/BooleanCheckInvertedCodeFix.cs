@@ -72,7 +72,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     OppositeExpressionKinds[binary.Kind()],
                     binary.Left,
                     binary.Right)
-                .WithTriviaFrom(binary);
+                    .WithTriviaFrom(binary);
         }
 
         private static readonly Dictionary<SyntaxKind, SyntaxKind> OppositeExpressionKinds =

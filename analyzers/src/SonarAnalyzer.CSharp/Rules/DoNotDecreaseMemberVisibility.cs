@@ -63,10 +63,10 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
             this.context = context;
             suggestion = classSymbol.IsAbstract ? NonSealableClassSuggestion : SealableClassSuggestion;
             var allBaseClassMembers = classSymbol.BaseType
-                    .SelfAndBaseTypes
-                    .SelectMany(x => x.GetMembers())
-                    .Where(x => IsSymbolVisibleFromNamespace(x, classSymbol.ContainingNamespace))
-                    .ToList();
+                .SelfAndBaseTypes
+                .SelectMany(x => x.GetMembers())
+                .Where(x => IsSymbolVisibleFromNamespace(x, classSymbol.ContainingNamespace))
+                .ToList();
 
             allBaseClassMethods = allBaseClassMembers.OfType<IMethodSymbol>().ToList();
             allBaseClassProperties = allBaseClassMembers.OfType<IPropertySymbol>().ToList();

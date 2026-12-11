@@ -66,8 +66,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var hasPublicEquivalentMethod = declaration.Members
-                                                       .OfType<TMemberSyntax>()
-                                                       .Any(member => areMembersEquivalent(member, memberDeclaration));
+                .OfType<TMemberSyntax>()
+                .Any(member => areMembersEquivalent(member, memberDeclaration));
             if (!hasPublicEquivalentMethod)
             {
                 var identifierName = getIdentifierName(memberDeclaration);

@@ -65,9 +65,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEnumerable<AttributeSyntax> GetSerializationAttributes(SyntaxList<AttributeListSyntax> attributeList, SemanticModel model) =>
             attributeList.SelectMany(x => x.Attributes)
-                         .Where(attribute => attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnSerializingAttribute, model)
-                                             || attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnSerializedAttribute, model)
-                                             || attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnDeserializingAttribute, model)
-                                             || attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnDeserializedAttribute, model));
+                .Where(attribute => attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnSerializingAttribute, model)
+                                    || attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnSerializedAttribute, model)
+                                    || attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnDeserializingAttribute, model)
+                                    || attribute.IsKnownType(KnownType.System_Runtime_Serialization_OnDeserializedAttribute, model));
     }
 }

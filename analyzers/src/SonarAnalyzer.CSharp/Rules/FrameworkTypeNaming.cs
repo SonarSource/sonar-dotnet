@@ -46,7 +46,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var baseTypeKey = FrameworkTypesWithEnding.Keys
-                                                              .FirstOrDefault(ft => baseTypes[baseTypes.Count - SelfAndBaseTypesCount].ToDisplayString().Equals(ft, System.StringComparison.Ordinal));
+                        .FirstOrDefault(ft => baseTypes[baseTypes.Count - SelfAndBaseTypesCount].ToDisplayString().Equals(ft, System.StringComparison.Ordinal));
 
                     if (baseTypeKey == null)
                     {

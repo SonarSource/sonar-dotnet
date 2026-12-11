@@ -104,8 +104,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static long CountLines(LocalFunctionStatementSyntaxWrapper wrapper) =>
             GetMethodTokens(wrapper).SelectMany(x => x.LineNumbers())
-                                    .Distinct()
-                                    .LongCount();
+                .Distinct()
+                .LongCount();
 
         private static bool IsStaticLocalFunction(SyntaxNode node) =>
             node.IsKind(SyntaxKindEx.LocalFunctionStatement)

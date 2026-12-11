@@ -52,10 +52,10 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var fieldsOfClass = baseMembers
-                                        .Concat(methodSymbol.ContainingType.GetMembers())
-                                        .Select(symbol => symbol as IFieldSymbol)
-                                        .WhereNotNull()
-                                        .ToHashSet();
+                        .Concat(methodSymbol.ContainingType.GetMembers())
+                        .Select(symbol => symbol as IFieldSymbol)
+                        .WhereNotNull()
+                        .ToHashSet();
 
                     var identifiers = methodSyntax.DescendantNodes().OfType<IdentifierNameSyntax>();
 

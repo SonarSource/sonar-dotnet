@@ -72,20 +72,20 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static List<ParameterHidingMethodInfo> GetParameterHidingInfo(IMethodSymbol methodSymbol) =>
             methodSymbol.ContainingType
-                        .GetMembers(methodSymbol.Name)
-                        .OfType<IMethodSymbol>()
-                        .Where(m => m.TypeParameters.Length == methodSymbol.TypeParameters.Length)
-                        .Where(m => m.Parameters.Length < methodSymbol.Parameters.Length)
-                        .Where(m => !m.Parameters.Any(p => p.IsParams))
-                        .Where(candidateHidingMethod => IsMethodHidingOriginal(candidateHidingMethod, methodSymbol))
-                        .Where(candidateHidingMethod => methodSymbol.Parameters[candidateHidingMethod.Parameters.Length].IsOptional)
-                        .Select(candidateHidingMethod => new ParameterHidingMethodInfo
-                                                         {
-                                                             ParameterToReportOn = methodSymbol.Parameters[candidateHidingMethod.Parameters.Length],
-                                                             HiddenMethod = methodSymbol,
-                                                             HidingMethod = candidateHidingMethod
-                                                         })
-                        .ToList();
+                .GetMembers(methodSymbol.Name)
+                .OfType<IMethodSymbol>()
+                .Where(m => m.TypeParameters.Length == methodSymbol.TypeParameters.Length)
+                .Where(m => m.Parameters.Length < methodSymbol.Parameters.Length)
+                .Where(m => !m.Parameters.Any(p => p.IsParams))
+                .Where(candidateHidingMethod => IsMethodHidingOriginal(candidateHidingMethod, methodSymbol))
+                .Where(candidateHidingMethod => methodSymbol.Parameters[candidateHidingMethod.Parameters.Length].IsOptional)
+                .Select(candidateHidingMethod => new ParameterHidingMethodInfo
+                {
+                    ParameterToReportOn = methodSymbol.Parameters[candidateHidingMethod.Parameters.Length],
+                    HiddenMethod = methodSymbol,
+                    HidingMethod = candidateHidingMethod
+                })
+                .ToList();
 
         private static bool MethodsUsingSameParameterNames(ParameterHidingMethodInfo hidingInfo)
         {

@@ -32,9 +32,9 @@ namespace SonarAnalyzer.CSharp.Rules
                     var methodDeclaration = (MethodDeclarationSyntax)c.Node;
 
                     var typeParameters = methodDeclaration
-                            .TypeParameterList
-                            ?.Parameters
-                            .Select(p => c.Model.GetDeclaredSymbol(p));
+                        .TypeParameterList
+                        ?.Parameters
+                        .Select(p => c.Model.GetDeclaredSymbol(p));
 
                     if (typeParameters == null)
                     {

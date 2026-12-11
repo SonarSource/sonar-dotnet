@@ -73,8 +73,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             foreach (var constructor in utilityClass.GetMembers()
-                                                    .Where(IsConstructor)
-                                                    .Where(symbol => ProblematicConstructorAccessibility.Contains(symbol.DeclaredAccessibility)))
+                .Where(IsConstructor)
+                .Where(symbol => ProblematicConstructorAccessibility.Contains(symbol.DeclaredAccessibility)))
             {
                 var syntaxReferences = constructor.DeclaringSyntaxReferences;
                 foreach (var syntaxReference in syntaxReferences)
