@@ -144,15 +144,13 @@ public sealed class ArgumentSpecifiedForCallerInfoParameterCodeFix : SonarCodeFi
     private static List<SyntaxTrivia> CommentsToPreserve(ArgumentListSyntax argumentList, int index)
     {
         var comments = new List<SyntaxTrivia>();
-        if (index > 0)
+        if (index < argumentList.Arguments.Count - 1)
         {
-            // Removing the argument removes the separator in front of it.
-            comments.AddRange(argumentList.Arguments.GetSeparator(index - 1).TrailingTrivia.Where(IsComment));
-        }
-        else if (argumentList.Arguments.Count > 1)
-        {
-            // Removing the first argument removes the separator behind it.
             comments.AddRange(argumentList.Arguments.GetSeparator(index).TrailingTrivia.Where(IsComment));
+        }
+        else if (index > 0)
+        {
+            comments.AddRange(argumentList.Arguments.GetSeparator(index - 1).TrailingTrivia.Where(IsComment));
         }
         comments.AddRange(argumentList.Arguments[index].DescendantTrivia().Where(IsComment));
         return comments;
