@@ -72,7 +72,6 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
 
     private readonly Compilation compilation;
     private readonly HashSet<string> knownSymbolNames;
-    private readonly bool hasExtensionBlockIndexers;
     private readonly bool hasIndexers;
     private readonly Dictionary<IMethodSymbol, IMethodSymbol> extensionAccessorsByImplementation;
     private SemanticModel model;
@@ -88,7 +87,6 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
     {
         this.compilation = compilation;
         knownSymbolNames = knownSymbols.Select(Name).ToHashSet();
-        hasExtensionBlockIndexers = knownSymbols.Any(IsExtensionBlockIndexer);
         hasIndexers = knownSymbols.Any(x => x is IPropertySymbol { IsIndexer: true });
         extensionAccessorsByImplementation = knownSymbols
             .OfType<IPropertySymbol>()
@@ -210,9 +208,7 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
 
         static bool IsValueNameOrType(AttributeArgumentSyntax a) =>
             a.NameColon is null  // Value
-            || a.NameColon.Name.Identifier.ValueText == "Value"
-            || a.NameColon.Name.Identifier.ValueText == "Name"
-            || a.NameColon.Name.Identifier.ValueText == "Type";
+            || a.NameColon.Name.Identifier.ValueText is "Value" or "Name" or "Type";
     }
 
     public override void VisitIdentifierName(IdentifierNameSyntax node)
@@ -290,10 +286,10 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
 
     public override void VisitElementAccessExpression(ElementAccessExpressionSyntax node)
     {
-        if (node.Expression.IsKind(SyntaxKind.ThisExpression)
+        if (hasIndexers
+            || node.Expression.IsKind(SyntaxKind.ThisExpression)
             || knownSymbolNames.Contains(node.Expression.GetIdentifier()?.ValueText)
-            || knownSymbolNames.Contains(model.GetTypeInfo(node.Expression).Type?.Name)
-            || hasIndexers)
+            || knownSymbolNames.Contains(model.GetTypeInfo(node.Expression).Type?.Name))
         {
             StoreIndexerUsage(node, Symbols(node));
         }
@@ -523,7 +519,7 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
 
     private void TryStoreExtensionIndexerUsage(ExpressionSyntax node)
     {
-        if (hasIndexers || hasExtensionBlockIndexers)
+        if (hasIndexers)
         {
             var symbols = Symbols(node);
             if (symbols.Any(x => x is IPropertySymbol { IsIndexer: true }))
@@ -551,9 +547,6 @@ internal class SymbolUsageCollector : SafeCSharpSyntaxWalker
             }
         }
     }
-
-    private static bool IsExtensionBlockIndexer(ISymbol symbol) =>
-        symbol is IPropertySymbol { IsIndexer: true, ContainingType.IsExtensionBlock: true };
 
     private void TryStoreFieldAccess(IdentifierNameSyntax node, IEnumerable<ISymbol> symbols)
     {

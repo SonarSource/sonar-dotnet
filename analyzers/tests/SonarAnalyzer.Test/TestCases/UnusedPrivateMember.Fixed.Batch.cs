@@ -378,10 +378,22 @@ class DictionaryWrapper
         private set { } // Compliant: The setter is used by Load().
     }
 
+    public object this[int id]
+    {
+        get => null;
+    }
+
+    public int this[object key]
+    {
+        get => 42;
+        private set { } // Compliant: setter used by Load().
+    }
+
     public static DictionaryWrapper Load()
     {
         var collection = new DictionaryWrapper();
         collection["answer"] = 42;
+        collection[new object()]++;
         return collection;
     }
 }
@@ -394,8 +406,16 @@ class DictionaryWrapperInitializer
         private set { } // Compliant: The setter is used by Create().
     }
 
+    public object this[int id]
+    {
+        get => null;
+    }
+
     public static DictionaryWrapperInitializer Create() =>
         new DictionaryWrapperInitializer { ["answer"] = 42 };
+
+    public static object Answer() =>
+        new DictionaryWrapperInitializer { }[42];
 }
 
 // https://github.com/SonarSource/sonar-dotnet/issues/8342
