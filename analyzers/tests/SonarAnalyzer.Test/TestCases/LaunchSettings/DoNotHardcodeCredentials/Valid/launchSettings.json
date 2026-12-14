@@ -9,6 +9,8 @@
         /* Noncompliant@+2 */
         "CONNECTION_STRING_MULTILINE":
           "Server=localhost; Database=Test; User=SA; Password=hardcoded",
+        "DbPassword": "${DB_PW}", /* Compliant, known non-secret (NET-5345) */
+        "DbPasswordHardcoded": "X9kL2mQ8", /* Noncompliant */
         "CONNECTION_STRING_EMPTY": "Server=localhost; Database=Test; User=SA; Password=", /* Compliant, should not raise on empty passwords */
         "CONNECTION_STRING_NOPWD": "Server=localhost; Database=Test; Integrated Security=True" /* Compliant */
 

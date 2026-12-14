@@ -282,6 +282,7 @@ Namespace Tests.Diagnostics
             Dim n3 As String = "scheme://user:With!$&'()*+,;=OtherCharacters@domain.com"    ' Noncompliant
             Dim n4 As String = "scheme://user:azerty123@" + Domain  ' Noncompliant
             Dim n5 As String = "scheme://user:azerty123@" & Domain  ' Noncompliant
+            Dim PasswordResetUri As String = "scheme://user:azerty123@domain.com/password/reset" ' Noncompliant {{Review this hard-coded URI, which may contain a credential.}}
 
             Dim c1 As String = "scheme://user:" + Pwd + "@domain.com"
             Dim c2 As String = "scheme://user:" & Pwd & "@domain.com"

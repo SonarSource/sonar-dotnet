@@ -314,6 +314,7 @@ namespace Tests.Diagnostics
             string n3 = "scheme://user:With!$&'()*+,;=OtherCharacters@domain.com";  // Noncompliant
             string n4 = "scheme://user:Pa$$word:With:Colons@domain.com";            // Noncompliant
             string n5 = "scheme://user:azerty123@" + domain;                        // Noncompliant
+            string passwordResetUri = "scheme://user:azerty123@domain.com/password/reset"; // Noncompliant {{Review this hard-coded URI, which may contain a credential.}}
 
             string c1 = "scheme://user:" + pwd + "@domain.com";
             string c2 = "scheme://user:@domain.com";

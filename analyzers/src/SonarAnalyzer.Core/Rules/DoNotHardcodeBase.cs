@@ -47,6 +47,12 @@ public abstract class DoNotHardcodeBase<TSyntaxKind> : ParametrizedDiagnosticAna
         set => ExtractKeyWords(value);
     }
 
+    protected virtual string FindAppSettingsIssue(string propertyName, string propertyValue) =>
+        FindIssue(propertyName, propertyValue);
+
+    protected virtual string FindWebConfigIssue(string name, string value) =>
+        FindIssue(name, value);
+
     protected static ImmutableList<string> SplitKeyWordsByComma(string keyWords) =>
         keyWords.ToUpperInvariant()
             .Split([','], StringSplitOptions.RemoveEmptyEntries)
@@ -93,13 +99,13 @@ public abstract class DoNotHardcodeBase<TSyntaxKind> : ParametrizedDiagnosticAna
     {
         foreach (var element in elements)
         {
-            if (!element.HasElements && FindIssue(element.Name.LocalName, element.Value) is { } message && element.CreateLocation(path) is { } elementLocation)
+            if (!element.HasElements && FindWebConfigIssue(element.Name.LocalName, element.Value) is { } message && element.CreateLocation(path) is { } elementLocation)
             {
                 context.ReportIssue(Language.GeneratedCodeRecognizer, rule, elementLocation, message);
             }
             foreach (var attribute in element.Attributes())
             {
-                if (FindIssue(attribute.Name.LocalName, attribute.Value) is { } attributeMessage && attribute.CreateLocation(path) is { } attributeLocation)
+                if (FindWebConfigIssue(attribute.Name.LocalName, attribute.Value) is { } attributeMessage && attribute.CreateLocation(path) is { } attributeLocation)
                 {
                     context.ReportIssue(Language.GeneratedCodeRecognizer, rule, attributeLocation, attributeMessage);
                 }
@@ -137,7 +143,7 @@ public abstract class DoNotHardcodeBase<TSyntaxKind> : ParametrizedDiagnosticAna
 
         private void CheckKeyValue(string key, JsonNode value)
         {
-            if (value.Value is string str && analyzer.FindIssue(key, str) is { } message)
+            if (value.Value is string str && analyzer.FindAppSettingsIssue(key, str) is { } message)
             {
                 context.ReportIssue(analyzer.Language.GeneratedCodeRecognizer, analyzer.rule, value.ToLocation(path), message);
             }

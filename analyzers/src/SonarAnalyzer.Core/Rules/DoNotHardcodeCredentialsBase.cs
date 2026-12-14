@@ -54,7 +54,7 @@ public abstract class DoNotHardcodeCredentialsBase<TSyntaxKind> : DoNotHardcodeB
         splitKeyWords = SplitKeyWordsByComma(keyWords);
         var credentialWordsPattern = splitKeyWords.Select(Regex.Escape).JoinStr("|");
         // No suffix capture here: it would be greedy to the end of the string, so a single match would consume the whole remainder and
-        // Regex.Matches could never find a later, distinct credential assignment. FindKeyWords instead slices the suffix per match itself.
+        // Regex.Matches could never find a later, distinct credential assignment. EmbeddedWords instead slices the suffix per match itself.
         keyWordPattern = new Regex($@"(?<credential>{credentialWordsPattern})\s*=\s*", RegexOptions.IgnoreCase, RegexTimeout);
     }
 
@@ -98,65 +98,73 @@ public abstract class DoNotHardcodeCredentialsBase<TSyntaxKind> : DoNotHardcodeB
         context.RegisterCompilationAction(CheckLaunchSettings);
     }
 
-    protected override string FindIssue(string variableName, string variableValue)
+    // Code: skips constants named after their own value, see RepeatsNameWord.
+    protected override string FindIssue(string variableName, string variableValue) =>
+        RepeatsNameWord(variableName, variableValue) ? UserInfoIssue(variableValue) : FindIssue(NameWords(variableName), variableValue);
+
+    // appsettings.*.json, launchSettings.json: a known non-secret value (placeholder, ...) is not a credential, whatever the name says.
+    protected override string FindAppSettingsIssue(string propertyName, string propertyValue) =>
+        FindIssue(SecretExclusionPatterns.IsKnownNonSecret(propertyValue) ? [] : NameWords(propertyName), propertyValue);
+
+    // web.config: same as appsettings without the known non-secret rule.
+    protected override string FindWebConfigIssue(string name, string value) =>
+        FindIssue(NameWords(name), value);
+
+    private string FindIssue(IEnumerable<string> nameMatch, string value)
     {
-        if (string.IsNullOrWhiteSpace(variableValue))
+        if (string.IsNullOrWhiteSpace(value))
         {
             return null;
         }
-        else if (FindKeyWords(variableName, variableValue) is { } bannedWords and not "")
+        var words = nameMatch.Concat(EmbeddedWords(value)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();   // 1 (name match) + 2 (embedded credentials): one message
+        if (words.Count > 0)
         {
-            return string.Format(MessageFormatCredential, bannedWords);
+            return CredentialMessage(words);
         }
-        else if (ContainsUriUserInfo(variableValue))
-        {
-            return MessageUriUserInfo;
-        }
-        else
-        {
-            return null;
-        }
+        return UserInfoIssue(value);   // 3 (URI user info), only if 1 and 2 found nothing
     }
 
-    private string FindKeyWords(string variableName, string variableValue)
+    private static string UserInfoIssue(string value) =>
+        ContainsUriUserInfo(value) ? MessageUriUserInfo : null;
+
+    // A constant that is named after the word it contains is an alias for a string, not a credential:
+    // const string PASSWORD = "Password"; const string CONNECTION_PASSWORD = "connection.password" (sonar-dotnet#2868).
+    // Code only. In settings files the value is the configured value, so a word repeated in the name says nothing.
+    private bool RepeatsNameWord(string name, string value) =>
+        NameWords(name).Any(x => value.IndexOf(x, StringComparison.InvariantCultureIgnoreCase) >= 0);
+
+    private List<string> NameWords(string name) =>
+        name.SplitCamelCaseToWords().Intersect(splitKeyWords).ToList();
+
+    private IEnumerable<string> EmbeddedWords(string value)
     {
-        var credentialWordsFound = variableName
-            .SplitCamelCaseToWords()
-            .Intersect(splitKeyWords)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        if (credentialWordsFound.Any(x => variableValue.IndexOf(x, StringComparison.InvariantCultureIgnoreCase) >= 0))
-        {
-            // See https://github.com/SonarSource/sonar-dotnet/issues/2868
-            return null;
-        }
-
         // Every credential assignment is inspected independently - excluding one candidate (e.g. as too short) must not hide a later, distinct
         // one. SafeMatches finds every raw occurrence regardless of quoting, so a keyword coincidentally embedded inside an already-identified
         // value (e.g. "pwd=" inside Password="a;pwd=b") is skipped rather than rematched as if it were a second, separate credential.
         var nextAllowedIndex = 0;
-        foreach (Match match in keyWordPattern.SafeMatches(variableValue))
+        foreach (Match match in keyWordPattern.SafeMatches(value))
         {
             if (match.Index < nextAllowedIndex)
             {
                 continue;
             }
             // The classifier expects only the candidate secret, not the rest of the value that happens to follow it (e.g. other key=value pairs after a ';' separator).
-            var candidateMatch = SecretCandidateExtractor.ExtractCandidate(variableValue.Substring(match.Index + match.Length), KeywordSeparator);
+            var candidateMatch = SecretCandidateExtractor.ExtractCandidate(value.Substring(match.Index + match.Length), KeywordSeparator);
             // IsValidKeyword is not used here: it re-truncates at ';' internally, which would re-introduce the over-capture ExtractCandidate just resolved for quoted values.
             if (!string.IsNullOrWhiteSpace(candidateMatch.Candidate)
                 && !ValidKeywordPattern.SafeIsMatch(candidateMatch.Candidate)
                 // Redirect the "this suffix is not a real credential" filtering to the shared secret-exclusion classifier from sonar-analyzer-commons. Ignore placeholders, fake values, etc.
                 && !SecretExclusionPatterns.IsKnownNonSecret(candidateMatch.Candidate))
             {
-                credentialWordsFound.Add(match.Groups["credential"].Value);
+                yield return match.Groups["credential"].Value;
             }
             nextAllowedIndex = match.Index + match.Length + candidateMatch.ConsumedLength;
         }
-
-        // Rule was initially implemented with everything lower (which is wrong) so we have to force lower before reporting to avoid new issues to appear on SQ/SC.
-        return credentialWordsFound.Select(x => x.ToLowerInvariant()).JoinAnd();
     }
+
+    // Rule was initially implemented with everything lower (which is wrong) so we have to force lower before reporting to avoid new issues to appear on SQ/SC.
+    private static string CredentialMessage(IEnumerable<string> words) =>
+        string.Format(MessageFormatCredential, words.Select(x => x.ToLowerInvariant()).JoinAnd());
 
     private static Regex CreateUriUserInfoPattern()
     {
