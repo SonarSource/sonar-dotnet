@@ -32,14 +32,14 @@ public class MultipleVariableDeclarationCodeFix : MultipleVariableDeclarationCod
                {
                    FieldDeclarationSyntax fieldDeclaration => newDeclarations.Select(x => SyntaxFactory.FieldDeclaration(fieldDeclaration.AttributeLists, fieldDeclaration.Modifiers, x)),
                    LocalDeclarationStatementSyntax localDeclaration => newDeclarations.Select(x => SyntaxFactory.LocalDeclarationStatement(localDeclaration.Modifiers, x)),
-                   _ => new[] { declaration.Parent }
+            _ => [declaration.Parent]
                };
     }
 
     private static VariableDeclarationSyntax CreateNewDeclaration(VariableDeclaratorSyntax variable, VariableDeclarationSyntax declaration) =>
         SyntaxFactory.VariableDeclaration(
             declaration.Type.WithoutTrailingTrivia(),
-            SyntaxFactory.SeparatedList(new[] { variable.WithLeadingTrivia(GetLeadingTriviaFor(variable)) }));
+            SyntaxFactory.SeparatedList([variable.WithLeadingTrivia(GetLeadingTriviaFor(variable))]));
 
     private static IEnumerable<SyntaxTrivia> GetLeadingTriviaFor(VariableDeclaratorSyntax variable) =>
         variable.GetFirstToken().GetPreviousToken().TrailingTrivia.Concat(variable.GetLeadingTrivia());

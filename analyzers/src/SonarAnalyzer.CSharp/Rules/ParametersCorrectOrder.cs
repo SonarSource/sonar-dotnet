@@ -20,8 +20,8 @@ namespace SonarAnalyzer.CSharp.Rules
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class ParametersCorrectOrder : ParametersCorrectOrderBase<SyntaxKind>
     {
-        protected override SyntaxKind[] InvocationKinds => new[]
-            {
+        protected override SyntaxKind[] InvocationKinds =>
+            [
                 SyntaxKind.InvocationExpression,
                 SyntaxKind.ObjectCreationExpression,
                 SyntaxKind.ThisConstructorInitializer,
@@ -29,7 +29,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 SyntaxKindEx.PrimaryConstructorBaseType,
                 SyntaxKindEx.ImplicitObjectCreationExpression,
                 SyntaxKindEx.WithElement,
-            };
+            ];
 
         protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
     }

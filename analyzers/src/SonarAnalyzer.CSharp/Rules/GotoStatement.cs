@@ -22,12 +22,12 @@ namespace SonarAnalyzer.CSharp.Rules
     {
         protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
 
-        protected override SyntaxKind[] GotoSyntaxKinds => new[]
-        {
+        protected override SyntaxKind[] GotoSyntaxKinds =>
+        [
             SyntaxKind.GotoStatement,
             SyntaxKind.GotoCaseStatement,
             SyntaxKind.GotoDefaultStatement
-        };
+        ];
 
         protected override string GoToLabel => "goto";
     }

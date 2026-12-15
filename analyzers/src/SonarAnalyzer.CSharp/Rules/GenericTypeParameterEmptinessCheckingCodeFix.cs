@@ -43,11 +43,11 @@ namespace SonarAnalyzer.CSharp.Rules
                     SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.ObjectKeyword)),
                     SyntaxFactory.IdentifierName("Equals")),
                 SyntaxFactory.ArgumentList(
-                    SyntaxFactory.SeparatedList(new[]
-                    {
-                        SyntaxFactory.Argument(otherNode),
-                        SyntaxFactory.Argument(defaultExpression)
-                    })));
+                    SyntaxFactory.SeparatedList(
+                        [
+                            SyntaxFactory.Argument(otherNode),
+                            SyntaxFactory.Argument(defaultExpression)
+                        ])));
 
             if (binary.IsKind(SyntaxKind.NotEqualsExpression))
             {

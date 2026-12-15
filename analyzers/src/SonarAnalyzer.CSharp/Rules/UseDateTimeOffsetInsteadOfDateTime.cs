@@ -22,5 +22,5 @@ public sealed class UseDateTimeOffsetInsteadOfDateTime : UseDateTimeOffsetInstea
 {
     protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
 
-    protected override string[] ValidNames { get; } = new[] { "DateTime" };
+    protected override string[] ValidNames { get; } = ["DateTime"];
 }

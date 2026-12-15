@@ -28,10 +28,10 @@ namespace SonarAnalyzer.CSharp.Rules
         internal const string TitleSealed = "Remove redundant 'sealed' modifier";
 
         private static readonly SyntaxKind[] SimpleTokenKinds =
-        {
+        [
             SyntaxKind.PartialKeyword,
             SyntaxKind.SealedKeyword
-        };
+        ];
 
         public override ImmutableArray<string> FixableDiagnosticIds => ImmutableArray.Create(RedundantModifier.DiagnosticId);
 

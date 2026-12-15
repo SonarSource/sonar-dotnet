@@ -22,9 +22,9 @@ namespace SonarAnalyzer.CSharp.Rules
     {
         protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
         protected override SyntaxKind[] SyntaxKinds { get; } =
-        {
+        [
             SyntaxKind.MethodDeclaration
-        };
+        ];
 
         protected override Location GetLocation(MethodDeclarationSyntax method) =>
             method.IdentifierLocation;

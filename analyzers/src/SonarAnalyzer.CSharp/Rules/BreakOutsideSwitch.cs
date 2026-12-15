@@ -50,14 +50,13 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private static IEnumerable<SyntaxKind> LoopOrSwitch =>
-            new[]
-                {
-                    SyntaxKind.SwitchStatement,
-                    SyntaxKind.WhileStatement,
-                    SyntaxKind.DoStatement,
-                    SyntaxKind.ForStatement,
-                    SyntaxKind.ForEachStatement,
-                    SyntaxKindEx.ForEachVariableStatement
-                };
+            [
+                SyntaxKind.SwitchStatement,
+                SyntaxKind.WhileStatement,
+                SyntaxKind.DoStatement,
+                SyntaxKind.ForStatement,
+                SyntaxKind.ForEachStatement,
+                SyntaxKindEx.ForEachVariableStatement
+            ];
     }
 }

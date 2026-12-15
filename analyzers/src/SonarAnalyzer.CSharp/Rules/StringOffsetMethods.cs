@@ -28,13 +28,13 @@ namespace SonarAnalyzer.CSharp.Rules
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(rule);
 
-        private readonly string[] methodsToCheck = new string[]
-        {
+        private readonly string[] methodsToCheck =
+        [
             "IndexOf",
             "IndexOfAny",
             "LastIndexOf",
             "LastIndexOfAny"
-        };
+        ];
 
         protected override void Initialize(SonarAnalysisContext context)
         {

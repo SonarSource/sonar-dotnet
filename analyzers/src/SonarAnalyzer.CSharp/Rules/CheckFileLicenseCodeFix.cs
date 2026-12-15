@@ -56,7 +56,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEnumerable<SyntaxTrivia> CreateFileHeaderTrivias(string comment)
         {
-            return new[] { SyntaxFactory.Comment(comment), SyntaxFactory.CarriageReturnLineFeed };
+            return [SyntaxFactory.Comment(comment), SyntaxFactory.CarriageReturnLineFeed];
         }
     }
 }

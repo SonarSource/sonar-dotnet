@@ -23,14 +23,14 @@ public abstract class DateAndTimeShouldNotBeUsedasTypeForPrimaryKeyBase<TSyntaxK
     private const string DiagnosticId = "S3363";
 
     protected static readonly string[] KeyAttributeTypeNames = TypeNamesForAttribute(KnownType.System_ComponentModel_DataAnnotations_KeyAttribute);
-    protected static readonly KnownType[] TemporalTypes = new[]
-    {
+    protected static readonly KnownType[] TemporalTypes =
+    [
         KnownType.System_DateOnly,
         KnownType.System_DateTime,
         KnownType.System_DateTimeOffset,
         KnownType.System_TimeOnly,
         KnownType.System_TimeSpan
-    };
+    ];
 
     protected abstract IEnumerable<SyntaxNode> TypeNodesOfTemporalKeyProperties(SonarSyntaxNodeReportingContext context);
 
@@ -71,13 +71,13 @@ public abstract class DateAndTimeShouldNotBeUsedasTypeForPrimaryKeyBase<TSyntaxK
         compilation.GetTypeByMetadataName(KnownType.Microsoft_EntityFrameworkCore_DbContext) is not null
         || compilation.GetTypeByMetadataName(KnownType.Microsoft_EntityFramework_DbContext) is not null;
 
-    private static string[] TypeNamesForAttribute(KnownType attributeType) => new[]
-    {
+    private static string[] TypeNamesForAttribute(KnownType attributeType) =>
+    [
         attributeType.TypeName,
         attributeType.FullName,
         RemoveFromEnd(attributeType.TypeName, "Attribute"),
         RemoveFromEnd(attributeType.FullName, "Attribute"),
-    };
+    ];
 
     private static string RemoveFromEnd(string text, string subtextFromEnd) =>
         text.Substring(0, text.LastIndexOf(subtextFromEnd));

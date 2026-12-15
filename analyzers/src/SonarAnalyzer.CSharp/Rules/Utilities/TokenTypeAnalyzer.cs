@@ -34,7 +34,7 @@ namespace SonarAnalyzer.CSharp.Rules
         internal sealed class TokenClassifier : TokenClassifierBase
         {
             private static readonly SyntaxKind[] StringLiteralTokens =
-            {
+            [
                 SyntaxKind.StringLiteralToken,
                 SyntaxKind.CharacterLiteralToken,
                 SyntaxKindEx.SingleLineRawStringLiteralToken,
@@ -49,7 +49,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 SyntaxKind.InterpolatedStringTextToken,
                 SyntaxKind.InterpolatedStringEndToken,
                 SyntaxKindEx.InterpolatedRawStringEndToken,
-            };
+            ];
 
             public TokenClassifier(SemanticModel semanticModel, bool skipIdentifiers) : base(semanticModel, skipIdentifiers) { }
 

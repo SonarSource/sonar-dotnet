@@ -84,7 +84,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     return;
                 }
 
-                var reachableFromBlock = cfg.Blocks.Except(new[] { cfg.ExitBlock }).ToDictionary(
+                var reachableFromBlock = cfg.Blocks.Except([cfg.ExitBlock]).ToDictionary(
                     b => b,
                     b => b.AllSuccessorBlocks);
 

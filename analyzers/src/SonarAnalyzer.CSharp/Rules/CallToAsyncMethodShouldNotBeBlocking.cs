@@ -41,12 +41,12 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static readonly Dictionary<string, string[]> MemberNameToMessageArguments = new()
         {
-            ["GetResult"] = new[] { "Task.GetAwaiter.GetResult", "await" },
-            [ResultName] = new[] { "Task.Result", "await" },
-            [SleepName] = new[] { "Thread.Sleep", "await Task.Delay" },
-            ["Wait"] = new[] { "Task.Wait", "await" },
-            ["WaitAll"] = new[] { "Task.WaitAll", "await Task.WhenAll" },
-            ["WaitAny"] = new[] { "Task.WaitAny", "await Task.WhenAny" },
+            ["GetResult"] = ["Task.GetAwaiter.GetResult", "await"],
+            [ResultName] = ["Task.Result", "await"],
+            [SleepName] = ["Thread.Sleep", "await Task.Delay"],
+            ["Wait"] = ["Task.Wait", "await"],
+            ["WaitAll"] = ["Task.WaitAll", "await Task.WhenAll"],
+            ["WaitAny"] = ["Task.WaitAny", "await Task.WhenAny"],
         };
 
         private static readonly Dictionary<string, KnownType> TaskThreadPoolCalls = new()

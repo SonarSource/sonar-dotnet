@@ -93,7 +93,7 @@ public static class DiagnosticDescriptorFactory
         SourceScope.All.ToTags().Concat([UtilityTag])
 #if !DEBUG
             // Allow to configure the analyzers in debug mode only. This allows to run test selectively (for example to test only one rule)
-            .Union(new[] { WellKnownDiagnosticTags.NotConfigurable })
+            .Union([WellKnownDiagnosticTags.NotConfigurable])
 #endif
             .ToArray();
 }

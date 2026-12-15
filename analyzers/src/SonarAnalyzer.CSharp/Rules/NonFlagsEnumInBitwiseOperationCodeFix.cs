@@ -67,8 +67,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     flagsAttributeName = flagsAttributeName.Remove(flagsAttributeName.IndexOf("Attribute", System.StringComparison.Ordinal));
 
                     var attributes = enumDeclaration.AttributeLists.Add(
-                        SyntaxFactory.AttributeList(SyntaxFactory.SeparatedList(new[] {
-                            SyntaxFactory.Attribute(SyntaxFactory.ParseName(flagsAttributeName)) })));
+                        SyntaxFactory.AttributeList(SyntaxFactory.SeparatedList([
+                            SyntaxFactory.Attribute(SyntaxFactory.ParseName(flagsAttributeName))])));
 
                     var newDeclaration = enumDeclaration.WithAttributeLists(attributes);
                     var newRoot = enumDeclarationRoot.ReplaceNode(

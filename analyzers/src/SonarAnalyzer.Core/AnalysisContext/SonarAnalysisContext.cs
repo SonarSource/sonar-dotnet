@@ -122,7 +122,7 @@ public class SonarAnalysisContext
     /// Legacy API for backward compatibility with SonarLint v4.0 - v5.5. See <see cref="ShouldExecuteRegisteredAction"/>.
     /// </summary>
     internal static bool LegacyIsRegisteredActionEnabled(DiagnosticDescriptor diagnostic, SyntaxTree tree) =>
-        ShouldExecuteRegisteredAction is null || tree is null || ShouldExecuteRegisteredAction(new[] { diagnostic }, tree);
+        ShouldExecuteRegisteredAction is null || tree is null || ShouldExecuteRegisteredAction([diagnostic], tree);
 
     private void Execute<TSonarContext>(TSonarContext context, Action<TSonarContext> action)
         where TSonarContext : IAnalysisContext // Generic specialization: The JIT emmits a specialized version of Execute() for each struct TSonarContext, which means it gets called without boxing.

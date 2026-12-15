@@ -24,11 +24,11 @@ namespace SonarAnalyzer.CSharp.Rules
         private const string MessageFormat = "Log exception via ILogger with LogLevel Information, Warning, Error, or Critical.";
 
         private static readonly int[] InvalidLogLevel =
-        {
+        [
             0, // Trace
             1, // Debug
             6, // None
-        };
+        ];
 
         private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
 

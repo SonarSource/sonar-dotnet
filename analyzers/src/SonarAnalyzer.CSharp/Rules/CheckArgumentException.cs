@@ -115,13 +115,13 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var parameterList = node switch
             {
-                SimpleLambdaExpressionSyntax simpleLambda => new[] { simpleLambda.Parameter.Identifier.ValueText },
+                SimpleLambdaExpressionSyntax simpleLambda => [simpleLambda.Parameter.Identifier.ValueText],
                 BaseMethodDeclarationSyntax method => IdentifierNames(method.ParameterList),
                 ParenthesizedLambdaExpressionSyntax lambda => IdentifierNames(lambda.ParameterList),
                 AccessorDeclarationSyntax accessor => AccessorIdentifierNames(accessor),
                 IndexerDeclarationSyntax indexerDeclaration => IdentifierNames(indexerDeclaration.ParameterList),
                 PropertyDeclarationSyntax propertyDeclaration => ParentParameterList(propertyDeclaration),
-                CompilationUnitSyntax => new[] { "args" },
+                CompilationUnitSyntax => ["args"],
                 { } when LocalFunctionStatementSyntaxWrapper.IsInstance(node) => IdentifierNames(((LocalFunctionStatementSyntaxWrapper)node).ParameterList),
                 _ => Enumerable.Empty<string>()
             };

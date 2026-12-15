@@ -186,8 +186,8 @@ public sealed class MethodParameterUnused : MethodParameterUnusedBase
     {
         var usedParameters = new HashSet<IParameterSymbol>();
         var bodies = declaration.Context.Node.IsKind(SyntaxKind.ConstructorDeclaration)
-            ? new SyntaxNode[] { declaration.Body, declaration.ExpressionBody, ((ConstructorDeclarationSyntax)declaration.Context.Node).Initializer }
-            : new SyntaxNode[] { declaration.Body, declaration.ExpressionBody };
+            ? [declaration.Body, declaration.ExpressionBody, ((ConstructorDeclarationSyntax)declaration.Context.Node).Initializer]
+            : (SyntaxNode[])[declaration.Body, declaration.ExpressionBody];
 
         foreach (var body in bodies.WhereNotNull())
         {

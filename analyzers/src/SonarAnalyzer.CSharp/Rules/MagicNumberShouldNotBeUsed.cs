@@ -26,7 +26,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static readonly DiagnosticDescriptor Rule = DescriptorFactory.Create(DiagnosticId, MessageFormat);
 
         private static readonly ISet<string> NotConsideredAsMagicNumbers = new HashSet<string> { "-1", "0", "1" };
-        private static readonly string[] AcceptedCollectionMembersForSingleDigitComparison = { "Size", "Count", "Length" };
+        private static readonly string[] AcceptedCollectionMembersForSingleDigitComparison = ["Size", "Count", "Length"];
 
         private static readonly HashSet<SyntaxKind> AllowedSingleDigitComparisons =
             [

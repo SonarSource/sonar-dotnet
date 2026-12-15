@@ -23,11 +23,11 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
 
         protected override SyntaxKind[] SyntaxKinds { get; } =
-        {
+        [
             SyntaxKind.ClassDeclaration,
             SyntaxKind.InterfaceDeclaration,
             SyntaxKindEx.RecordDeclaration,
-        };
+        ];
 
         protected override SyntaxToken GetKeyword(TypeDeclarationSyntax declaration) =>
             declaration.Keyword;

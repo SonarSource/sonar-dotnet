@@ -32,11 +32,11 @@ namespace SonarAnalyzer.CSharp.Rules
             CSharpGeneratedCodeRecognizer.Instance;
 
         protected override SyntaxKind[] SyntaxKinds { get; } =
-            {
+            [
                 SyntaxKind.MethodDeclaration,
                 SyntaxKind.ConstructorDeclaration,
                 SyntaxKind.DestructorDeclaration
-            };
+            ];
 
         protected override string MethodKeyword => "methods";
 

@@ -22,12 +22,12 @@ public abstract class ExceptionsShouldBePublicBase<TSyntaxKind> : SonarDiagnosti
 {
     private const string DiagnosticId = "S3871";
 
-    private static readonly KnownType[] BaseTypes = new[]
-    {
+    private static readonly KnownType[] BaseTypes =
+    [
         KnownType.System_Exception,
         KnownType.System_ApplicationException,
         KnownType.System_SystemException
-    };
+    ];
 
     protected ExceptionsShouldBePublicBase() : base(DiagnosticId) { }
 

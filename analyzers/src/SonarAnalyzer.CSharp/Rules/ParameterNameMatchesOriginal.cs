@@ -21,7 +21,7 @@ namespace SonarAnalyzer.CSharp.Rules
     public sealed class ParameterNameMatchesOriginal : ParameterNameMatchesOriginalBase<SyntaxKind, MethodDeclarationSyntax>
     {
         protected override ILanguageFacade<SyntaxKind> Language => CSharpFacade.Instance;
-        protected override SyntaxKind[] SyntaxKinds { get; } = new[] { SyntaxKind.MethodDeclaration };
+        protected override SyntaxKind[] SyntaxKinds { get; } = [SyntaxKind.MethodDeclaration];
 
         protected override IEnumerable<SyntaxToken> ParameterIdentifiers(MethodDeclarationSyntax method) =>
             method.ParameterList.Parameters.Select(x => x.Identifier);

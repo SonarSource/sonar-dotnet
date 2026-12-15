@@ -19,7 +19,7 @@ namespace SonarAnalyzer.Core.Common;
 
 public static class Constants
 {
-    internal static readonly string[] LineTerminators = { "\r\n", "\n", "\r" };
+    internal static readonly string[] LineTerminators = ["\r\n", "\n", "\r"];
 
     public static TimeSpan DefaultRegexTimeout => TimeSpan.FromMilliseconds(100);
 }
