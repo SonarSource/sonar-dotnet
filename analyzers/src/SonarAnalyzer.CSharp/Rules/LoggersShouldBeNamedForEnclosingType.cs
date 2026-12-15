@@ -70,7 +70,7 @@ public sealed class LoggersShouldBeNamedForEnclosingType : SonarDiagnosticAnalyz
     {
         var ancestors = invocation.Ancestors();
         return (SyntaxNode)ancestors.OfType<ObjectCreationExpressionSyntax>().FirstOrDefault() // prioritize new() over enclosing type
-                    ?? ancestors.OfType<TypeDeclarationSyntax>().FirstOrDefault();
+            ?? ancestors.OfType<TypeDeclarationSyntax>().FirstOrDefault();
     }
 
     // Extracts T for generic argument, nameof or typeof expressions

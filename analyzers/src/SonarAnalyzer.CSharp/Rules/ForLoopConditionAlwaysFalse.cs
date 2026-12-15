@@ -106,9 +106,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static decimal? DecimalValue(IDictionary<string, decimal> variableNameToDecimalValue, ExpressionSyntax expression) =>
             ExpressionNumericConverter.ConstantDecimalValue(expression) is { } parsedValue
-                || (expression is SimpleNameSyntax simpleName && variableNameToDecimalValue.TryGetValue(simpleName.Identifier.ValueText, out parsedValue))
-                    ? parsedValue
-                    : (decimal?)null;
+            || (expression is SimpleNameSyntax simpleName && variableNameToDecimalValue.TryGetValue(simpleName.Identifier.ValueText, out parsedValue))
+                ? parsedValue
+                : (decimal?)null;
 
         /// <summary>
         /// Retrieves the mapping of variable names to their decimal value from the variable declaration part of a for loop.

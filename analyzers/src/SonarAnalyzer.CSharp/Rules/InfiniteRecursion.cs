@@ -107,8 +107,8 @@ public partial class InfiniteRecursion : SonarDiagnosticAnalyzer
             : node as NameSyntax;
 
         return name is not null
-               && semanticModel.GetSymbolInfo(name).Symbol is { } assignedSymbol
-               && declaringSymbol.Equals(assignedSymbol);
+            && semanticModel.GetSymbolInfo(name).Symbol is { } assignedSymbol
+            && declaringSymbol.Equals(assignedSymbol);
     }
 
     private sealed class RecursionContext<TControlFlowGraph>

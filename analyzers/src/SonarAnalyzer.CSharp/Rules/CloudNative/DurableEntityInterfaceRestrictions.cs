@@ -85,8 +85,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 return $@"contains method ""{method.Name}"" with {method.Parameters.Length} parameters. Zero or one are allowed";
             }
             else if (!(method.ReturnsVoid
-                || method.ReturnType.Is(KnownType.System_Threading_Tasks_Task)
-                || method.ReturnType.Is(KnownType.System_Threading_Tasks_Task_T)))
+                        || method.ReturnType.Is(KnownType.System_Threading_Tasks_Task)
+                        || method.ReturnType.Is(KnownType.System_Threading_Tasks_Task_T)))
             {
                 return $@"contains method ""{method.Name}"" with invalid return type. Only ""void"", ""Task"" and ""Task<T>"" are allowed";
             }

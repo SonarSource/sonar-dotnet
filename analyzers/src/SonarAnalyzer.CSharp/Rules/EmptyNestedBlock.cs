@@ -40,9 +40,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override IEnumerable<SyntaxNode> EmptyBlocks(SyntaxNode node) =>
             (node is SwitchStatementSyntax switchNode && IsEmpty(switchNode))
-                || (node is BlockSyntax blockNode && IsNestedAndEmpty(blockNode))
-                    ? [node]
-                    : Enumerable.Empty<SyntaxNode>();
+            || (node is BlockSyntax blockNode && IsNestedAndEmpty(blockNode))
+                ? [node]
+                : Enumerable.Empty<SyntaxNode>();
 
         private static bool IsEmpty(SwitchStatementSyntax node) =>
             !node.Sections.Any();

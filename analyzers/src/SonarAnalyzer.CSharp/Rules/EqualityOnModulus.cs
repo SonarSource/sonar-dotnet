@@ -45,7 +45,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var equalsExpression = (BinaryExpressionSyntax)c.Node;
 
             if ((CheckExpression(equalsExpression.Left, equalsExpression.Right, c.Model)
-                ?? CheckExpression(equalsExpression.Right, equalsExpression.Left, c.Model)) is { } constantValue)
+                    ?? CheckExpression(equalsExpression.Right, equalsExpression.Left, c.Model)) is { } constantValue)
             {
                 c.ReportIssue(Rule, equalsExpression, constantValue < 0 ? "negative" : "positive");
             }
@@ -71,8 +71,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var leftExpression = binaryExpression.Left;
             var leftExpressionStringForm = leftExpression.ToString();
             return CollectionSizePropertyOrMethodNames.Any(x => leftExpressionStringForm.Contains(x))
-                   && semantic.GetSymbolInfo(leftExpression).Symbol is { } symbol
-                   && IsCollectionSize(symbol);
+                && semantic.GetSymbolInfo(leftExpression).Symbol is { } symbol
+                && IsCollectionSize(symbol);
         }
 
         private static bool IsCollectionSize(ISymbol symbol) =>

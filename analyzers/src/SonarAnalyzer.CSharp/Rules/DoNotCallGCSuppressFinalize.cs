@@ -44,8 +44,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             return semanticModel.GetDeclaredSymbol(methodDeclaration) is var methodSymbol
-                   && !methodSymbol.IsIDisposableDispose()
-                   && !methodSymbol.IsIAsyncDisposableDisposeAsync();
+                && !methodSymbol.IsIDisposableDispose()
+                && !methodSymbol.IsIAsyncDisposableDisposeAsync();
         }
     }
 }

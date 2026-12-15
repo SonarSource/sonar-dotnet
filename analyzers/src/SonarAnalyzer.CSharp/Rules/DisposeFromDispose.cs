@@ -65,12 +65,12 @@ namespace SonarAnalyzer.CSharp.Rules
                                         or SyntaxKind.AnonymousMethodExpression))
                                 .OfType<InvocationExpressionSyntax>())
                 .Any(x => InvocationTargetAndName(x, out var target, out var name)
-                && name.NameIs(DisposeMethodName)
-                && x.EnsureCorrectSemanticModelOrDefault(model) is { } correctModel
-                && correctModel.GetSymbolInfo(target).Symbol is IFieldSymbol field
-                && field.Equals(invocationTarget)
-                && correctModel.GetSymbolInfo(name).Symbol is IMethodSymbol invokedDispose
-                && invokedDispose.Equals(field.Type.FindImplementationForInterfaceMember(IDisposableDisposeMethodSymbol(correctModel.Compilation))));
+                            && name.NameIs(DisposeMethodName)
+                            && x.EnsureCorrectSemanticModelOrDefault(model) is { } correctModel
+                            && correctModel.GetSymbolInfo(target).Symbol is IFieldSymbol field
+                            && field.Equals(invocationTarget)
+                            && correctModel.GetSymbolInfo(name).Symbol is IMethodSymbol invokedDispose
+                            && invokedDispose.Equals(field.Type.FindImplementationForInterfaceMember(IDisposableDisposeMethodSymbol(correctModel.Compilation))));
 
         private static bool FieldDeclaredInType(SemanticModel model, InvocationExpressionSyntax invocation, IFieldSymbol invocationTarget) =>
             invocation.GetTopMostContainingMethod() is { } containingMethod

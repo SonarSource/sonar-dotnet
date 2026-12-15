@@ -91,7 +91,7 @@ public sealed class InheritedCollidingInterfaceMembers : SonarDiagnosticAnalyzer
                 .GetMembers()
                 .OfType<IMethodSymbol>()
                 .Where(x => x.DeclaredAccessibility != Accessibility.Private
-                    && !membersFromDerivedInterface.Any(redefinedMember => AreCollidingMethods(x, redefinedMember)));
+                            && !membersFromDerivedInterface.Any(redefinedMember => AreCollidingMethods(x, redefinedMember)));
 
             var collidingMembers = notRedefinedMembersFromInterface.SelectMany(x => GetCollidingMembersForMember(x, implementedInterfaces.Skip(i + 1)));
 

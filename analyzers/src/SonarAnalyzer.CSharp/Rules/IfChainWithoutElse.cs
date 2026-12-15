@@ -28,7 +28,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override bool IsElseIfWithoutElse(IfStatementSyntax ifSyntax) =>
            ifSyntax.Parent.IsKind(SyntaxKind.ElseClause)
-           && (ifSyntax.Else == null || IsEmptyBlock(ifSyntax.Else));
+            && (ifSyntax.Else == null || IsEmptyBlock(ifSyntax.Else));
 
         protected override Location IssueLocation(SonarSyntaxNodeReportingContext context, IfStatementSyntax ifSyntax)
         {

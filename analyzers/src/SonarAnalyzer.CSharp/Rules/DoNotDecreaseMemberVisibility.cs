@@ -116,7 +116,7 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
             if (memberDeclaration is EventDeclarationSyntax eventDeclaration
                 && !eventDeclaration.Modifiers.Any(SyntaxKind.NewKeyword)
                 && allBaseClassEvents.FirstOrDefault(x => IsDecreasingAccess(x.DeclaredAccessibility, eventSymbol.DeclaredAccessibility, false)
-                    && x.Name == eventSymbol.Name) is { } hidingEvent)
+                                                            && x.Name == eventSymbol.Name) is { } hidingEvent)
             {
                 context.ReportIssue(Rule, eventDeclaration.Identifier, hidingEvent.ToDisplayString(), suggestion);
             }
@@ -149,7 +149,7 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
             var propertySetAccess = GetEffectiveDeclaredAccess(propertySymbol.SetMethod, baseProperty.DeclaredAccessibility);
 
             return IsDecreasingAccess(baseGetAccess, propertyGetAccess, isOverride)
-                   || IsDecreasingAccess(baseSetAccess, propertySetAccess, isOverride);
+                || IsDecreasingAccess(baseSetAccess, propertySetAccess, isOverride);
         }
 
         private static Accessibility GetEffectiveDeclaredAccess(ISymbol symbol, Accessibility defaultAccessibility)
@@ -184,7 +184,7 @@ public sealed class DoNotDecreaseMemberVisibility : SonarDiagnosticAnalyzer
             }
 
             return (baseAccess != Accessibility.NotApplicable && memberAccess == Accessibility.Private)
-                   || (baseAccess == Accessibility.Public && memberAccess != Accessibility.Public);
+                || (baseAccess == Accessibility.Public && memberAccess != Accessibility.Public);
         }
     }
 }

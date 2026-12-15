@@ -56,10 +56,10 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool HasLoggerInScope(IMethodSymbol entryPoint) =>
             entryPoint.Parameters.Any(x => x.Type.DerivesOrImplements(KnownType.Microsoft_Extensions_Logging_ILogger))
-                // Instance method entry points might have access to an ILogger via injected fields/properties
-                // https://docs.microsoft.com/en-us/azure/azure-functions/functions-dotnet-dependency-injection
-                || (entryPoint is { IsStatic: false, ContainingType: { } container }
-                    && HasLoggerMember(container));
+            // Instance method entry points might have access to an ILogger via injected fields/properties
+            // https://docs.microsoft.com/en-us/azure/azure-functions/functions-dotnet-dependency-injection
+            || (entryPoint is { IsStatic: false, ContainingType: { } container }
+                && HasLoggerMember(container));
 
         internal static bool HasLoggerMember(ITypeSymbol typeSymbol)
         {
@@ -67,8 +67,8 @@ namespace SonarAnalyzer.CSharp.Rules
             foreach (var type in typeSymbol.SelfAndBaseTypes)
             {
                 if (type.GetMembers().Any(x => x.Kind is SymbolKind.Field or SymbolKind.Property
-                                               && (isOriginalType || x.EffectiveAccessibility != Accessibility.Private)
-                                               && x.SymbolType?.DerivesOrImplements(KnownType.Microsoft_Extensions_Logging_ILogger) is true))
+                                                && (isOriginalType || x.EffectiveAccessibility != Accessibility.Private)
+                                                && x.SymbolType?.DerivesOrImplements(KnownType.Microsoft_Extensions_Logging_ILogger) is true))
                 {
                     return true;
                 }

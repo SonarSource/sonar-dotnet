@@ -123,8 +123,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 public bool IsMatchingMember(ExpressionSyntax expression)
                 {
                     return ExtractIdentifier(expression) is { } identifier
-                           && semanticModel.GetSymbolInfo(identifier).Symbol is { } assignedSymbol
-                           && memberToCheck.Equals(assignedSymbol);
+                        && semanticModel.GetSymbolInfo(identifier).Symbol is { } assignedSymbol
+                        && memberToCheck.Equals(assignedSymbol);
 
                     IdentifierNameSyntax ExtractIdentifier(ExpressionSyntax expressionSyntax)
                     {

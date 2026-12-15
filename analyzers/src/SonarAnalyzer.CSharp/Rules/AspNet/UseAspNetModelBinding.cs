@@ -259,9 +259,9 @@ public sealed class UseAspNetModelBinding : SonarDiagnosticAnalyzer<SyntaxKind>
 
     private static bool IsIDictionaryStringStringValuesInvocation(IMethodSymbol method, string name) =>
         method.Is(KnownType.System_Collections_Generic_IDictionary_TKey_TValue, name)
-            && method.ContainingType.TypeArguments is { Length: 2 } typeArguments
-            && typeArguments[0].Is(KnownType.System_String)
-            && typeArguments[1].Is(KnownType.Microsoft_Extensions_Primitives_StringValues);
+        && method.ContainingType.TypeArguments is { Length: 2 } typeArguments
+        && typeArguments[0].Is(KnownType.System_String)
+        && typeArguments[1].Is(KnownType.Microsoft_Extensions_Primitives_StringValues);
 
     private readonly record struct ReportCandidate(string Message, Location Location, bool OriginatesFromParameter);
     private readonly record struct Descriptors(ArgumentDescriptor[] ArgumentDescriptors, MemberDescriptor[] PropertyAccessDescriptors);

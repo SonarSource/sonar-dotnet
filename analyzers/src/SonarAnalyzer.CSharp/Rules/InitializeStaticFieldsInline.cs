@@ -39,8 +39,8 @@ public sealed class InitializeStaticFieldsInline : SonarDiagnosticAnalyzer
                 if (c.Model.GetDeclaredSymbol(constructor).ContainingType is { } currentType)
                 {
                     var bodyDescendantNodes = constructor.Body?.DescendantNodes().ToArray()
-                                              ?? constructor.ExpressionBody()?.DescendantNodes().ToArray()
-                                              ?? [];
+                        ?? constructor.ExpressionBody()?.DescendantNodes().ToArray()
+                        ?? [];
 
                     var assignedFieldCount = bodyDescendantNodes
                         .OfType<AssignmentExpressionSyntax>()

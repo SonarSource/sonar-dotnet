@@ -105,12 +105,12 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var node = creationSyntax.AncestorsAndSelf().FirstOrDefault(ancestor =>
                 ancestor is SimpleLambdaExpressionSyntax
-                    or ParenthesizedLambdaExpressionSyntax
-                    or AccessorDeclarationSyntax
-                    or BaseMethodDeclarationSyntax
-                    or IndexerDeclarationSyntax
-                    or PropertyDeclarationSyntax
-                    or CompilationUnitSyntax
+                            or ParenthesizedLambdaExpressionSyntax
+                            or AccessorDeclarationSyntax
+                            or BaseMethodDeclarationSyntax
+                            or IndexerDeclarationSyntax
+                            or PropertyDeclarationSyntax
+                            or CompilationUnitSyntax
                 || LocalFunctionStatementSyntaxWrapper.IsInstance(ancestor));
 
             var parameterList = node switch

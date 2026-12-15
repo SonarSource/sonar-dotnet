@@ -83,7 +83,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var closestNamespaceWithUsing = node.AncestorsAndSelf()
                 .FirstOrDefault(x => BaseNamespaceDeclarationSyntaxWrapper.IsInstance(x)
-                                     && ((BaseNamespaceDeclarationSyntaxWrapper)x).Usings.Count > 0);
+                                        && ((BaseNamespaceDeclarationSyntaxWrapper)x).Usings.Count > 0);
 
             if (closestNamespaceWithUsing != null)
             {

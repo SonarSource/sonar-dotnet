@@ -55,7 +55,7 @@ public sealed class DontUseTraceSwitchLevels : SonarDiagnosticAnalyzer
         lookup.TryGetSyntax("condition", out var expressions);
         var conditionArgument = expressions[0];
         return conditionArgument.DescendantNodesAndSelf().FirstOrDefault(x => x is MemberAccessExpressionSyntax memberAccess
-            && TraceSwitchProperties.Contains(memberAccess.GetName())
-            && model.GetTypeInfo(memberAccess.Expression).Type.DerivesFrom(KnownType.System_Diagnostics_TraceSwitch));
+                                                                                && TraceSwitchProperties.Contains(memberAccess.GetName())
+                                                                                && model.GetTypeInfo(memberAccess.Expression).Type.DerivesFrom(KnownType.System_Diagnostics_TraceSwitch));
     }
 }

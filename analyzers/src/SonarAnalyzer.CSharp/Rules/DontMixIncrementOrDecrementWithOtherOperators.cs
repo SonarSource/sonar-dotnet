@@ -43,7 +43,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 c =>
                 {
                     var operatorToken = (c.Node as PrefixUnaryExpressionSyntax)?.OperatorToken
-                            ?? (c.Node as PostfixUnaryExpressionSyntax)?.OperatorToken;
+                        ?? (c.Node as PostfixUnaryExpressionSyntax)?.OperatorToken;
 
                     if (operatorToken != null
                         && c.Node.Ancestors().FirstOrDefault(node => node.IsAnyKind(arithmeticOperator)) is BinaryExpressionSyntax)

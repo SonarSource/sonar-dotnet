@@ -107,7 +107,7 @@ public sealed class ConditionalSimplification : SonarDiagnosticAnalyzer
         }
 
         var possiblyCoalescing = ifStatement.Condition.TryGetExpressionComparedToNull(out var comparedToNull, out var comparedIsNullInTrue)
-                                 && comparedToNull.CanBeNull(context.Model);
+            && comparedToNull.CanBeNull(context.Model);
 
         if (CanBeSimplified(context, whenTrue, whenFalse, possiblyCoalescing ? comparedToNull : null, context.Model, comparedIsNullInTrue, out var simplifiedOperator))
         {
@@ -255,9 +255,9 @@ public sealed class ConditionalSimplification : SonarDiagnosticAnalyzer
         var assignment1 = expression1 as AssignmentExpressionSyntax;
         var assignment2 = expression2 as AssignmentExpressionSyntax;
         var canBeSimplified = assignment1 is not null
-                              && assignment2 is not null
-                              && CSharpEquivalenceChecker.AreEquivalent(assignment1.Left, assignment2.Left)
-                              && assignment1.Kind() == assignment2.Kind();
+            && assignment2 is not null
+            && CSharpEquivalenceChecker.AreEquivalent(assignment1.Left, assignment2.Left)
+            && assignment1.Kind() == assignment2.Kind();
 
         if (!canBeSimplified || !AreTypesCompatible(assignment1.Right, assignment2.Right, model, model.GetTypeInfo(assignment1.Left).Type))
         {

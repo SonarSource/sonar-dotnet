@@ -230,17 +230,17 @@ namespace SonarAnalyzer.CSharp.Rules
                 methodDeclaration.ContainsMethodInvocation(
                     semanticModel,
                     method => method.Expression.NameIs(nameof(GC.SuppressFinalize))
-                        && method is { ArgumentList.Arguments: { Count: 1 } arguments }
-                        && arguments[0] is { Expression: ThisExpressionSyntax },
+                                && method is { ArgumentList.Arguments: { Count: 1 } arguments }
+                                && arguments[0] is { Expression: ThisExpressionSyntax },
                     KnownMethods.IsGcSuppressFinalize);
 
             private bool CallsVirtualDispose(BaseMethodDeclarationSyntax methodDeclaration, Func<ArgumentSyntax, bool> argumentValue) =>
                 methodDeclaration.ContainsMethodInvocation(
                     semanticModel,
                     method => method.Expression.NameIs(nameof(IDisposable.Dispose))
-                        && method is { ArgumentList.Arguments: { Count: 1 } arguments }
-                        && arguments[0] is var argument
-                        && argumentValue(argument),
+                                && method is { ArgumentList.Arguments: { Count: 1 } arguments }
+                                && arguments[0] is var argument
+                                && argumentValue(argument),
                     IsDisposeBool);
 
             private static bool IsDisposeBool(IMethodSymbol method) =>

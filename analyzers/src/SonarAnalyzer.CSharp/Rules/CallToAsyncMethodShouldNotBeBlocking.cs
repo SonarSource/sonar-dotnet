@@ -114,8 +114,8 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool IsAwaited(SonarSyntaxNodeReportingContext context, MemberAccessExpressionSyntax simpleMemberAccess)
         {
             return context.Model.GetSymbolInfo(simpleMemberAccess.Expression).Symbol is { } accessedSymbol
-                   && simpleMemberAccess.FirstAncestorOrSelf<StatementSyntax>() is { } currentStatement
-                   && currentStatement.GetPreviousStatements().Any(ContainsAwaitedInvocation);
+                && simpleMemberAccess.FirstAncestorOrSelf<StatementSyntax>() is { } currentStatement
+                && currentStatement.GetPreviousStatements().Any(ContainsAwaitedInvocation);
 
             bool ContainsAwaitedInvocation(StatementSyntax statement) =>
                 statement.DescendantNodes().OfType<InvocationExpressionSyntax>().Where(x => x.Expression.IsKind(SyntaxKind.SimpleMemberAccessExpression)).Any(IsTaskAwaited);

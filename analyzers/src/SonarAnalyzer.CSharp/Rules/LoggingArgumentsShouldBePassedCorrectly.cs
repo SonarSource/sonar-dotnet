@@ -57,9 +57,9 @@ public sealed class LoggingArgumentsShouldBePassedCorrectly : SonarDiagnosticAna
                     CheckInvalidParams(invocation, invocationSymbol, c, Filter(invocationSymbol, CastleCoreInvalidTypes));
                 }
                 else if (invocationSymbol.HasContainingType(KnownType.Serilog_ILogger, true)
-                         || invocationSymbol.HasContainingType(KnownType.Serilog_Log, false)
-                         || invocationSymbol.HasContainingType(KnownType.NLog_ILoggerBase, true)
-                         || invocationSymbol.HasContainingType(KnownType.NLog_ILoggerExtensions, false))
+                    || invocationSymbol.HasContainingType(KnownType.Serilog_Log, false)
+                    || invocationSymbol.HasContainingType(KnownType.NLog_ILoggerBase, true)
+                    || invocationSymbol.HasContainingType(KnownType.NLog_ILoggerExtensions, false))
                 {
                     var knownTypes = Filter(invocationSymbol, NLogAndSerilogInvalidTypes);
                     CheckInvalidParams(invocation, invocationSymbol, c, knownTypes);

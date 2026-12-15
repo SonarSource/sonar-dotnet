@@ -107,7 +107,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool IsLocalizable(string symbolName, IReadOnlyCollection<AttributeData> localizableAttributes) =>
             localizableAttributes.Any(x => HasConstructorWitValue(x, true))
             || (symbolName.SplitCamelCaseToWords().Any(LocalizableSymbolNames.Contains)
-               && (!localizableAttributes.Any(x => HasConstructorWitValue(x, false))));
+                && (!localizableAttributes.Any(x => HasConstructorWitValue(x, false))));
 
         private static bool IsLocalizableStringLiteral(ISymbol symbol, ArgumentSyntax argumentSyntax, SemanticModel model) =>
             symbol is not null

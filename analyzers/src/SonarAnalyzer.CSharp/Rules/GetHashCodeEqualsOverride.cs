@@ -119,7 +119,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             return returnStatement?.Expression != null
-                   && CSharpEquivalenceChecker.AreEquivalent(returnStatement.Expression, SyntaxConstants.TrueLiteralExpression);
+                && CSharpEquivalenceChecker.AreEquivalent(returnStatement.Expression, SyntaxConstants.TrueLiteralExpression);
         }
     }
 }
