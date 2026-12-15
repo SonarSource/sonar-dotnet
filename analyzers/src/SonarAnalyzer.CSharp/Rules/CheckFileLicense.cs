@@ -20,14 +20,16 @@ namespace SonarAnalyzer.CSharp.Rules
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public class CheckFileLicense : CheckFileLicenseBase
     {
-        internal const string HeaderFormatDefaultValue = @"/*
- * <Your-Product-Name>
- * Copyright (c) <Year-From>-<Year-To> <Your-Company-Name>
- *
- * Please configure this header in your SonarCloud/SonarQube quality profile.
- * You can also set it in SonarLint.xml additional file for SonarLint or standalone NuGet analyzer.
- */
-";
+        internal const string HeaderFormatDefaultValue = """
+            /*
+             * <Your-Product-Name>
+             * Copyright (c) <Year-From>-<Year-To> <Your-Company-Name>
+             *
+             * Please configure this header in your SonarCloud/SonarQube quality profile.
+             * You can also set it in SonarLint.xml additional file for SonarLint or standalone NuGet analyzer.
+             */
+
+            """;
         [RuleParameter(HeaderFormatRuleParameterKey, PropertyType.Text, "Expected copyright and license header.", HeaderFormatDefaultValue)]
         public override string HeaderFormat { get; set; } = HeaderFormatDefaultValue;
 
