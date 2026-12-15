@@ -4,9 +4,9 @@
     "net11.0": {
       "altcover": {
         "type": "Direct",
-        "requested": "[9.0.189, )",
-        "resolved": "9.0.189",
-        "contentHash": "VCKDsFcGqDJySCtHrz6zwTzZYguDmgL+/rZqIesMardg2nrQ9CT4Tbb0WfefFuqtXqtBwkhJgPHYDkq2Y5gtRg=="
+        "requested": "[9.1.2, )",
+        "resolved": "9.1.2",
+        "contentHash": "vXFdeLdfWOJnTJu+y2VQ2fqhe+ctp5AU/E3c3j2WGG8R4o6zgmGtwcjVpOqkZ93BgVnh1ykARXxLz67PiCfubA=="
       },
       "Combinatorial.MSTest": {
         "type": "Direct",
@@ -646,7 +646,7 @@
           "NSubstitute": "[6.2.0, )",
           "NuGet.Protocol": "[8.0.0, )",
           "SonarAnalyzer.Core": "[10.39.0, )",
-          "altcover": "[9.0.189, )"
+          "altcover": "[9.1.2, )"
         }
       }
     }
