@@ -110,15 +110,18 @@ the changes you have made have impacted one or many issues raised by the rules.
 Note: if you are facing compilation errors on Windows 10 due to unknown characters, disable `beta use unicode utf-8 for worldwide language support` from your `Region Settings`.
 
 #### Updating the references
-You can run `.\update-expected.ps1` to update the list of expected issues. Please review all added/removed/updated issues to confirm they are wanted. Only after reviewing each difference do the commit.
+Local runs of `private/analyzers/its/regression-test.ps1` write ruling results to `private/analyzers/its/actual` without changing the expected files. After an unfiltered run, from `private/analyzers/its`, update the expectations with:
+
+```powershell
+..\..\..\analyzers\packaging\binaries\ITs.JsonParser\ITs.JsonParser.exe --sync-actual
+```
+
+Only sync after a completed, unfiltered run: filtered runs (`-project` or `-ruleId`) produce partial results and syncing them would remove unrelated expectations. Review the changes with `git diff -- private/its/ruling/src/test/resources/expected` before committing. The shared ruling actions only update projects that still have issues in the results: when a project loses all its issues, its old expectations stay and CI remains red. No further automatic update follows a bot commit, so run the ITs and `--sync-actual` locally to finish the update.
 
 _Note: Integration tests build the code to analyze. If you have an antivirus program on your computer, this may fail with some error messages about an executable file that cannot be open for writing. If this happens, look at the antivirus logs for confirmation, and contact IT team to add an rule to your antivirus program..._
 
 #### Manual differences review
-You can visualize the differences using:
-
-1. `cd actual`
-1. `git diff --cached`
+After syncing, use `git diff -- private/its/ruling/src/test/resources/expected` to inspect added, removed, and changed issues.
 
 ### Debug an analysis started from the command line / Java ITs
 
