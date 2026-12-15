@@ -34,8 +34,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 c =>
                 {
                     var catchClause = (CatchClauseSyntax)c.Node;
-                    if (catchClause.Declaration == null ||
-                        catchClause.Declaration.Identifier.IsKind(SyntaxKind.None))
+                    if (catchClause.Declaration == null
+                        || catchClause.Declaration.Identifier.IsKind(SyntaxKind.None))
                     {
                         return;
                     }
@@ -47,8 +47,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var throws = catchClause.DescendantNodes(n =>
-                            n == catchClause ||
-                            !n.IsKind(SyntaxKind.CatchClause))
+                            n == catchClause
+                            || !n.IsKind(SyntaxKind.CatchClause))
                         .OfType<ThrowStatementSyntax>()
                         .Where(t => t.Expression != null);
 

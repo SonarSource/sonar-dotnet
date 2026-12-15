@@ -48,8 +48,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     var expression = syntaxNode.Operand.WithoutEnclosingParentheses;
                     var newBinary = ChangeOperator((BinaryExpressionSyntax)expression);
 
-                    if (syntaxNode.Parent is ExpressionSyntax &&
-                        !(syntaxNode.Parent is AssignmentExpressionSyntax))
+                    if (syntaxNode.Parent is ExpressionSyntax
+                        && !(syntaxNode.Parent is AssignmentExpressionSyntax))
                     {
                         newBinary = SyntaxFactory.ParenthesizedExpression(newBinary);
                     }

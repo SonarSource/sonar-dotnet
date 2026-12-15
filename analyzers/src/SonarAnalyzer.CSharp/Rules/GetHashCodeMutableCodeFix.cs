@@ -57,8 +57,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static async Task<FieldDeclarationSyntax> GetFieldDeclarationSyntaxAsync(SemanticModel semanticModel, IdentifierNameSyntax identifierName, CancellationToken cancel)
         {
-            if (!(semanticModel.GetSymbolInfo(identifierName).Symbol is IFieldSymbol fieldSymbol) ||
-                !fieldSymbol.DeclaringSyntaxReferences.Any())
+            if (!(semanticModel.GetSymbolInfo(identifierName).Symbol is IFieldSymbol fieldSymbol)
+                || !fieldSymbol.DeclaringSyntaxReferences.Any())
             {
                 return null;
             }

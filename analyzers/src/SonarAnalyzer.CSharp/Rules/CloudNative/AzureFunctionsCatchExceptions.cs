@@ -54,12 +54,12 @@ namespace SonarAnalyzer.CSharp.Rules
             public override void Visit(SyntaxNode node)
             {
                 if (!HasInvocationOutsideTryCatch   // Stop walking when we know the answer
-                    && !(node.Kind() is
-                        SyntaxKind.CatchClause or   // Do not visit content of "catch". It doesn't make sense to wrap logging in catch in another try/catch.
-                        SyntaxKind.AnonymousMethodExpression or
-                        SyntaxKind.SimpleLambdaExpression or
-                        SyntaxKind.ParenthesizedLambdaExpression or
-                        SyntaxKindEx.LocalFunctionStatement))
+                    && !(node.Kind()
+                            is SyntaxKind.CatchClause   // Do not visit content of "catch". It doesn't make sense to wrap logging in catch in another try/catch.
+                            or SyntaxKind.AnonymousMethodExpression
+                            or SyntaxKind.SimpleLambdaExpression
+                            or SyntaxKind.ParenthesizedLambdaExpression
+                            or SyntaxKindEx.LocalFunctionStatement))
                 {
                     base.Visit(node);
                 }

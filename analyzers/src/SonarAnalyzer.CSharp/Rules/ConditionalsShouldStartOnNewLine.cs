@@ -33,8 +33,8 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 var ifKeyword = ((IfStatementSyntax)c.Node).IfKeyword;
 
-                if (TryGetPreviousTokenInSameLine(ifKeyword, out var previousTokenInSameLine) &&
-                    previousTokenInSameLine.IsKind(SyntaxKind.CloseBraceToken))
+                if (TryGetPreviousTokenInSameLine(ifKeyword, out var previousTokenInSameLine)
+                    && previousTokenInSameLine.IsKind(SyntaxKind.CloseBraceToken))
                 {
                     c.ReportIssue(rule, ifKeyword, [previousTokenInSameLine.ToSecondaryLocation()]);
                 }

@@ -45,8 +45,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     var operatorToken = (c.Node as PrefixUnaryExpressionSyntax)?.OperatorToken
                             ?? (c.Node as PostfixUnaryExpressionSyntax)?.OperatorToken;
 
-                    if (operatorToken != null &&
-                        c.Node.Ancestors().FirstOrDefault(node => node.IsAnyKind(arithmeticOperator)) is BinaryExpressionSyntax)
+                    if (operatorToken != null
+                        && c.Node.Ancestors().FirstOrDefault(node => node.IsAnyKind(arithmeticOperator)) is BinaryExpressionSyntax)
                     {
                         c.ReportIssue(rule, operatorToken.Value, operatorToken.Value.IsKind(SyntaxKind.PlusPlusToken) ? "increment" : "decrement");
                     }

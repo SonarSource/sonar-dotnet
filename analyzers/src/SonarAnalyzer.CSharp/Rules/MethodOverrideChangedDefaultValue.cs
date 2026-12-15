@@ -41,8 +41,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     var methodSymbol = c.Model.GetDeclaredSymbol(method);
 
                     var overriddenMember = methodSymbol.OverriddenMember ?? methodSymbol.InterfaceMembers().FirstOrDefault();
-                    if (methodSymbol == null ||
-                        overriddenMember == null)
+                    if (methodSymbol == null
+                        || overriddenMember == null)
                     {
                         return;
                     }
@@ -73,23 +73,23 @@ namespace SonarAnalyzer.CSharp.Rules
                 return;
             }
 
-            if (overridingParameter.HasExplicitDefaultValue &&
-                !overriddenParameter.HasExplicitDefaultValue)
+            if (overridingParameter.HasExplicitDefaultValue
+                && !overriddenParameter.HasExplicitDefaultValue)
             {
                 context.ReportIssue(rule, parameterSyntax.Default, "Remove", MessageRemove);
                 return;
             }
 
-            if (!overridingParameter.HasExplicitDefaultValue &&
-                overriddenParameter.HasExplicitDefaultValue)
+            if (!overridingParameter.HasExplicitDefaultValue
+                && overriddenParameter.HasExplicitDefaultValue)
             {
                 context.ReportIssue(rule, parameterSyntax.Identifier, "Add", MessageAdd);
                 return;
             }
 
-            if (overridingParameter.HasExplicitDefaultValue &&
-                overriddenParameter.HasExplicitDefaultValue &&
-                !Equals(overridingParameter.ExplicitDefaultValue, overriddenParameter.ExplicitDefaultValue))
+            if (overridingParameter.HasExplicitDefaultValue
+                && overriddenParameter.HasExplicitDefaultValue
+                && !Equals(overridingParameter.ExplicitDefaultValue, overriddenParameter.ExplicitDefaultValue))
             {
                 context.ReportIssue(rule, parameterSyntax.Default.Value, "Use", MessageUseSame);
             }

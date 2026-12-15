@@ -26,9 +26,9 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override Task RegisterCodeFixesAsync(SyntaxNode root, SonarCodeFixContext context)
         {
             var diagnostic = context.Diagnostics.First();
-            if (!diagnostic.Properties.Any() ||
-                !diagnostic.Properties.ContainsKey(CheckFileLicense.IsRegularExpressionPropertyKey) ||
-                !diagnostic.Properties.ContainsKey(CheckFileLicense.HeaderFormatPropertyKey))
+            if (!diagnostic.Properties.Any()
+                || !diagnostic.Properties.ContainsKey(CheckFileLicense.IsRegularExpressionPropertyKey)
+                || !diagnostic.Properties.ContainsKey(CheckFileLicense.HeaderFormatPropertyKey))
             {
                 return Task.CompletedTask;
             }

@@ -36,9 +36,9 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var classDeclaration = (ClassDeclarationSyntax)c.Node;
                     var classSymbol = c.Model.GetDeclaredSymbol(classDeclaration);
-                    if (classSymbol == null ||
-                        ImplementsIEquatableInterface(classSymbol) ||
-                        classDeclaration.Identifier.IsMissing)
+                    if (classSymbol == null
+                        || ImplementsIEquatableInterface(classSymbol)
+                        || classDeclaration.Identifier.IsMissing)
                     {
                         return;
                     }
@@ -54,19 +54,19 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private bool ImplementsIEquatableInterface(ITypeSymbol classSymbol) =>
             classSymbol.AllInterfaces.Any(@interface =>
-              @interface.ConstructedFrom.Is(KnownType.System_IEquatable_T) &&
-              @interface.TypeArguments.Length == 1 &&
-              @interface.TypeArguments[0].Equals(classSymbol));
+              @interface.ConstructedFrom.Is(KnownType.System_IEquatable_T)
+                && @interface.TypeArguments.Length == 1
+                && @interface.TypeArguments[0].Equals(classSymbol));
 
         private static bool IsIEquatableEqualsMethodCandidate(IMethodSymbol methodSymbol)
         {
-            return methodSymbol.MethodKind == MethodKind.Ordinary &&
-                methodSymbol.Name == EqualsMethodName &&
-                !methodSymbol.IsOverride &&
-                methodSymbol.DeclaredAccessibility == Accessibility.Public &&
-                methodSymbol.ReturnType.Is(KnownType.System_Boolean) &&
-                methodSymbol.Parameters.Length == 1 &&
-                methodSymbol.Parameters[0].Type.Equals(methodSymbol.ContainingType);
+            return methodSymbol.MethodKind == MethodKind.Ordinary
+                && methodSymbol.Name == EqualsMethodName
+                && !methodSymbol.IsOverride
+                && methodSymbol.DeclaredAccessibility == Accessibility.Public
+                && methodSymbol.ReturnType.Is(KnownType.System_Boolean)
+                && methodSymbol.Parameters.Length == 1
+                && methodSymbol.Parameters[0].Type.Equals(methodSymbol.ContainingType);
 
         }
     }

@@ -58,8 +58,8 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 var index = methodSymbol.Parameters.IndexOf(parameterSymbol);
                 var overriddenMember = methodSymbol.OverriddenMember ?? methodSymbol.InterfaceMembers().FirstOrDefault();
-                if (index == -1 ||
-                    overriddenMember == null)
+                if (index == -1
+                    || overriddenMember == null)
                 {
                     return;
                 }

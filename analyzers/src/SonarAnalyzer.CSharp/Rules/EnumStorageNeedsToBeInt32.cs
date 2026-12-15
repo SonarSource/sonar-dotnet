@@ -35,8 +35,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     var enumDeclaration = (EnumDeclarationSyntax)c.Node;
                     var enumBaseType = enumDeclaration?.BaseList?.Types.FirstOrDefault()?.Type;
 
-                    if (enumDeclaration != null &&
-                        !IsDefaultOrLarger(enumBaseType, c.Model))
+                    if (enumDeclaration != null
+                        && !IsDefaultOrLarger(enumBaseType, c.Model))
                     {
                         c.ReportIssue(rule, enumDeclaration.Identifier);
                     }

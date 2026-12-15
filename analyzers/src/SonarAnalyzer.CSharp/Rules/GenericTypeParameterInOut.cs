@@ -258,9 +258,9 @@ namespace SonarAnalyzer.CSharp.Rules
                         return true;
                     }
 
-                    return !((requireInputSafety && requireOutputSafety && variance != VarianceKind.None) ||
-                        (requireOutputSafety && variance == VarianceKind.In) ||
-                        (requireInputSafety && variance == VarianceKind.Out));
+                    return !((requireInputSafety && requireOutputSafety && variance != VarianceKind.None)
+                                || (requireOutputSafety && variance == VarianceKind.In)
+                                || (requireInputSafety && variance == VarianceKind.Out));
                 case SymbolKind.ArrayType:
                     return CanTypeParameterBeVariant(parameter, variance, ((IArrayTypeSymbol)type).ElementType, requireOutputSafety, requireInputSafety);
                 case SymbolKind.ErrorType:

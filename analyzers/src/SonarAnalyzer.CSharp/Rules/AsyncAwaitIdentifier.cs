@@ -47,8 +47,8 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             return node.DescendantTokens()
                 .Where(token =>
-                    token.IsKind(SyntaxKind.IdentifierToken) &&
-                    AsyncOrAwait.Contains(token.ToString()));
+                    token.IsKind(SyntaxKind.IdentifierToken)
+                    && AsyncOrAwait.Contains(token.ToString()));
         }
     }
 }

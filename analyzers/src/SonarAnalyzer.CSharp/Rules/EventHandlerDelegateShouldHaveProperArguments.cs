@@ -22,8 +22,8 @@ namespace SonarAnalyzer.CSharp.Rules
     {
         internal const string DiagnosticId = "S4220";
         private const string MessageFormat = "{0}";
-        private const string NullEventArgsMessage = "Use 'EventArgs.Empty' instead of null as the event args of " +
-            "this event invocation.";
+        private const string NullEventArgsMessage = "Use 'EventArgs.Empty' instead of null as the event args of "
+            + "this event invocation.";
         private const string NullSenderMessage = "Make the sender on this event invocation not null.";
         private const string NonNullSenderMessage = "Make the sender on this static event invocation null.";
 
@@ -42,15 +42,15 @@ namespace SonarAnalyzer.CSharp.Rules
             context.RegisterNodeAction(c =>
                 {
                     var invocation = (InvocationExpressionSyntax)c.Node;
-                    if (invocation.ArgumentList == null ||
-                        invocation.ArgumentList.Arguments.Count != 2)
+                    if (invocation.ArgumentList == null
+                        || invocation.ArgumentList.Arguments.Count != 2)
                     {
                         return;
                     }
 
-                    if (!(c.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol methodSymbol) ||
-                        methodSymbol.MethodKind != MethodKind.DelegateInvoke ||
-                        !methodSymbol.ContainingType.ConstructedFrom.IsAny(EventHandlerTypes))
+                    if (!(c.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol methodSymbol)
+                        || methodSymbol.MethodKind != MethodKind.DelegateInvoke
+                        || !methodSymbol.ContainingType.ConstructedFrom.IsAny(EventHandlerTypes))
                     {
                         return;
                     }

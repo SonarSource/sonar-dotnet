@@ -85,13 +85,13 @@ namespace SonarAnalyzer.CSharp.Rules
                         return;
                     }
 
-                    if (incrementorData.Operation == ArithmeticOperation.Addition &&
-                        condition == Condition.Greater)
+                    if (incrementorData.Operation == ArithmeticOperation.Addition
+                        && condition == Condition.Greater)
                     {
                         c.ReportIssue(rule, forNode.Incrementors.First(), [forNode.Condition.ToSecondaryLocation()], incrementorData.IdentifierName, "inc");
                     }
-                    else if (incrementorData.Operation == ArithmeticOperation.Substraction &&
-                             condition == Condition.Less)
+                    else if (incrementorData.Operation == ArithmeticOperation.Substraction
+                        && condition == Condition.Less)
                     {
                         c.ReportIssue(rule, forNode.Incrementors.First(), [forNode.Condition.ToSecondaryLocation()], incrementorData.IdentifierName, "dec");
                     }
@@ -121,9 +121,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
                 case SyntaxKind.SubtractAssignmentExpression:
                 case SyntaxKind.AddAssignmentExpression:
-                    if (incrementor is AssignmentExpressionSyntax add &&
-                        add.Left is IdentifierNameSyntax leftId &&
-                        add.Right.IsKind(SyntaxKind.NumericLiteralExpression))
+                    if (incrementor is AssignmentExpressionSyntax add
+                        && add.Left is IdentifierNameSyntax leftId
+                        && add.Right.IsKind(SyntaxKind.NumericLiteralExpression))
                     {
                         identifierName = leftId.Identifier.ValueText;
                         opp = incrementorToOperation.GetValueOrDefault(incrementorKind, ArithmeticOperation.None);
@@ -131,10 +131,10 @@ namespace SonarAnalyzer.CSharp.Rules
                     break;
 
                 case SyntaxKind.SimpleAssignmentExpression:
-                    if (incrementor is AssignmentExpressionSyntax simpleAssignment &&
-                        simpleAssignment.Left is IdentifierNameSyntax simpleAssignmentId &&
-                        simpleAssignment.Right is BinaryExpressionSyntax right &&
-                        IsVariableAndLiteralBinaryExpression(right, simpleAssignmentId.Identifier.ValueText))
+                    if (incrementor is AssignmentExpressionSyntax simpleAssignment
+                        && simpleAssignment.Left is IdentifierNameSyntax simpleAssignmentId
+                        && simpleAssignment.Right is BinaryExpressionSyntax right
+                        && IsVariableAndLiteralBinaryExpression(right, simpleAssignmentId.Identifier.ValueText))
                     {
                         identifierName = simpleAssignmentId.Identifier.ValueText;
                         opp = incrementorToOperation.GetValueOrDefault(right.Kind(), ArithmeticOperation.None);
@@ -180,12 +180,12 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private bool IsVariableAndLiteralBinaryExpression(BinaryExpressionSyntax binaryExpression, string identifierName) =>
-            (IsIdentifier(binaryExpression.Left, identifierName) && binaryExpression.Right.IsKind(SyntaxKind.NumericLiteralExpression)) ||
-            (binaryExpression.Left.IsKind(SyntaxKind.NumericLiteralExpression) && IsIdentifier(binaryExpression.Right, identifierName));
+            (IsIdentifier(binaryExpression.Left, identifierName) && binaryExpression.Right.IsKind(SyntaxKind.NumericLiteralExpression))
+            || (binaryExpression.Left.IsKind(SyntaxKind.NumericLiteralExpression) && IsIdentifier(binaryExpression.Right, identifierName));
 
         private bool IsIdentifier(SyntaxNode node, string identifierName) =>
-            node is IdentifierNameSyntax identifier &&
-            identifier.NameIs(identifierName);
+            node is IdentifierNameSyntax identifier
+            && identifier.NameIs(identifierName);
 
         private ExpressionSyntax GetUnnaryExpressionOperand(ExpressionSyntax syntax)
         {

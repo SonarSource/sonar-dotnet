@@ -31,9 +31,9 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var lockStatement = (LockStatementSyntax)c.Node;
 
-                    if (IsLockOnThis(lockStatement.Expression) ||
-                        IsLockOnStringLiteral(lockStatement.Expression) ||
-                        IsLockOnForbiddenKnownType(lockStatement.Expression, c.Model))
+                    if (IsLockOnThis(lockStatement.Expression)
+                        || IsLockOnStringLiteral(lockStatement.Expression)
+                        || IsLockOnForbiddenKnownType(lockStatement.Expression, c.Model))
                     {
                         c.ReportIssue(rule, lockStatement.Expression);
                     }

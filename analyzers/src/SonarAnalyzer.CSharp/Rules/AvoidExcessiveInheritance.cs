@@ -37,9 +37,9 @@ namespace SonarAnalyzer.CSharp.Rules
         [RuleParameter(
             "filteredClasses",
             PropertyType.String,
-            "Comma-separated list of classes or records to be filtered out of the count of inheritance. Depth " +
-            "counting will stop when a filtered class or record is reached. For example: System.Windows.Controls.UserControl, " +
-            "System.Windows.*. (String)",
+            "Comma-separated list of classes or records to be filtered out of the count of inheritance. Depth "
+            + "counting will stop when a filtered class or record is reached. For example: System.Windows.Controls.UserControl, "
+            + "System.Windows.*. (String)",
             FilteredClassesDefaultValue)]
         public string FilteredClasses
         {

@@ -35,9 +35,9 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var catchClause = (CatchClauseSyntax)c.Node;
 
-                    if (!HasStatements(catchClause) &&
-                        !HasComments(catchClause) &&
-                        IsGenericCatch(catchClause, c.Model))
+                    if (!HasStatements(catchClause)
+                        && !HasComments(catchClause)
+                        && IsGenericCatch(catchClause, c.Model))
                     {
                         c.ReportIssue(rule, c.Node);
                     }
@@ -63,8 +63,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool HasComments(CatchClauseSyntax catchClause)
         {
-            return catchClause.Block.OpenBraceToken.TrailingTrivia.Any(IsCommentTrivia) ||
-                catchClause.Block.CloseBraceToken.LeadingTrivia.Any(IsCommentTrivia);
+            return catchClause.Block.OpenBraceToken.TrailingTrivia.Any(IsCommentTrivia)
+                || catchClause.Block.CloseBraceToken.LeadingTrivia.Any(IsCommentTrivia);
         }
 
         private static bool IsCommentTrivia(SyntaxTrivia trivia)

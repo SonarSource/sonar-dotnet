@@ -34,9 +34,9 @@ namespace SonarAnalyzer.CSharp.Rules
                 var classDeclaration = c.Node as ClassDeclarationSyntax;
                 var classSymbol = c.Model.GetDeclaredSymbol(classDeclaration);
 
-                if (!classDeclaration.Identifier.IsMissing &&
-                    classSymbol.DerivesFrom(KnownType.System_Exception) &&
-                    !HasStandardConstructors(classSymbol))
+                if (!classDeclaration.Identifier.IsMissing
+                    && classSymbol.DerivesFrom(KnownType.System_Exception)
+                    && !HasStandardConstructors(classSymbol))
                 {
                     c.ReportIssue(rule, classDeclaration.Identifier);
                 }
@@ -48,9 +48,9 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var ctors = classSymbol.Constructors;
 
-            return HasConstructor(ctors, Accessibility.Public) &&
-                   HasConstructor(ctors, Accessibility.Public, KnownType.System_String) &&
-                   HasConstructor(ctors, Accessibility.Public, KnownType.System_String, KnownType.System_Exception);
+            return HasConstructor(ctors, Accessibility.Public)
+                && HasConstructor(ctors, Accessibility.Public, KnownType.System_String)
+                && HasConstructor(ctors, Accessibility.Public, KnownType.System_String, KnownType.System_Exception);
         }
 
         private static bool HasConstructor(ImmutableArray<IMethodSymbol> constructors,
@@ -62,8 +62,8 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool IsMatchingConstructor(IMethodSymbol constructor, Accessibility accessibility,
             KnownType[] expectedParameterTypes)
         {
-            return constructor.DeclaredAccessibility == accessibility &&
-                SonarAnalyzer.Core.Extensions.IEnumerableExtensions.Equals(constructor.Parameters, expectedParameterTypes, (p1, p2) => p1.Type.Is(p2));
+            return constructor.DeclaredAccessibility == accessibility
+                && SonarAnalyzer.Core.Extensions.IEnumerableExtensions.Equals(constructor.Parameters, expectedParameterTypes, (p1, p2) => p1.Type.Is(p2));
         }
     }
 }

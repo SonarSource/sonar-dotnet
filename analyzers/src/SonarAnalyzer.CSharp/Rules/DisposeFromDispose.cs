@@ -58,11 +58,11 @@ namespace SonarAnalyzer.CSharp.Rules
             (dispose.PartialImplementationPart ?? dispose).DeclaringSyntaxReferences
                 .SelectMany(x => x.GetSyntax()
                                 .DescendantNodesAndSelf(x =>
-                                    !(x.Kind() is
-                                        SyntaxKindEx.LocalFunctionStatement or
-                                        SyntaxKind.ParenthesizedLambdaExpression or
-                                        SyntaxKind.SimpleLambdaExpression or
-                                        SyntaxKind.AnonymousMethodExpression))
+                                    !(x.Kind()
+                                        is SyntaxKindEx.LocalFunctionStatement
+                                        or SyntaxKind.ParenthesizedLambdaExpression
+                                        or SyntaxKind.SimpleLambdaExpression
+                                        or SyntaxKind.AnonymousMethodExpression))
                                 .OfType<InvocationExpressionSyntax>())
                 .Any(x => InvocationTargetAndName(x, out var target, out var name)
                 && name.NameIs(DisposeMethodName)

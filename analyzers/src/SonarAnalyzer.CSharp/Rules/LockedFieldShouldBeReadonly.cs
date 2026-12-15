@@ -58,12 +58,12 @@ public sealed class LockedFieldShouldBeReadonly : SonarDiagnosticAnalyzer
     }
 
     private static bool IsCreation(ExpressionSyntax expression) =>
-        expression?.Kind() is
-            SyntaxKind.ObjectCreationExpression or
-            SyntaxKind.AnonymousObjectCreationExpression or
-            SyntaxKind.ArrayCreationExpression or
-            SyntaxKind.ImplicitArrayCreationExpression or
-            SyntaxKind.QueryExpression;
+        expression?.Kind()
+        is SyntaxKind.ObjectCreationExpression
+            or SyntaxKind.AnonymousObjectCreationExpression
+            or SyntaxKind.ArrayCreationExpression
+            or SyntaxKind.ImplicitArrayCreationExpression
+            or SyntaxKind.QueryExpression;
 
     private static bool IsOfTypeString(ExpressionSyntax expression, Lazy<ISymbol> lazySymbol) =>
         expression?.Kind() is SyntaxKind.StringLiteralExpression or SyntaxKind.InterpolatedStringExpression

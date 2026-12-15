@@ -32,8 +32,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     var creationSyntax = (ObjectCreationExpressionSyntax)c.Node;
 
                     var createdType = c.Model.GetTypeInfo(creationSyntax).Type;
-                    if (createdType != null &&
-                        createdType.GetAttributes(KnownType.System_ComponentModel_Composition_PartCreationPolicyAttribute).Any(IsShared))
+                    if (createdType != null
+                        && createdType.GetAttributes(KnownType.System_ComponentModel_Composition_PartCreationPolicyAttribute).Any(IsShared))
                     {
                         c.ReportIssue(rule, creationSyntax);
                     }

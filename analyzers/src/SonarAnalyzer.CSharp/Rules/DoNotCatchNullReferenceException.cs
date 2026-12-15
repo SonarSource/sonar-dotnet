@@ -51,8 +51,8 @@ namespace SonarAnalyzer.CSharp.Rules
             SemanticModel semanticModel)
         {
             var caughtTypeSyntax = catchDeclaration?.Type;
-            return caughtTypeSyntax != null &&
-                   semanticModel.GetTypeInfo(caughtTypeSyntax).Type.Is(KnownType.System_NullReferenceException);
+            return caughtTypeSyntax != null
+                && semanticModel.GetTypeInfo(caughtTypeSyntax).Type.Is(KnownType.System_NullReferenceException);
         }
 
         private static bool HasIsNullReferenceExceptionFilter(CatchFilterClauseSyntax catchFilterClause,
@@ -64,8 +64,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 ? ((BinaryExpressionSyntax)whenExpression).Right
                 : null;
 
-            if (rightSideOfIsExpression != null &&
-                semanticModel.GetTypeInfo(rightSideOfIsExpression).Type.Is(KnownType.System_NullReferenceException))
+            if (rightSideOfIsExpression != null
+                && semanticModel.GetTypeInfo(rightSideOfIsExpression).Type.Is(KnownType.System_NullReferenceException))
             {
                 location = rightSideOfIsExpression.GetLocation();
                 return true;
