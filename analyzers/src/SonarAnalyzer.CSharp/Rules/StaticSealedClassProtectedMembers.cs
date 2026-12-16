@@ -64,10 +64,10 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             modifiers
-                .Where(m => m.IsKind(SyntaxKind.ProtectedKeyword))
-                .Select(m => Diagnostic.Create(rule, m.GetLocation()))
+                .Where(x => x.IsKind(SyntaxKind.ProtectedKeyword))
+                .Select(x => Diagnostic.Create(rule, x.GetLocation()))
                 .ToList()
-                .ForEach(d => context.ReportIssue(d));
+                .ForEach(x => context.ReportIssue(x));
         }
     }
 }

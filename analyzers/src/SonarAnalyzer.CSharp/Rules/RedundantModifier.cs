@@ -125,7 +125,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
             else
             {
-                var topLevelUnsafeBlocks = member.DescendantNodes(n => !n.IsKind(SyntaxKind.UnsafeStatement)).OfType<UnsafeStatementSyntax>();
+                var topLevelUnsafeBlocks = member.DescendantNodes(x => !x.IsKind(SyntaxKind.UnsafeStatement)).OfType<UnsafeStatementSyntax>();
                 foreach (var topLevelUnsafeBlock in topLevelUnsafeBlocks)
                 {
                     MarkAllUnsafeBlockInside(context, topLevelUnsafeBlock);
@@ -193,7 +193,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 && typeDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword)
                 && context.Model.GetDeclaredSymbol(typeDeclaration) is { DeclaringSyntaxReferences.Length: <= 1 })
             {
-                var keyword = typeDeclaration.Modifiers.First(m => m.IsKind(SyntaxKind.PartialKeyword));
+                var keyword = typeDeclaration.Modifiers.First(x => x.IsKind(SyntaxKind.PartialKeyword));
                 context.ReportIssue(Rule, keyword, "partial", "gratuitous");
             }
         }
@@ -215,7 +215,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 && modifiers.Any(SyntaxKind.SealedKeyword)
                 && context.ContainingSymbol.ContainingType is { IsSealed: true })
             {
-                var keyword = modifiers.First(m => m.IsKind(SyntaxKind.SealedKeyword));
+                var keyword = modifiers.First(x => x.IsKind(SyntaxKind.SealedKeyword));
                 context.ReportIssue(Rule, keyword, "sealed", "redundant");
             }
         }

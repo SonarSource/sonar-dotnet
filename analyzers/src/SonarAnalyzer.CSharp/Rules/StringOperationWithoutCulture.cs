@@ -58,7 +58,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             if (calledMethod.IsInType(KnownType.System_String) &&
                 CommonCultureSpecificMethodNames.Contains(calledMethod.Name) &&
-                !calledMethod.Parameters.Any(param => param.Type.IsAny(StringCultureSpecifierNames)))
+                !calledMethod.Parameters.Any(x => x.Type.IsAny(StringCultureSpecifierNames)))
             {
                 context.ReportIssue(rule, memberAccess.Name, MessageDefineLocale);
                 return;
@@ -66,8 +66,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
             if (calledMethod.IsInType(KnownType.System_String) &&
                 IndexLookupMethodNames.Contains(calledMethod.Name) &&
-                calledMethod.Parameters.Any(param => param.Type.SpecialType == SpecialType.System_String) &&
-                !calledMethod.Parameters.Any(param => param.Type.IsAny(StringCultureSpecifierNames)))
+                calledMethod.Parameters.Any(x => x.Type.SpecialType == SpecialType.System_String) &&
+                !calledMethod.Parameters.Any(x => x.Type.IsAny(StringCultureSpecifierNames)))
             {
                 context.ReportIssue(rule, memberAccess.Name, MessageDefineLocale);
                 return;

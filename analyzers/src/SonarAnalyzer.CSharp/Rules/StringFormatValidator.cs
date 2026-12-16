@@ -90,8 +90,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var currentMethodSignature = HandledFormatMethods
-                .Where(hfm => methodSymbol.ContainingType.Is(hfm.ContainingType))
-                .FirstOrDefault(method => method.Name == methodSymbol.Name);
+                .Where(x => methodSymbol.ContainingType.Is(x.ContainingType))
+                .FirstOrDefault(x => x.Name == methodSymbol.Name);
             if (currentMethodSignature == null)
             {
                 return;
@@ -225,9 +225,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var formatArguments = argumentList.Arguments
                 .Skip(formatArgumentIndex + 1)
-                .Select(arg => FormatStringArgument.Create(arg.Expression, semanticModel))
+                .Select(x => FormatStringArgument.Create(x.Expression, semanticModel))
                 .ToList();
-            var maxFormatItemIndex = formatStringItems.Max(item => (int?)item.Index);
+            var maxFormatItemIndex = formatStringItems.Max(x => (int?)x.Index);
 
             var realArgumentsCount = formatArguments.Count;
             if (formatArguments.Count == 1 && formatArguments[0].TypeSymbol.Is(TypeKind.Array))
@@ -264,8 +264,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var missingFormatItemIndexes = Enumerable.Range(0, maxFormatItemIndex.Value + 1)
-                .Except(formatStringItems.Select(item => item.Index))
-                .Select(i => i.ToString())
+                .Except(formatStringItems.Select(x => x.Index))
+                .Select(x => x.ToString())
                 .ToList();
             if (missingFormatItemIndexes.Count > 0)
             {
@@ -278,7 +278,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static ValidationFailureWithAdditionalData HasUnusedArguments(List<FormatStringArgument> formatArguments, int? maxFormatItemIndex)
         {
             var unusedArgumentNames = formatArguments.Skip((maxFormatItemIndex ?? -1) + 1)
-                .Select(arg => arg.Name)
+                .Select(x => x.Name)
                 .ToList();
             if (unusedArgumentNames.Count > 0)
             {

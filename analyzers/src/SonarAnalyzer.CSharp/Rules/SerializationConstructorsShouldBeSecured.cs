@@ -66,8 +66,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var serializationConstructorAttributes = GetCASAttributes(serializationConstructor).ToHashSet();
 
             bool isConstructorMissingAttributes = classSymbol.Constructors
-                .SelectMany(m => GetCASAttributes(m))
-                .Any(attr => !serializationConstructorAttributes.Contains(attr, attributeComparer));
+                .SelectMany(x => GetCASAttributes(x))
+                .Any(x => !serializationConstructorAttributes.Contains(x, attributeComparer));
 
             if (isConstructorMissingAttributes)
             {
@@ -97,8 +97,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 IEnumerable<KeyValuePair<string, TypedConstant>> argumentsX,
                 IEnumerable<KeyValuePair<string, TypedConstant>> argumentsY)
             {
-                var dictX = argumentsX.ToDictionary(p => p.Key, p => p.Value);
-                var dictY = argumentsY.ToDictionary(p => p.Key, p => p.Value);
+                var dictX = argumentsX.ToDictionary(x => x.Key, x => x.Value);
+                var dictY = argumentsY.ToDictionary(x => x.Key, x => x.Value);
 
                 if (dictX.Count != dictY.Count)
                 {

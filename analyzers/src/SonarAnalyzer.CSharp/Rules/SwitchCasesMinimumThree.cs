@@ -69,7 +69,7 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private static bool HasAtLeastThreeLabels(SwitchStatementSyntax node) =>
-            node.Sections.Sum(section => section.Labels.Count) >= 3;
+            node.Sections.Sum(x => x.Labels.Count) >= 3;
 
         private static SwitchExpressionType EvaluateType(SwitchExpressionSyntaxWrapper switchExpression)
         {

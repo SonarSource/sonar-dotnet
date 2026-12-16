@@ -85,7 +85,7 @@ namespace SonarAnalyzer.CSharp.Rules
             type is null || type.IsAny(AllowedTypes) || HasAllowedBaseType(type);
 
         private static bool HasAllowedBaseType(ITypeSymbol type) =>
-            type.SelfAndBaseTypes.Any(t => t.IsAny(AllowedTypesWithAllDerived));
+            type.SelfAndBaseTypes.Any(x => x.IsAny(AllowedTypesWithAllDerived));
 
         private static bool IsBinaryCandidateForReporting(BinaryExpressionSyntax binary, SemanticModel semanticModel) =>
             semanticModel.GetSymbolInfo(binary).Symbol is IMethodSymbol equalitySymbol
@@ -99,12 +99,12 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var candidateEqualsMethods = new HashSet<IMethodSymbol>();
 
-            foreach (var currentType in type.SelfAndBaseTypes.TakeWhile(tp => !tp.Is(KnownType.System_Object)))
+            foreach (var currentType in type.SelfAndBaseTypes.TakeWhile(x => !x.Is(KnownType.System_Object)))
             {
                 candidateEqualsMethods.UnionWith(currentType
                     .GetMembers(EqualsName)
                     .OfType<IMethodSymbol>()
-                    .Where(method => method.IsOverride && method.OverriddenMethod != null));
+                    .Where(x => x.IsOverride && x.OverriddenMethod != null));
             }
 
             return candidateEqualsMethods;

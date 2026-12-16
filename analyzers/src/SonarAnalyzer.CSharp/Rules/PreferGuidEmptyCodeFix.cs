@@ -33,7 +33,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                Title,
-               token => Task.FromResult(context.Document.WithSyntaxRoot(replacement)),
+               x => Task.FromResult(context.Document.WithSyntaxRoot(replacement)),
                context.Diagnostics);
             return Task.CompletedTask;
         }

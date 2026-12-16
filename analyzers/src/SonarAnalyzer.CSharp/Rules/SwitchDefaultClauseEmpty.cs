@@ -55,8 +55,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 .GetTrailingTrivia()                                // handle comments after last label, which will normally be default:
                 .Union(section.Statements[0].GetLeadingTrivia())    // handle comments before break
                 .Union(section.Statements[0].GetTrailingTrivia())   // handle comments after break
-                .Any(trivia =>
-                    trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) ||
-                    trivia.IsKind(SyntaxKind.MultiLineCommentTrivia));
+                .Any(x =>
+                    x.IsKind(SyntaxKind.SingleLineCommentTrivia) ||
+                    x.IsKind(SyntaxKind.MultiLineCommentTrivia));
     }
 }

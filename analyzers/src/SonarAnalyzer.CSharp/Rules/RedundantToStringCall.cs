@@ -177,12 +177,12 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             return subExpressionType.GetMembers(additionOperatorName)
                 .OfType<IMethodSymbol>()
-                .Where(method =>
-                    method.MethodKind == MethodKind.BuiltinOperator ||
-                    method.MethodKind == MethodKind.UserDefinedOperator)
-                .Any(method =>
-                    method.Parameters.Length == 2 &&
-                    method.Parameters[stringParameterIndex].IsType(KnownType.System_String));
+                .Where(x =>
+                    x.MethodKind == MethodKind.BuiltinOperator ||
+                    x.MethodKind == MethodKind.UserDefinedOperator)
+                .Any(x =>
+                    x.Parameters.Length == 2 &&
+                    x.Parameters[stringParameterIndex].IsType(KnownType.System_String));
         }
 
         private static bool IsStringFormatCall(IMethodSymbol stringFormatSymbol)

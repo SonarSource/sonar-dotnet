@@ -52,7 +52,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsOnSameLineAsOpenBrace(SyntaxToken closeBraceToken)
         {
-            var openBraceToken = closeBraceToken.Parent.ChildTokens().Single(token => token.IsKind(SyntaxKind.OpenBraceToken));
+            var openBraceToken = closeBraceToken.Parent.ChildTokens().Single(x => x.IsKind(SyntaxKind.OpenBraceToken));
             return openBraceToken.GetLocation().StartLine == closeBraceToken.GetLocation().StartLine;
         }
 
@@ -66,7 +66,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEnumerable<SyntaxToken> GetDescendantCloseBraceTokens(SyntaxNode node)
         {
-            return node.DescendantTokens().Where(token => token.IsKind(SyntaxKind.CloseBraceToken));
+            return node.DescendantTokens().Where(x => x.IsKind(SyntaxKind.CloseBraceToken));
         }
     }
 }

@@ -100,7 +100,7 @@ public sealed class ReturnValueIgnored : SonarDiagnosticAnalyzer
     {
         if (expression is InvocationExpressionSyntax invocation
             && context.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol { ReturnsVoid: false } invokedMethodSymbol
-            && invokedMethodSymbol.Parameters.All(p => p.RefKind == RefKind.None)
+            && invokedMethodSymbol.Parameters.All(x => x.RefKind == RefKind.None)
             && IsSideEffectFreeOrPure(invokedMethodSymbol))
         {
             context.ReportIssue(Rule, expression, invokedMethodSymbol.Name);

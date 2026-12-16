@@ -48,7 +48,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var initializersToReportOn = new List<AnonymousObjectMemberDeclaratorSyntax>();
 
-            foreach (var initializer in initializers.Where(initializer => initializer.NameEquals != null))
+            foreach (var initializer in initializers.Where(x => x.NameEquals != null))
             {
                 if (initializer.Expression is IdentifierNameSyntax identifier &&
                     identifier.Identifier.ValueText == initializer.NameEquals.Name.Identifier.ValueText)

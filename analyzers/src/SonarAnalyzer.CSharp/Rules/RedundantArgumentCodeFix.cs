@@ -105,7 +105,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var alreadyRemovedOne = false;
 
             foreach (var argumentMapping in argumentMappings
-                .Where(argumentMapping => !argumentMapping.Symbol.IsParams))
+                .Where(x => !x.Symbol.IsParams))
             {
                 var argument = argumentMapping.Node;
                 if (argumentsToRemove.Contains(argument))
@@ -118,7 +118,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var paramsArguments = argumentMappings
-                .Where(mapping => mapping.Symbol.IsParams)
+                .Where(x => x.Symbol.IsParams)
                 .ToList();
 
             if (paramsArguments.Any())
@@ -173,7 +173,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     SyntaxFactory.ImplicitArrayCreationExpression(
                         SyntaxFactory.InitializerExpression(
                             SyntaxKind.ArrayInitializerExpression,
-                            SyntaxFactory.SeparatedList(paramsArguments.Select(arg => arg.Node.Expression))))));
+                            SyntaxFactory.SeparatedList(paramsArguments.Select(x => x.Node.Expression))))));
         }
 
         private static async Task<Document> RemoveArgumentsAsync(Document document, IEnumerable<ArgumentSyntax> arguments, CancellationToken cancel)
