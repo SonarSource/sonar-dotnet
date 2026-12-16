@@ -44,7 +44,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             context.RegisterCodeFix(
                 TitleComment,
-                c =>
+                _ =>
                 {
                     var newMethodBody = methodBody;
                     newMethodBody = newMethodBody
@@ -81,7 +81,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 TitleThrow,
-                c =>
+                _ =>
                 {
                     var newRoot = root.ReplaceNode(
                         methodBody,

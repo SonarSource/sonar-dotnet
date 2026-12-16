@@ -93,7 +93,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             if (returnedSymbols.Any())
             {
-                c.ReportIssue(rule, usingKeyword, returnedSymbols.Select(s => $"'{s.Name}'").OrderBy(s => s).JoinAnd());
+                c.ReportIssue(rule, usingKeyword, returnedSymbols.Select(x => $"'{x.Name}'").OrderBy(x => x).JoinAnd());
             }
         }
 
@@ -103,10 +103,10 @@ namespace SonarAnalyzer.CSharp.Rules
 
             return body.DescendantNodesAndSelf()
                 .OfType<ReturnStatementSyntax>()
-                .Where(ret => semanticModel.GetEnclosingSymbol(ret.SpanStart).Equals(enclosingSymbol))
-                .Select(ret => ret.Expression)
+                .Where(x => semanticModel.GetEnclosingSymbol(x.SpanStart).Equals(enclosingSymbol))
+                .Select(x => x.Expression)
                 .OfType<IdentifierNameSyntax>()
-                .Select(identifier => semanticModel.GetSymbolInfo(identifier).Symbol)
+                .Select(x => semanticModel.GetSymbolInfo(x).Symbol)
                 .WhereNotNull()
                 .ToHashSet();
         }

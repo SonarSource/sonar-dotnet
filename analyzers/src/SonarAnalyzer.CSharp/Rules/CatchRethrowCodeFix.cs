@@ -38,7 +38,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     var newRoot = CalculateNewRoot(root, syntaxNode, tryStatement);
                     return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
@@ -55,7 +55,7 @@ namespace SonarAnalyzer.CSharp.Rules
             return isTryRemovable
                 ? root.ReplaceNode(
                     tryStatement,
-                    tryStatement.Block.Statements.Select(st => st.WithAdditionalAnnotations(Formatter.Annotation)))
+                    tryStatement.Block.Statements.Select(x => x.WithAdditionalAnnotations(Formatter.Annotation)))
                 : root.RemoveNode(currentNode, SyntaxRemoveOptions.KeepNoTrivia);
         }
     }

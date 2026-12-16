@@ -43,7 +43,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     var type = simpleAsClause.Type.WithoutTrivia();
                     var rankSpecifiers = name.ArrayRankSpecifiers.Select(rank => rank.WithoutTrivia());

@@ -50,7 +50,7 @@ namespace SonarAnalyzer.CSharp.Rules
             classDeclaration.Members
                 .OfType<FieldDeclarationSyntax>()
                 .Select(m => semanticModel.GetDeclaredSymbol(m.Declaration.Variables.FirstOrDefault())?.SymbolType)
-                .Any(si => si.IsAny(NativeHandles));
+                .Any(x => x.IsAny(NativeHandles));
 
         private static bool HasFinalizer(TypeDeclarationSyntax classDeclaration) =>
             classDeclaration.Members.OfType<DestructorDeclarationSyntax>().Any();

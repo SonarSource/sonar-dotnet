@@ -77,11 +77,11 @@ namespace SonarAnalyzer.CSharp.Rules
             private static List<IMethodSymbol> GetAllBaseMethods(ITypeSymbol typeSymbol) =>
                 typeSymbol.BaseType
                     .SelfAndBaseTypes
-                    .SelectMany(t => t.GetMembers())
+                    .SelectMany(x => x.GetMembers())
                     .OfType<IMethodSymbol>()
-                    .Where(m => IsSymbolVisibleFromNamespace(m, typeSymbol.ContainingNamespace))
-                    .Where(m => m.Parameters.Length > 0)
-                    .Where(m => !string.IsNullOrEmpty(m.Name))
+                    .Where(x => IsSymbolVisibleFromNamespace(x, typeSymbol.ContainingNamespace))
+                    .Where(x => x.Parameters.Length > 0)
+                    .Where(x => !string.IsNullOrEmpty(x.Name))
                     .ToList();
 
             private static bool IsSymbolVisibleFromNamespace(ISymbol symbol, INamespaceSymbol ns) =>
@@ -90,16 +90,16 @@ namespace SonarAnalyzer.CSharp.Rules
 
             private IMethodSymbol FindBaseMethodHiddenByMethod(IMethodSymbol methodSymbol)
             {
-                var baseMemberCandidates = allBaseTypeMethods.Where(m => m.Name == methodSymbol.Name);
+                var baseMemberCandidates = allBaseTypeMethods.Where(x => x.Name == methodSymbol.Name);
 
                 IMethodSymbol hiddenBaseMethodCandidate = null;
 
-                var hasBaseMethodWithSameSignature = baseMemberCandidates.Any(baseMember =>
+                var hasBaseMethodWithSameSignature = baseMemberCandidates.Any(x =>
                     {
-                        var result = ComputeSignatureMatch(baseMember, methodSymbol);
+                        var result = ComputeSignatureMatch(x, methodSymbol);
                         if (result == Match.WeaklyDerived)
                         {
-                            hiddenBaseMethodCandidate ??= baseMember;
+                            hiddenBaseMethodCandidate ??= x;
                         }
 
                         return result == Match.Identical;

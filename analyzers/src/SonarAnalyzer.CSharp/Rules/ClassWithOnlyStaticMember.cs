@@ -74,7 +74,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             foreach (var constructor in utilityClass.GetMembers()
                 .Where(IsConstructor)
-                .Where(symbol => ProblematicConstructorAccessibility.Contains(symbol.DeclaredAccessibility)))
+                .Where(x => ProblematicConstructorAccessibility.Contains(x.DeclaredAccessibility)))
             {
                 var syntaxReferences = constructor.DeclaringSyntaxReferences;
                 foreach (var syntaxReference in syntaxReferences)
@@ -95,7 +95,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool ClassIsRelevant(INamedTypeSymbol @class) =>
             ClassQualifiesForIssue(@class)
-            && HasOnlyQualifyingMembers(@class, @class.GetMembers().Where(member => !member.IsImplicitlyDeclared).ToList());
+            && HasOnlyQualifyingMembers(@class, @class.GetMembers().Where(x => !x.IsImplicitlyDeclared).ToList());
 
         private static bool ClassQualifiesForIssue(INamedTypeSymbol @class) =>
             !@class.IsStatic
@@ -105,18 +105,18 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool HasOnlyQualifyingMembers(INamedTypeSymbol @class, IList<ISymbol> members) =>
             members.Any()
-            && members.All(member => member.IsStatic)
+            && members.All(x => x.IsStatic)
             && !ClassUsedAsInstanceInMembers(@class, members);
 
         private static bool ClassUsedAsInstanceInMembers(INamedTypeSymbol @class, IList<ISymbol> members) =>
-            members.OfType<IMethodSymbol>().Any(member => @class.Equals(member.ReturnType) || member.Parameters.Any(parameter => @class.Equals(parameter.Type)))
-            || members.OfType<IPropertySymbol>().Any(member => @class.Equals(member.Type))
-            || members.OfType<IFieldSymbol>().Any(member => @class.Equals(member.Type));
+            members.OfType<IMethodSymbol>().Any(x => @class.Equals(x.ReturnType) || x.Parameters.Any(parameter => @class.Equals(parameter.Type)))
+            || members.OfType<IPropertySymbol>().Any(x => @class.Equals(x.Type))
+            || members.OfType<IFieldSymbol>().Any(x => @class.Equals(x.Type));
 
         private static bool HasMembersAndAllAreStaticExceptConstructors(INamedTypeSymbol @class)
         {
             var membersExceptConstructors = @class.GetMembers()
-                .Where(member => !IsConstructor(member))
+                .Where(x => !IsConstructor(x))
                 .ToList();
 
             return HasOnlyQualifyingMembers(@class, membersExceptConstructors);

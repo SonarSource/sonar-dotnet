@@ -43,7 +43,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     var expression = syntaxNode.Operand.WithoutEnclosingParentheses;
                     var newBinary = ChangeOperator((BinaryExpressionSyntax)expression);

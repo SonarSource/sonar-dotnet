@@ -30,7 +30,7 @@ public abstract class MultipleVariableDeclarationCodeFixBase : SonarCodeFix
         var node = root.FindNode(diagnosticSpan, getInnermostNodeForTie: true);
         context.RegisterCodeFix(
             Title,
-            c =>
+            _ =>
             {
                 var newRoot = CalculateNewRoot(root, node);
                 return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

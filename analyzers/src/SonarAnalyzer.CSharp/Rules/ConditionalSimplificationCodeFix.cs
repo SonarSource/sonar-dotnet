@@ -41,7 +41,7 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    _ =>
                     {
                         var replacement = newNode.WithTriviaFrom(oldNode).WithAdditionalAnnotations(Formatter.Annotation);
 

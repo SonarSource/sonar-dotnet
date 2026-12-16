@@ -107,7 +107,7 @@ public sealed class BooleanLiteralUnnecessaryCodeFix : SonarCodeFix
 
         context.RegisterCodeFix(
             Title,
-            x =>
+            _ =>
             {
                 var newRoot = root.ReplaceNode(patternExpression.WrappedInstance, replacement.WithAdditionalAnnotations(Formatter.Annotation));
                 return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
@@ -118,7 +118,7 @@ public sealed class BooleanLiteralUnnecessaryCodeFix : SonarCodeFix
     private static void RegisterForStatementConditionRemoval(SonarCodeFixContext context, SyntaxNode root, ForStatementSyntax forStatement) =>
         context.RegisterCodeFix(
             Title,
-            x =>
+            _ =>
             {
                 var newRoot = root.ReplaceNode(
                     forStatement,
@@ -136,7 +136,7 @@ public sealed class BooleanLiteralUnnecessaryCodeFix : SonarCodeFix
 
         context.RegisterCodeFix(
             Title,
-            x =>
+            _ =>
             {
                 var newExpression = NegatedExpression(otherNode).WithAdditionalAnnotations(Simplifier.Annotation);
                 var newRoot = root.ReplaceNode(binaryParent, newExpression
@@ -150,25 +150,25 @@ public sealed class BooleanLiteralUnnecessaryCodeFix : SonarCodeFix
     private static void RegisterConditionalExpressionRewrite(SonarCodeFixContext context, SyntaxNode root, LiteralExpressionSyntax literal, ConditionalExpressionSyntax conditionalParent) =>
         context.RegisterCodeFix(
             Title,
-            x => Task.FromResult(RewriteConditional(context.Document, root, literal, conditionalParent)),
+            _ => Task.FromResult(RewriteConditional(context.Document, root, literal, conditionalParent)),
             context.Diagnostics);
 
     private static void RegisterBooleanInversion(SonarCodeFixContext context, SyntaxNode root, LiteralExpressionSyntax literal) =>
         context.RegisterCodeFix(
             Title,
-            x => Task.FromResult(RemovePrefixUnary(context.Document, root, literal)),
+            _ => Task.FromResult(RemovePrefixUnary(context.Document, root, literal)),
             context.Diagnostics);
 
     private static void RegisterConditionalExpressionRemoval(SonarCodeFixContext context, SyntaxNode root, ConditionalExpressionSyntax conditional) =>
         context.RegisterCodeFix(
             Title,
-            x => Task.FromResult(RemoveConditional(context.Document, root, conditional)),
+            _ => Task.FromResult(RemoveConditional(context.Document, root, conditional)),
             context.Diagnostics);
 
     private static void RegisterBinaryExpressionReplacement(SonarCodeFixContext context, SyntaxNode root, SyntaxNode node, BinaryExpressionSyntax binary) =>
         context.RegisterCodeFix(
             Title,
-            x =>
+            _ =>
             {
                 var keepThisNode = FindNodeToKeep(binary).WithAdditionalAnnotations(Simplifier.Annotation);
                 var newRoot = root.ReplaceNode(node, keepThisNode

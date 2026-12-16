@@ -44,7 +44,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsInSwitch(BreakStatementSyntax node)
         {
-            var ancestor = node.FirstAncestorOrSelf<SyntaxNode>(e => LoopOrSwitch.Contains(e.Kind()));
+            var ancestor = node.FirstAncestorOrSelf<SyntaxNode>(x => LoopOrSwitch.Contains(x.Kind()));
 
             return ancestor != null && ancestor.IsKind(SyntaxKind.SwitchStatement);
         }

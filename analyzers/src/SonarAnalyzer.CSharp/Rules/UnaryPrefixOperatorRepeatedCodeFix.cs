@@ -37,7 +37,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     GetExpression(prefix, out var expression, out var count);
 

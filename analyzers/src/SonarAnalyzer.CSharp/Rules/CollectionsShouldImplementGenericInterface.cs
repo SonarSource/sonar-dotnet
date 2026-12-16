@@ -71,6 +71,6 @@ namespace SonarAnalyzer.CSharp.Rules
                 SyntaxKindEx.RecordStructDeclaration);
 
         private static string SuggestGenericCollectionType(ITypeSymbol typeSymbol) =>
-            NonGenericToGenericMapping.FirstOrDefault(pair => pair.Key.Matches(typeSymbol)).Value;
+            NonGenericToGenericMapping.FirstOrDefault(x => x.Key.Matches(typeSymbol)).Value;
     }
 }

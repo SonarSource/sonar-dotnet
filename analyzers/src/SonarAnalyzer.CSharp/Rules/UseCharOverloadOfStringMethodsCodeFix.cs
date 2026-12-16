@@ -33,7 +33,7 @@ public sealed class UseCharOverloadOfStringMethodsCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 Title,
-                c => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(node, Convert(node)))),
+                _ => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(node, Convert(node)))),
                 context.Diagnostics);
         }
         return Task.CompletedTask;

@@ -149,8 +149,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static int FindTypeSizeOrDefault(ITypeSymbol typeSymbol) =>
             MapKnownTypesToIntegerBitSize
-                .Where(kv => typeSymbol.Is(kv.Key))
-                .Select(kv => kv.Value)
+                .Where(x => typeSymbol.Is(x.Key))
+                .Select(x => x.Value)
                 .FirstOrDefault();
 
         private static string FindProblemDescription(int typeSizeInBits, int shiftBy, Shift shiftDirection, out bool isLiteralZero)

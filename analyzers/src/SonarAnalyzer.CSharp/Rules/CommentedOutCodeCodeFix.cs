@@ -33,7 +33,7 @@ public sealed class CommentedOutCodeCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 CommentedOutCode.MessageFormat,
-                c => new Context(comment).ChangeDocument(context.Document, root),
+                _ => new Context(comment).ChangeDocument(context.Document, root),
                 context.Diagnostics);
         }
         return Task.CompletedTask;
@@ -106,7 +106,7 @@ public sealed class CommentedOutCodeCodeFix : SonarCodeFix
 
         private SyntaxToken NewLeading() =>
             Token
-                .WithLeadingTrivia(Leading.Where(t => !ShareLine(t, Comment)))
+                .WithLeadingTrivia(Leading.Where(x => !ShareLine(x, Comment)))
                 .WithTrailingTrivia(Trailing);
 
         private static bool ShareLine(SyntaxToken token, SyntaxTrivia trivia) =>

@@ -58,7 +58,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void RegisterBinaryExpressionCodeFix(SonarCodeFixContext context, SyntaxNode root, SyntaxNode mustBeReplaced) =>
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     var binaryExpression = mustBeReplaced.Parent.FirstAncestorOrSelf<BinaryExpressionSyntax>();
                     var newRoot = root;
@@ -73,7 +73,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void RegisterBinaryPatternCodeFix(SonarCodeFixContext context, SyntaxNode root, SyntaxNode mustBeReplaced) =>
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     var binaryExpression = mustBeReplaced.Parent.FirstAncestorOrSelf<SyntaxNode>(n => BinaryPatternSyntaxWrapper.IsInstance(n));
                     var newRoot = root;

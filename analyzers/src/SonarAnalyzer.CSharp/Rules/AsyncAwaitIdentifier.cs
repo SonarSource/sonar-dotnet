@@ -46,9 +46,9 @@ namespace SonarAnalyzer.CSharp.Rules
         private static IEnumerable<SyntaxToken> GetAsyncOrAwaitTokens(SyntaxNode node)
         {
             return node.DescendantTokens()
-                .Where(token =>
-                    token.IsKind(SyntaxKind.IdentifierToken)
-                    && AsyncOrAwait.Contains(token.ToString()));
+                .Where(x =>
+                    x.IsKind(SyntaxKind.IdentifierToken)
+                    && AsyncOrAwait.Contains(x.Text));
         }
     }
 }

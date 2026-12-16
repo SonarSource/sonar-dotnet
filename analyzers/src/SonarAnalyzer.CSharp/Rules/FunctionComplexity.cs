@@ -85,7 +85,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private void CheckComplexity<TSyntax>(SonarSyntaxNodeReportingContext context, Func<TSyntax, Location> getLocation, string declarationType, bool onlyGlobalStatements = false)
             where TSyntax : SyntaxNode =>
-            CheckComplexity(context, getLocation, n => n, declarationType, onlyGlobalStatements);
+            CheckComplexity(context, getLocation, x => x, declarationType, onlyGlobalStatements);
 
         private void CheckComplexity<TSyntax>(
             SonarSyntaxNodeReportingContext context,

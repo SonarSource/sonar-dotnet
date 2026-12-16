@@ -36,7 +36,7 @@ public sealed class RedundantParenthesesCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 Title,
-                x =>
+                _ =>
                 {
                     var newRoot = root.RemoveNode(node, SyntaxRemoveOptions.KeepExteriorTrivia | SyntaxRemoveOptions.KeepEndOfLine);
                     return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
@@ -51,7 +51,7 @@ public sealed class RedundantParenthesesCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 Title,
-                x => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(expression, fixedExpression))),
+                _ => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(expression, fixedExpression))),
                 context.Diagnostics);
         }
 

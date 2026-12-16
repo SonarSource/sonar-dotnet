@@ -141,13 +141,13 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsContinueWithCallWithArgumentName(InvocationExpressionSyntax invocation, string argumentName) =>
             invocation.Expression.NameIs(ContinueWithName)
-            && invocation.ArgumentList.Arguments.Any(argument => IsLambdaExpressionWithArgumentName(argument.Expression, argumentName));
+            && invocation.ArgumentList.Arguments.Any(x => IsLambdaExpressionWithArgumentName(x.Expression, argumentName));
 
         private static bool IsLambdaExpressionWithArgumentName(ExpressionSyntax expression, string argumentName) =>
             expression switch
             {
                 SimpleLambdaExpressionSyntax simpleLambda => simpleLambda.Parameter.Identifier.ValueText == argumentName,
-                ParenthesizedLambdaExpressionSyntax parenthesizedLambda => parenthesizedLambda.ParameterList.Parameters.Any(parameter => parameter.Identifier.ValueText == argumentName),
+                ParenthesizedLambdaExpressionSyntax parenthesizedLambda => parenthesizedLambda.ParameterList.Parameters.Any(x => x.Identifier.ValueText == argumentName),
                 _ => false
             };
 

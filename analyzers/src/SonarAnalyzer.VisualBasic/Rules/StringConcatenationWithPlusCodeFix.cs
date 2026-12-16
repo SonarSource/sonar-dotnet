@@ -33,7 +33,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             {
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    _ =>
                     {
                         var newRoot = CalculateNewRoot(root, binary);
                         return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

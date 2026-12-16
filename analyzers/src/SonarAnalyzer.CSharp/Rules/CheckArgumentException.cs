@@ -103,15 +103,15 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEnumerable<string> GetMethodArgumentNames(SyntaxNode creationSyntax)
         {
-            var node = creationSyntax.AncestorsAndSelf().FirstOrDefault(ancestor =>
-                ancestor is SimpleLambdaExpressionSyntax
-                            or ParenthesizedLambdaExpressionSyntax
-                            or AccessorDeclarationSyntax
-                            or BaseMethodDeclarationSyntax
-                            or IndexerDeclarationSyntax
-                            or PropertyDeclarationSyntax
-                            or CompilationUnitSyntax
-                || LocalFunctionStatementSyntaxWrapper.IsInstance(ancestor));
+            var node = creationSyntax.AncestorsAndSelf().FirstOrDefault(x =>
+                x is SimpleLambdaExpressionSyntax
+                        or ParenthesizedLambdaExpressionSyntax
+                        or AccessorDeclarationSyntax
+                        or BaseMethodDeclarationSyntax
+                        or IndexerDeclarationSyntax
+                        or PropertyDeclarationSyntax
+                        or CompilationUnitSyntax
+                || LocalFunctionStatementSyntaxWrapper.IsInstance(x));
 
             var parameterList = node switch
             {

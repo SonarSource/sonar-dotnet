@@ -34,7 +34,7 @@ public sealed class ApiControllersShouldNotDeriveDirectlyFromControllerCodeFix :
 
         context.RegisterCodeFix(
            Title,
-           x => Task.FromResult(context.Document.WithSyntaxRoot(replacement)), context.Diagnostics);
+           _ => Task.FromResult(context.Document.WithSyntaxRoot(replacement)), context.Diagnostics);
         return Task.CompletedTask;
     }
 }

@@ -36,7 +36,7 @@ namespace SonarAnalyzer.Core.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c => ReplaceExpressionAsync(expression, root, context.Document),
+                _ => ReplaceExpressionAsync(expression, root, context.Document),
                 context.Diagnostics);
 
             return Task.CompletedTask;

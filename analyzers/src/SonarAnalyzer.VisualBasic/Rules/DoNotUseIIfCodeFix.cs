@@ -35,7 +35,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             {
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    _ =>
                     {
                         var ifInvocation = SyntaxFactory.InvocationExpression(SyntaxFactory.IdentifierName(IfOperatorName), iifInvocation.ArgumentList);
 

@@ -74,7 +74,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var variableNameToDecimalMapping = loopVariableDeclarationMapping
                 .Union(loopInitializerMapping)
-                .ToDictionary(d => d.Key, d => d.Value);
+                .ToDictionary(x => x.Key, x => x.Value);
 
             var binaryCondition = (BinaryExpressionSyntax)condition;
             if (DecimalValue(variableNameToDecimalMapping, binaryCondition.Left) is { } leftValue

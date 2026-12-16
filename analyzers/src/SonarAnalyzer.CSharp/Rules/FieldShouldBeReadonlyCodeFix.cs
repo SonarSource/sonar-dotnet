@@ -45,7 +45,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    _ =>
                     {
                         var readonlyToken = SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword);
                         var newFieldDeclaration = HasAnyAccessibilityModifier(fieldDeclaration)
@@ -63,6 +63,6 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private static bool HasAnyAccessibilityModifier(FieldDeclarationSyntax fieldDeclaration) =>
-            fieldDeclaration.Modifiers.Any(modifier => modifier.IsAnyKind(SyntaxKind.PrivateKeyword, SyntaxKind.PublicKeyword, SyntaxKind.InternalKeyword, SyntaxKind.ProtectedKeyword));
+            fieldDeclaration.Modifiers.Any(x => x.IsAnyKind(SyntaxKind.PrivateKeyword, SyntaxKind.PublicKeyword, SyntaxKind.InternalKeyword, SyntaxKind.ProtectedKeyword));
     }
 }

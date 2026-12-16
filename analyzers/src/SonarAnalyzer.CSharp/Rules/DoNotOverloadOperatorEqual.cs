@@ -46,8 +46,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 && declaration.Parent is ClassDeclarationSyntax classDeclaration
                 && !classDeclaration.ChildNodes()
                     .OfType<OperatorDeclarationSyntax>()
-                    .Any(op => op.OperatorToken.IsKind(SyntaxKind.PlusToken)
-                                || op.OperatorToken.IsKind(SyntaxKind.MinusToken))
+                    .Any(x => x.OperatorToken.IsKind(SyntaxKind.PlusToken)
+                                || x.OperatorToken.IsKind(SyntaxKind.MinusToken))
                 && analysisContext.Model.GetDeclaredSymbol(classDeclaration) is { } namedTypeSymbol
                 && !namedTypeSymbol.ImplementsAny(InterfacesRelyingOnOperatorEqualOverload))
             {

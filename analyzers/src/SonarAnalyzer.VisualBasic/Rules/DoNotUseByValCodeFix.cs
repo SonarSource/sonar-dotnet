@@ -34,7 +34,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             {
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    _ =>
                     {
                         var modifiers = default(SyntaxTokenList)
                             .AddRange(oldNode.Modifiers.Where(m => !DoNotUseByVal.IsByVal(m)));

@@ -34,7 +34,7 @@ namespace SonarAnalyzer.Core.Rules
                 && bool.Parse(diagnostic.Properties[UnnecessaryBitwiseOperationBase.IsReportingOnLeftKey]);
             if (CreateNewRoot(root, diagnostic.Location.SourceSpan, isReportingOnLeft) is { }  createNewRoot)
             {
-                context.RegisterCodeFix(Title, c => Task.FromResult(context.Document.WithSyntaxRoot(createNewRoot())), context.Diagnostics);
+                context.RegisterCodeFix(Title, _ => Task.FromResult(context.Document.WithSyntaxRoot(createNewRoot())), context.Diagnostics);
             }
             return Task.CompletedTask;
         }

@@ -70,14 +70,14 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var otherInitializationsOfFields = namedType.GetMembers()
                 .OfType<IMethodSymbol>()
-                .SelectMany(m => GetAssignmentsToFieldsIn(m, context.Compilation))
-                .Where(f => disposableFields.Contains(f));
+                .SelectMany(x => GetAssignmentsToFieldsIn(x, context.Compilation))
+                .Where(x => disposableFields.Contains(x));
 
             return disposableFields.Where(IsOwnerSinceDeclaration)
                 .Union(otherInitializationsOfFields)
                 .Distinct()
-                .Select(symbol => $"'{symbol.Name}'")
-                .OrderBy(name => name)
+                .Select(x => $"'{x.Name}'")
+                .OrderBy(x => x)
                 .JoinAnd();
         }
 
@@ -91,8 +91,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
             return method.BodyDescendantNodes
                 .OfType<AssignmentExpressionSyntax>()
-                .Where(n => n.IsKind(SyntaxKind.SimpleAssignmentExpression) && n.Right is ObjectCreationExpressionSyntax)
-                .Select(n => compilation.GetSemanticModel(method.SyntaxTree).GetSymbolInfo(n.Left).Symbol)
+                .Where(x => x.IsKind(SyntaxKind.SimpleAssignmentExpression) && x.Right is ObjectCreationExpressionSyntax)
+                .Select(x => compilation.GetSemanticModel(method.SyntaxTree).GetSymbolInfo(x.Left).Symbol)
                 .OfType<IFieldSymbol>();
         }
 

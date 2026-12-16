@@ -43,7 +43,7 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    _ =>
                     {
                         var newRoot = CalculateNewRoot(root, foreachSyntax, semanticModel);
                         return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

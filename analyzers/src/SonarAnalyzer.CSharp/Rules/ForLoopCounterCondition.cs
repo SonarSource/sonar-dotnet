@@ -68,7 +68,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var accessedSymbols = new List<ISymbol>();
             foreach (var dataFlowAnalysis in forNode.Incrementors
                 .Select(semanticModel.AnalyzeDataFlow)
-                .Where(dataFlowAnalysis => dataFlowAnalysis.Succeeded))
+                .Where(x => x.Succeeded))
             {
                 accessedSymbols.AddRange(dataFlowAnalysis.WrittenInside);
                 accessedSymbols.AddRange(dataFlowAnalysis.ReadInside);

@@ -50,7 +50,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             {
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    _ =>
                     {
                         var newRoot = root.ReplaceNode(
                             arrayCreation,

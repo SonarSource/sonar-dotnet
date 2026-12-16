@@ -43,8 +43,8 @@ namespace SonarAnalyzer.CSharp.Rules
                                     or SyntaxKind.SimpleLambdaExpression
                                     or SyntaxKind.AnonymousMethodExpression)
                 : !invocationSyntax.Ancestors().OfType<BaseMethodDeclarationSyntax>().Where(x => x.IdentifierOrDefault?.ValueText == "Main")
-                    .Select(m => semanticModel.GetDeclaredSymbol(m))
-                    .Select(s => s.IsMainMethod())
+                    .Select(x => semanticModel.GetDeclaredSymbol(x))
+                    .Select(x => x.IsMainMethod())
                     .FirstOrDefault();
     }
 }

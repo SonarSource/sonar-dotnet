@@ -53,10 +53,10 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private bool ImplementsIEquatableInterface(ITypeSymbol classSymbol) =>
-            classSymbol.AllInterfaces.Any(@interface =>
-              @interface.ConstructedFrom.Is(KnownType.System_IEquatable_T)
-                && @interface.TypeArguments.Length == 1
-                && @interface.TypeArguments[0].Equals(classSymbol));
+            classSymbol.AllInterfaces.Any(x =>
+              x.ConstructedFrom.Is(KnownType.System_IEquatable_T)
+                && x.TypeArguments.Length == 1
+                && x.TypeArguments[0].Equals(classSymbol));
 
         private static bool IsIEquatableEqualsMethodCandidate(IMethodSymbol methodSymbol)
         {

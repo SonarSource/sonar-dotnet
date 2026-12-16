@@ -61,7 +61,7 @@ public sealed class GenericReadonlyFieldPropertyAssignmentCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 TitleAddClassConstraint,
-                async x =>
+                async _ =>
                 {
                     var currentSolution = context.Document.Project.Solution;
                     var mapping = DocumentIdClassDeclarationMapping(classDeclarations, currentSolution);
@@ -83,7 +83,7 @@ public sealed class GenericReadonlyFieldPropertyAssignmentCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 TitleRemove,
-                x =>
+                _ =>
                 {
                     var newRoot = root.RemoveNode(statement, SyntaxRemoveOptions.KeepNoTrivia);
                     return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

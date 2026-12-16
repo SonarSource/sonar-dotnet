@@ -56,7 +56,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool HasConstructor(ImmutableArray<IMethodSymbol> constructors,
             Accessibility accessibility, params KnownType[] expectedParameterTypes)
         {
-            return constructors.Any(c => IsMatchingConstructor(c, accessibility, expectedParameterTypes));
+            return constructors.Any(x => IsMatchingConstructor(x, accessibility, expectedParameterTypes));
         }
 
         private static bool IsMatchingConstructor(IMethodSymbol constructor, Accessibility accessibility,
