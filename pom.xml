@@ -59,7 +59,7 @@
     <!-- We are ignoring java doc warnings - this is because we are using JDK 11. Ideally we should not do that. -->
     <doclint>none</doclint>
     
-    <sonar.analyzer.commons.version>2.38.0.15814</sonar.analyzer.commons.version>
+    <sonar.analyzer.commons.version>2.39.0.15870</sonar.analyzer.commons.version>
     <sonar.plugin.api.version>14.5.0.5698</sonar.plugin.api.version>
     <sonar.scanner.version>13.26.0.7246</sonar.scanner.version>
     <jdk.min.version>21</jdk.min.version>
