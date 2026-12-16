@@ -23,11 +23,12 @@ public class MethodDeclarationFactoryTest
     [TestMethod]
     public void MethodDeclarationFactory_WithMethodDeclaration()
     {
-        const string code = @"
-                public class Foo
-                {
-                    public void Bar(int y) { }
-                }";
+        const string code = """
+            public class Foo
+            {
+                public void Bar(int y) { }
+            }
+            """;
         var snippet = new SnippetCompiler(code);
         var method = snippet.Tree.Single<MethodDeclarationSyntax>();
         var wrapper = MethodDeclarationFactory.Create(method);
@@ -42,15 +43,16 @@ public class MethodDeclarationFactoryTest
     [TestMethod]
     public void MethodDeclarationFactory_WithLocalFunctionDeclaration()
     {
-        const string code = @"
-                public class Foo
+        const string code = """
+            public class Foo
+            {
+                public void Bar(int a)
                 {
-                    public void Bar(int a)
-                    {
-                        LocalFunction();
-                        int LocalFunction() => 1;
-                    }
-                }";
+                    LocalFunction();
+                    int LocalFunction() => 1;
+                }
+            }
+            """;
         var snippet = new SnippetCompiler(code);
         var method = snippet.Tree.Single<LocalFunctionStatementSyntax>();
         var wrapper = MethodDeclarationFactory.Create(method);
@@ -65,11 +67,12 @@ public class MethodDeclarationFactoryTest
     [TestMethod]
     public void MethodDeclarationFactory_WithMethodDeclaration_NoImplementation()
     {
-        const string code = @"
-                partial class Foo
-                {
-                    partial void Bar(int a);
-                }";
+        const string code = """
+            partial class Foo
+            {
+                partial void Bar(int a);
+            }
+            """;
         var snippet = new SnippetCompiler(code);
         var method = snippet.Tree.Single<MethodDeclarationSyntax>();
         var wrapper = MethodDeclarationFactory.Create(method);
@@ -86,10 +89,11 @@ public class MethodDeclarationFactoryTest
     [TestMethod]
     public void MethodDeclarationFactory_Throws_WhenNotMethodOrLocalFunction()
     {
-        const string code = @"
-                public partial class Foo
-                {
-                }";
+        const string code = """
+            public partial class Foo
+            {
+            }
+            """;
         var snippet = new SnippetCompiler(code);
         var method = snippet.Tree.Single<ClassDeclarationSyntax>();
         Action a = () => MethodDeclarationFactory.Create(method);

@@ -26,14 +26,15 @@ public class BasicBlockExtensionsTest
     [TestMethod]
     public void IsEnclosedIn_ReturnsTrueForLocalLifeTime()
     {
-        const string code = @"
-public class Sample
-{
-    public void Method()
-    {
-        var t = true || true;
-    }
-}";
+        const string code = """
+            public class Sample
+            {
+                public void Method()
+                {
+                    var t = true || true;
+                }
+            }
+            """;
         var cfg = TestCompiler.CompileCfgCS(code);
         var localLifetimeRegion = cfg.Root.NestedRegions.Single();
         var block = cfg.Blocks[localLifetimeRegion.FirstBlockOrdinal];
@@ -44,23 +45,24 @@ public class Sample
     [TestMethod]
     public void IsEnclosedIn_IgnoresLocalLifeTimeForOtherKinds()
     {
-        const string code = @"
-public class Sample
-{
-    public void Method()
-    {
-        try
-        {
-            DoSomething();
-            var t = true || true;   // This causes LocalLivetimeRegion to be generated
-        }
-        catch
-        {
-        }
-    }
+        const string code = """
+            public class Sample
+            {
+                public void Method()
+                {
+                    try
+                    {
+                        DoSomething();
+                        var t = true || true;   // This causes LocalLivetimeRegion to be generated
+                    }
+                    catch
+                    {
+                    }
+                }
 
-    public void DoSomething() { }
-}";
+                public void DoSomething() { }
+            }
+            """;
         var cfg = TestCompiler.CompileCfgCS(code);
         var block = cfg.Blocks[2];
 

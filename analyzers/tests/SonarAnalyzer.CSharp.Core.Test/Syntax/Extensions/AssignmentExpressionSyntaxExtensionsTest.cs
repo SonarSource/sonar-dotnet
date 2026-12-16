@@ -291,9 +291,12 @@ public class AssignmentExpressionSyntaxExtensionsTest
     [TestMethod]
     public void MapAssignmentArguments_DifferentConventions() =>
         AssertMapAssignmentArguments(
-            @"int a;
-                int M() => 1;
-                ((a), (var b, _), object c, double d, _) = (1, (two: 2, (3)), string.Empty, M(), new object());", new object[]
+            """
+            int a;
+                            int M() => 1;
+                            ((a), (var b, _), object c, double d, _) = (1, (two: 2, (3)), string.Empty, M(), new object());
+            """,
+            new object[]
             {
                 new
                 {
@@ -415,15 +418,17 @@ public class AssignmentExpressionSyntaxExtensionsTest
 
     private static AssignmentExpressionSyntax ParseAssignmentExpression(string code)
     {
-        var syntaxTree = CSharpSyntaxTree.ParseText($@"
-public class C
-{{
-    public void M()
-    {{
-        {code}
-    }}
-}}");
-        syntaxTree.GetDiagnostics().Should().BeEmpty();
-        return syntaxTree.GetRoot().DescendantNodesAndSelf().OfType<AssignmentExpressionSyntax>().Single();
+        var tree = CSharpSyntaxTree.ParseText($$"""
+
+            public class C
+            {
+                public void M()
+                {
+                    {{code}}
+                }
+            }
+            """);
+        tree.GetDiagnostics().Should().BeEmpty();
+        return tree.GetRoot().DescendantNodesAndSelf().OfType<AssignmentExpressionSyntax>().Single();
     }
 }

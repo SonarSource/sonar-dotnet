@@ -23,47 +23,51 @@ public class PropertyDeclarationSyntaxExtensionsTest
     [TestMethod]
     public void IsAutoProperty_AccessorWithBody_ReturnsFalse()
     {
-        const string code = @"class TestCases
-{
-    public int Property { get { return 0; } }
-}
-";
+        const string code = """
+            class TestCases
+            {
+                public int Property { get { return 0; } }
+            }
+            """;
         GetPropertyDeclaration(code).IsAutoProperty.Should().BeFalse();
     }
 
     [TestMethod]
     public void IsAutoProperty_AccessorWithExpressionBody_ReturnsFalse()
     {
-        const string code = @"record TestCases
-{
-    public int Property
-    {
-        get => 0;
-    }
-}
-";
+        const string code = """
+            record TestCases
+            {
+                public int Property
+                {
+                    get => 0;
+                }
+            }
+            """;
         GetPropertyDeclaration(code).IsAutoProperty.Should().BeFalse();
     }
 
     [TestMethod]
     public void IsAutoProperty_ExpressionBody_ReturnsFalse()
     {
-        const string code = @"record TestCases
-{
-    public int Property => 0;
-}
-";
+        const string code = """
+            record TestCases
+            {
+                public int Property => 0;
+            }
+            """;
         GetPropertyDeclaration(code).IsAutoProperty.Should().BeFalse();
     }
 
     [TestMethod]
     public void IsAutoProperty_AccessorsWithoutBody_ReturnsTrue()
     {
-        const string code = @"class TestCases
-{
-    public int Property { get; set; }
-}
-";
+        const string code = """
+            class TestCases
+            {
+                public int Property { get; set; }
+            }
+            """;
         GetPropertyDeclaration(code).IsAutoProperty.Should().BeTrue();
     }
 

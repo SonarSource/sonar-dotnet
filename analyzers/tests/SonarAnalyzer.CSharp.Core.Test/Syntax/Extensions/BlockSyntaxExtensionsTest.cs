@@ -25,31 +25,37 @@ public class BlockSyntaxExtensionsTest
     [TestMethod]
     public void IsEmpty_BlockMethodEmpty()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
+        var declaration = MethodDeclarationForBlock("""
 
-}");
+            {
+
+            }
+            """);
         declaration.Body.IsEmpty().Should().BeTrue();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithCode()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-    var i = 0;
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+                var i = 0;
+            }
+            """);
         declaration.Body.IsEmpty().Should().BeFalse();
     }
 
     [TestMethod]
     public void IsEmpty_ArgumentExceptionOnNull()
     {
-        var code = @"
-public class C
-{
-    public int M() => 1;
-}";
+        var code = """
+
+            public class C
+            {
+                public int M() => 1;
+            }
+            """;
 
         var declaration = MethodDeclaration(code);
         declaration.Body.Should().BeNull();
@@ -60,96 +66,114 @@ public class C
     [TestMethod]
     public void IsEmpty_BlockMethodWithComment_Singleline_On()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-    // Single line
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+                // Single line
+            }
+            """);
         declaration.Body.IsEmpty(treatCommentsAsContent: true).Should().BeFalse();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithComment_Singleline_Off()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-    // Single line
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+                // Single line
+            }
+            """);
         declaration.Body.IsEmpty(treatCommentsAsContent: false).Should().BeTrue();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithComment_Empty_On()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-    //
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+                //
+            }
+            """);
         declaration.Body.IsEmpty(treatCommentsAsContent: true).Should().BeFalse(); // This is a questionable behavior.
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithComment_Multiline_On()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-    /* Multi line */
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+                /* Multi line */
+            }
+            """);
         declaration.Body.IsEmpty(treatCommentsAsContent: true).Should().BeFalse();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithComment_Multiline_Off()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-    /* Multi line */
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+                /* Multi line */
+            }
+            """);
         declaration.Body.IsEmpty(treatCommentsAsContent: false).Should().BeTrue();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithConditionalCompilation_WithDisabledCode_On()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-#if SomeThing
-    var i = 0;
-#endif
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+            #if SomeThing
+                var i = 0;
+            #endif
+            }
+            """);
         declaration.Body.IsEmpty(treatConditionalCompilationAsContent: true).Should().BeFalse();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithConditionalCompilation_WithDisabledCode_Off()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-#if SomeThing
-    var i = 0;
-#endif
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+            #if SomeThing
+                var i = 0;
+            #endif
+            }
+            """);
         declaration.Body.IsEmpty(treatConditionalCompilationAsContent: false).Should().BeTrue();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithConditionalCompilation_WithEmptyRegion_On()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-#region SomeRegion
-#endregion
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+            #region SomeRegion
+            #endregion
+            }
+            """);
         declaration.Body.IsEmpty(treatConditionalCompilationAsContent: true).Should().BeTrue();
     }
 
     [TestMethod]
     public void IsEmpty_BlockMethodWithConditionalCompilation_WithEmptyConditional_On()
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-#if SomeCondition
-#endif
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+            #if SomeCondition
+            #endif
+            }
+            """);
         declaration.Body.IsEmpty(treatConditionalCompilationAsContent: true).Should().BeTrue();
     }
 
@@ -160,12 +184,14 @@ public class C
     [DataRow(false, false, true)]
     public void IsEmpty_BlockMethodCombinations_CommentInConditional(bool treatCommentsAsContent, bool treatConditionalCompilationAsContent, bool isEmpty)
     {
-        var declaration = MethodDeclarationForBlock(@"
-{
-#if SomeCondition
-    // Some comment
-#endif
-}");
+        var declaration = MethodDeclarationForBlock("""
+
+            {
+            #if SomeCondition
+                // Some comment
+            #endif
+            }
+            """);
         if (isEmpty)
         {
             declaration.Body.IsEmpty(treatCommentsAsContent, treatConditionalCompilationAsContent).Should().BeTrue();
@@ -222,12 +248,15 @@ public class C
     private static MethodDeclarationSyntax MethodDeclarationForBlock(string methodBlock)
         => MethodDeclaration(WrapInClass(methodBlock));
 
-    private static string WrapInClass(string methodBlockOrArrow) => $@"
-public class C
-{{
-    public void M()
-    {methodBlockOrArrow}
-}}";
+    private static string WrapInClass(string methodBlockOrArrow) =>
+        $$"""
+
+        public class C
+        {
+            public void M()
+            {{methodBlockOrArrow}}
+        }
+        """;
 
     private static MethodDeclarationSyntax MethodDeclaration(string source)
     {

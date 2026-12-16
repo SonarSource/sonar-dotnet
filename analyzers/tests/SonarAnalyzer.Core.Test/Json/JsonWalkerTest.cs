@@ -23,17 +23,18 @@ public class JsonWalkerTest
     [TestMethod]
     public void VisitsAllNodes()
     {
-        const string json = @"
-{
-    ""OuterKey"": ""OuterValue"",
-    ""OuterBool"": true,
-    ""OuterNull"": null,
-    ""NestedArray"": [
-        ""Array1"",
-        [""Array2-Nested1"", null, ""Array2-Nested2"", { ""InnerKey"": ""Array2-NestedObject"" }],
-        ""Array3""
-    ]
-}";
+        const string json = """
+            {
+                "OuterKey": "OuterValue",
+                "OuterBool": true,
+                "OuterNull": null,
+                "NestedArray": [
+                    "Array1",
+                    ["Array2-Nested1", null, "Array2-Nested2", { "InnerKey": "Array2-NestedObject" }],
+                    "Array3"
+                ]
+            }
+            """;
         var sut = new JsonWalkerCollector();
         sut.Visit(JsonNode.FromString(json));
         sut.VisitedKeys.Should().BeEquivalentTo("OuterKey", "OuterBool", "OuterNull", "NestedArray", "InnerKey");

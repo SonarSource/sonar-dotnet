@@ -36,13 +36,13 @@ public class VariableDesignationSyntaxWrapperTest
     }
 
     private static string WrapInMethod(string code) =>
-$@"
-public class C
-{{
-    public void M()
-    {{
-        {code}
-    }}
-}}
-";
+        $$"""
+        public class C
+        {
+            public void M()
+            {
+                {{code}}
+            }
+        }
+        """;
 }

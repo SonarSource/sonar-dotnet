@@ -79,13 +79,14 @@ public class SyntaxAnalyzerTest
     [TestMethod]
     public void ParseObject()
     {
-        const string json = @"
-{
-    ""a"": ""aaa"",
-    ""b"": 42,
-    ""c"": true,
-    ""d"": null
-}";
+        const string json = """
+            {
+                "a": "aaa",
+                "b": 42,
+                "c": true,
+                "d": null
+            }
+            """;
         var sut = new SyntaxAnalyzer(json);
         var ret = sut.Parse();
         ret.Kind.Should().Be(Kind.Object);
@@ -112,12 +113,13 @@ public class SyntaxAnalyzerTest
     [TestMethod]
     public void ParseNested()
     {
-        const string json = @"
-{
-    ""a"": [""aaa"", ""bbb"", ""ccc"", { ""x"": true}],
-    ""b"": 42,
-    ""c"": {""1"": 111, ""2"": ""222"", ""list"": [42, 43, 44]}
-}";
+        const string json = """
+            {
+                "a": ["aaa", "bbb", "ccc", { "x": true}],
+                "b": 42,
+                "c": {"1": 111, "2": "222", "list": [42, 43, 44]}
+            }
+            """;
         var sut = new SyntaxAnalyzer(json);
         var root = sut.Parse();
         root.Kind.Should().Be(Kind.Object);
@@ -165,23 +167,25 @@ public class SyntaxAnalyzerTest
     public void Location()
     {
         const string json =
-@"{
-    'a': [
-            'aaa',
-            'bbb',
-            'ccc',
-            { 'x': true}
-           ],
-    'b': 42,
-    'c': {
-            '1': 111,
-            '2': '222',
-            'list': [42, 43, 44]
-         },
-    'd':
-[]
-}";
-        var sut = new SyntaxAnalyzer(json.Replace('\'', '"'));  // Avoid "" escaping to preserve correct indexes in this editor
+            """
+            {
+                "a": [
+                        "aaa",
+                        "bbb",
+                        "ccc",
+                        { "x": true}
+                       ],
+                "b": 42,
+                "c": {
+                        "1": 111,
+                        "2": "222",
+                        "list": [42, 43, 44]
+                     },
+                "d":
+            []
+            }
+            """;
+        var sut = new SyntaxAnalyzer(json);
         var root = sut.Parse();
         AssertLocation(() => root, 0, 0, 15, 1);
         AssertLocation(() => root["a"], 1, 9, 6, 12);

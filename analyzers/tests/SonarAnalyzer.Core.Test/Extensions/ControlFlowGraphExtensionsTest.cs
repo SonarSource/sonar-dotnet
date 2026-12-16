@@ -27,11 +27,12 @@ public class ControlFlowGraphExtensionsTest
     [TestMethod]
     public void FindLocalFunctionCfgInScope_ThrowForUnexpectedSymbol()
     {
-        const string code = @"
-public class Sample
-{
-    public void Method() { }
-}";
+        const string code = """
+            public class Sample
+            {
+                public void Method() { }
+            }
+            """;
         var (tree, semanticModel) = TestCompiler.CompileCS(code);
         var method = tree.Single<MethodDeclarationSyntax>();
         var symbol = semanticModel.GetDeclaredSymbol(method) as IMethodSymbol;
@@ -44,11 +45,12 @@ public class Sample
     [TestMethod]
     public void FindLocalFunctionCfgInScope_ThrowForNullSymbol()
     {
-        const string code = @"
-public class Sample
-{
-    public void Method() { }
-}";
+        const string code = """
+            public class Sample
+            {
+                public void Method() { }
+            }
+            """;
         var cfg = TestCompiler.CompileCfgCS(code);
         Action a = () => cfg.FindLocalFunctionCfgInScope(null, default);
         a.Should().Throw<ArgumentOutOfRangeException>().WithMessage("Specified argument was out of the range of valid values.*Parameter*localFunction*");

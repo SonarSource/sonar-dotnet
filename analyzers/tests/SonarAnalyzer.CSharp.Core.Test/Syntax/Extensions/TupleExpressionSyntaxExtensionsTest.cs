@@ -36,14 +36,14 @@ public class TupleExpressionSyntaxExtensionsTest
     }
 
     private static string WrapInMethod(string code) =>
-$@"
-public class C
-{{
-    public int M()
-    {{
-        var t = {code};
-        return 0;
-    }}
-}}
-";
+        $$"""
+        public class C
+        {
+            public int M()
+            {
+                var t = {{code}};
+                return 0;
+            }
+        }
+        """;
 }

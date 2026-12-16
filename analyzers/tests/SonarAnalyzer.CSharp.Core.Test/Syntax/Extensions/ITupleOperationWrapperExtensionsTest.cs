@@ -113,12 +113,14 @@ public class ITupleOperationWrapperExtensionsTest
     }
 
     private static string WrapInMethod(string code) =>
-$@"public class C
-{{
-    public int M()
-    {{
-        {code};
-        return 0;
-    }}
-}}";
+        $$"""
+        public class C
+        {
+            public int M()
+            {
+                {{code}};
+                return 0;
+            }
+        }
+        """;
 }
