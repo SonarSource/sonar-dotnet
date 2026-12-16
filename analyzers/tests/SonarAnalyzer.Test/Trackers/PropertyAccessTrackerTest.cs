@@ -26,25 +26,27 @@ namespace SonarAnalyzer.Test.Trackers;
 [TestClass]
 public class PropertyAccessTrackerTest
 {
-    private const string TestInputCS = @"
-public class Base
-{
-    private int MyProperty {get; set;}
+    private const string TestInputCS = """
+        public class Base
+        {
+            private int MyProperty {get; set;}
 
-    private void Usage()
-    {
-        var x = this.MyProperty;
-    }
-}";
+            private void Usage()
+            {
+                var x = this.MyProperty;
+            }
+        }
+        """;
 
-    private const string TestInputVB = @"
-Public Class Base
-    Public Property MyProperty As Integer
+    private const string TestInputVB = """
+        Public Class Base
+            Public Property MyProperty As Integer
 
-    Public Sub Usage()
-        Dim x As Integer = Me.MyProperty
-    End Sub
-End Class";
+            Public Sub Usage()
+                Dim x As Integer = Me.MyProperty
+            End Sub
+        End Class
+        """;
 
     [TestMethod]
     public void MatchesGetter_CS()

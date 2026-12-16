@@ -134,70 +134,72 @@ public class BuilderPatternConditionTest
 
     private static InvocationContext CreateContext_CS()
     {
-        const string source =
-@"class X
-{
-    public Item Foo()
-    {
-        var ret = new Item();
-        ret = ret.Aaa();
-        return ret.Bbb().Ccc();
-    }
+        const string source = """
+            class X
+            {
+                public Item Foo()
+                {
+                    var ret = new Item();
+                    ret = ret.Aaa();
+                    return ret.Bbb().Ccc();
+                }
 
-    public Item Boo()
-    {
-        var arr = new Item[] {new Item()};
-        return arr[0].Ddd();
-    }
-};
-class Item
-{
-    public Item Aaa() { return this;}
-    public Item Bbb() { return this;}
-    public Item Ccc() { return this;}
-    public Item Ddd() { return this;}
-}";
+                public Item Boo()
+                {
+                    var arr = new Item[] {new Item()};
+                    return arr[0].Ddd();
+                }
+            };
+            class Item
+            {
+                public Item Aaa() { return this;}
+                public Item Bbb() { return this;}
+                public Item Ccc() { return this;}
+                public Item Ddd() { return this;}
+            }
+            """;
         var snippet = new SnippetCompiler(source, false, AnalyzerLanguage.CSharp);
         return new InvocationContext(FindMethodInvocation_CS(snippet.Tree, "Ccc"), "Ccc", snippet.Model);
     }
 
     private static InvocationContext CreateContext_VB()
     {
-        const string source =
-@"Class X
+        const string source = """
+            Class X
 
-    Function Foo() As Item
-        Dim Ret As New Item()
-        Ret = Ret.Aaa()
-        Return Ret.Bbb().Ccc()
-    End Function
+                Function Foo() As Item
+                    Dim Ret As New Item()
+                    Ret = Ret.Aaa()
+                    Return Ret.Bbb().Ccc()
+                End Function
 
-    Function Boo() As Item
-        Dim Arr() As Item = {New Item}
-        Return Arr(0).Ddd()
-    End Function
+                Function Boo() As Item
+                    Dim Arr() As Item = {New Item}
+                    Return Arr(0).Ddd()
+                End Function
 
-End Class
+            End Class
 
-Class Item
+            Class Item
 
-    Public Function Aaa() As Item
-        Return Me
-    End Function
+                Public Function Aaa() As Item
+                    Return Me
+                End Function
 
-    Public Function Bbb() As Item
-        Return Me
-    End Function
+                Public Function Bbb() As Item
+                    Return Me
+                End Function
 
-    Public Function Ccc() As Item
-        Return Me
-    End Function
+                Public Function Ccc() As Item
+                    Return Me
+                End Function
 
-    Public Function Ddd() As Item
-        Return Me
-    End Function
+                Public Function Ddd() As Item
+                    Return Me
+                End Function
 
-End Class";
+            End Class
+            """;
         var snippet = new SnippetCompiler(source, false, AnalyzerLanguage.VisualBasic);
         return new InvocationContext(FindMethodInvocation_VB(snippet.Tree, "Ccc"), "Ccc", snippet.Model);
     }

@@ -21,60 +21,62 @@ public partial class UnusedPrivateMemberTest
 {
     [TestMethod]
     public void UnusedPrivateMember_Method_Accessibility() =>
-        builder.AddSnippet(@"
-public class PrivateMembers
-{
-    private int PrivateMethod() { return 0; } // Noncompliant {{Remove the unused private method 'PrivateMethod'.}}
-//              ^^^^^^^^^^^^^
-    private static int PrivateStaticMethod() { return 0; } // Noncompliant
+        builder.AddSnippet("""
 
-    private class InnerPrivateClass // Noncompliant
-    {
-        internal int InternalMethod() { return 0; } // Noncompliant
-        protected int ProtectedMethod() { return 0; } // Noncompliant
-        protected internal int ProtectedInternalMethod() { return 0; } // Noncompliant
-        public int PublicMethod() { return 0; } // Noncompliant
-        internal static int InternalStaticMethod() { return 0; } // Noncompliant
-        protected static int ProtectedStaticMethod() { return 0; } // Noncompliant
-        protected internal static int ProtectedInternalStaticMethod() { return 0; } // Noncompliant
-        public static int PublicStaticMethod() { return 0; } // Noncompliant
-    }
-}
+            public class PrivateMembers
+            {
+                private int PrivateMethod() { return 0; } // Noncompliant {{Remove the unused private method 'PrivateMethod'.}}
+            //              ^^^^^^^^^^^^^
+                private static int PrivateStaticMethod() { return 0; } // Noncompliant
 
-public class NonPrivateMembers
-{
-    internal int InternalMethod() { return 0; }
-    protected int ProtectedMethod() { return 0; }
-    protected internal int ProtectedInternalMethod() { return 0; }
-    public int PublicMethod() { return 0; }
-    internal static int InternalStaticMethod() { return 0; }
-    protected static int ProtectedStaticMethod() { return 0; }
-    protected internal static int ProtectedInternalStaticMethod() { return 0; }
-    public static int PublicStaticMethod() { return 0; }
+                private class InnerPrivateClass // Noncompliant
+                {
+                    internal int InternalMethod() { return 0; } // Noncompliant
+                    protected int ProtectedMethod() { return 0; } // Noncompliant
+                    protected internal int ProtectedInternalMethod() { return 0; } // Noncompliant
+                    public int PublicMethod() { return 0; } // Noncompliant
+                    internal static int InternalStaticMethod() { return 0; } // Noncompliant
+                    protected static int ProtectedStaticMethod() { return 0; } // Noncompliant
+                    protected internal static int ProtectedInternalStaticMethod() { return 0; } // Noncompliant
+                    public static int PublicStaticMethod() { return 0; } // Noncompliant
+                }
+            }
 
-    public class InnerPublicClass
-    {
-        internal int InternalMethod() { return 0; }
-        protected int ProtectedMethod() { return 0; }
-        protected internal int ProtectedInternalMethod() { return 0; }
-        public int PublicMethod() { return 0; }
-        internal static int InternalStaticMethod() { return 0; }
-        protected static int ProtectedStaticMethod() { return 0; }
-        protected internal static int ProtectedInternalStaticMethod() { return 0; }
-        public static int PublicStaticMethod() { return 0; }
-    }
-}
+            public class NonPrivateMembers
+            {
+                internal int InternalMethod() { return 0; }
+                protected int ProtectedMethod() { return 0; }
+                protected internal int ProtectedInternalMethod() { return 0; }
+                public int PublicMethod() { return 0; }
+                internal static int InternalStaticMethod() { return 0; }
+                protected static int ProtectedStaticMethod() { return 0; }
+                protected internal static int ProtectedInternalStaticMethod() { return 0; }
+                public static int PublicStaticMethod() { return 0; }
 
-public interface IInterface
-{
-    int InterfaceMethod();
-}
+                public class InnerPublicClass
+                {
+                    internal int InternalMethod() { return 0; }
+                    protected int ProtectedMethod() { return 0; }
+                    protected internal int ProtectedInternalMethod() { return 0; }
+                    public int PublicMethod() { return 0; }
+                    internal static int InternalStaticMethod() { return 0; }
+                    protected static int ProtectedStaticMethod() { return 0; }
+                    protected internal static int ProtectedInternalStaticMethod() { return 0; }
+                    public static int PublicStaticMethod() { return 0; }
+                }
+            }
 
-public class InterfaceImpl : IInterface
-{
-    int IInterface.InterfaceMethod() => 0;
-}
-").Verify();
+            public interface IInterface
+            {
+                int InterfaceMethod();
+            }
+
+            public class InterfaceImpl : IInterface
+            {
+                int IInterface.InterfaceMethod() => 0;
+            }
+
+            """).Verify();
 
     [TestMethod]
     public void UnusedPrivateMember_Methods_DirectReferences() =>
@@ -129,32 +131,34 @@ public class InterfaceImpl : IInterface
 
     [TestMethod]
     public void UnusedPrivateMember_Methods_Main() =>
-        builder.AddSnippet(@"
-using System.Threading.Tasks;
-public class NewClass1
-{
-    // See https://github.com/SonarSource/sonar-dotnet/issues/888
-    static async Task Main() { } // Compliant - valid main method since C# 7.1
-}
+        builder.AddSnippet("""
 
-public class NewClass2
-{
-    static async Task<int> Main() { return 1; } // Compliant - valid main method since C# 7.1
-}
+            using System.Threading.Tasks;
+            public class NewClass1
+            {
+                // See https://github.com/SonarSource/sonar-dotnet/issues/888
+                static async Task Main() { } // Compliant - valid main method since C# 7.1
+            }
 
-public class NewClass3
-{
-    static async Task Main(string[] args) { } // Compliant - valid main method since C# 7.1
-}
+            public class NewClass2
+            {
+                static async Task<int> Main() { return 1; } // Compliant - valid main method since C# 7.1
+            }
 
-public class NewClass4
-{
-    static async Task<int> Main(string[] args) { return 1; } // Compliant - valid main method since C# 7.1
-}
+            public class NewClass3
+            {
+                static async Task Main(string[] args) { } // Compliant - valid main method since C# 7.1
+            }
 
-public class NewClass5
-{
-    static async Task<string> Main(string[] args) { return ""a""; } // Noncompliant
-}
-").Verify();
+            public class NewClass4
+            {
+                static async Task<int> Main(string[] args) { return 1; } // Compliant - valid main method since C# 7.1
+            }
+
+            public class NewClass5
+            {
+                static async Task<string> Main(string[] args) { return "a"; } // Noncompliant
+            }
+
+            """).Verify();
 }

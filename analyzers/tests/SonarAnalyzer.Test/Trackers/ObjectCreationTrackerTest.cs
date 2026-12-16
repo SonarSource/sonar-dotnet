@@ -29,16 +29,17 @@ public class ObjectCreationTrackerTest
     [TestMethod]
     public void ConstArgumentForParameter_CS()
     {
-        const string testInput = @"
-public class Base
-{
-    private Base(string a, string b, bool c, int d, object e) {}
+        const string testInput = """
+            public class Base
+            {
+                private Base(string a, string b, bool c, int d, object e) {}
 
-    private void Usage(string notAConst)
-    {
-      new Base(notAConst, ""myConst"", true, 4, new object());
-    }
-}";
+                private void Usage(string notAConst)
+                {
+                  new Base(notAConst, "myConst", true, 4, new object());
+                }
+            }
+            """;
         var context = CreateContext<CS.ObjectCreationExpressionSyntax>(testInput, AnalyzerLanguage.CSharp);
         var tracker = new CSharpObjectCreationTracker();
 
@@ -54,16 +55,17 @@ public class Base
     [TestMethod]
     public void ImplicitConstArgumentForParameter_CS()
     {
-        const string testInput = @"
-public class Base
-{
-private Base(string a, string b, bool c, int d, object e) {}
+        const string testInput = """
+            public class Base
+            {
+            private Base(string a, string b, bool c, int d, object e) {}
 
-private Base Usage(string notAConst)
-{
-  return new (notAConst, ""myConst"", true, 4, new object());
-}
-}";
+            private Base Usage(string notAConst)
+            {
+              return new (notAConst, "myConst", true, 4, new object());
+            }
+            }
+            """;
         var context = CreateContext<CS.ImplicitObjectCreationExpressionSyntax>(testInput, AnalyzerLanguage.CSharp);
         var tracker = new CSharpObjectCreationTracker();
 
@@ -79,15 +81,16 @@ private Base Usage(string notAConst)
     [TestMethod]
     public void ConstArgumentForParameter_VB()
     {
-        const string testInput = @"
-Public Class Base
-    Sub New(ByVal a As String, b As String, ByVal c As Boolean, ByVal d As Integer, ByRef e As Integer, ByVal f As Object)
-    End Sub
+        const string testInput = """
+            Public Class Base
+                Sub New(ByVal a As String, b As String, ByVal c As Boolean, ByVal d As Integer, ByRef e As Integer, ByVal f As Object)
+                End Sub
 
-    Public Sub Usage(ByVal notAConst As String)
-        Dim tmp = New Base(notAConst, ""myConst"", True, 4, 5, New Object())
-    End Sub
-End Class";
+                Public Sub Usage(ByVal notAConst As String)
+                    Dim tmp = New Base(notAConst, "myConst", True, 4, 5, New Object())
+                End Sub
+            End Class
+            """;
         var context = CreateContext<VB.ObjectCreationExpressionSyntax>(testInput, AnalyzerLanguage.VisualBasic);
         var tracker = new VisualBasicObjectCreationTracker();
 
@@ -103,14 +106,15 @@ End Class";
     [TestMethod]
     public void ObjectCreationConditionForUndefinedSymbol()
     {
-        const string testInput = @"
-public class Base
-{
-    private void Usage(string notAConst)
-    {
-      new Undefined(true);
-    }
-}";
+        const string testInput = """
+            public class Base
+            {
+                private void Usage(string notAConst)
+                {
+                  new Undefined(true);
+                }
+            }
+            """;
         var context = CreateContext<CS.ObjectCreationExpressionSyntax>(testInput, AnalyzerLanguage.CSharp);
         var tracker = new CSharpObjectCreationTracker();
         tracker.ArgumentAtIndexIs(0, KnownType.System_Boolean)(context).Should().BeFalse();
@@ -124,19 +128,20 @@ public class Base
     [TestMethod]
     public void ObjectCreationConditionForNonconstructorSymbols()
     {
-        const string testInput = @"
-using System;
+        const string testInput = """
+            using System;
 
-public class Base : Exception, IDisposable
-{
-    private void Method(bool b) { }
-    public void Dispose() { }
+            public class Base : Exception, IDisposable
+            {
+                private void Method(bool b) { }
+                public void Dispose() { }
 
-    public void Usage()
-    {
-        Method(true);
-    }
-}";
+                public void Usage()
+                {
+                    Method(true);
+                }
+            }
+            """;
         var context = CreateContext<CS.InvocationExpressionSyntax>(testInput, AnalyzerLanguage.CSharp);   // Created with wrong syntax
         var tracker = new CSharpObjectCreationTracker();
         tracker.ArgumentAtIndexIs(0, KnownType.System_Boolean)(context).Should().BeTrue();  // Doesn't care about symbol type
@@ -149,15 +154,16 @@ public class Base : Exception, IDisposable
     [TestMethod]
     public void ObjectCreationNoArgumentsSupplied()
     {
-        const string testInput = @"
-public class Base
-{
-    public int Foo;
-    private void Usage()
-    {
-      new Base { Foo = 42 };
-    }
-}";
+        const string testInput = """
+            public class Base
+            {
+                public int Foo;
+                private void Usage()
+                {
+                  new Base { Foo = 42 };
+                }
+            }
+            """;
         var context = CreateContext<CS.ObjectCreationExpressionSyntax>(testInput, AnalyzerLanguage.CSharp);
         var tracker = new CSharpObjectCreationTracker();
         tracker.ArgumentAtIndexIsConst(0).Invoke(context).Should().BeFalse();

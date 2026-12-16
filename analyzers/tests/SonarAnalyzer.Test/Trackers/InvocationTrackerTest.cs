@@ -26,60 +26,62 @@ namespace SonarAnalyzer.Test.Trackers;
 [TestClass]
 public class InvocationTrackerTest
 {
-    private const string TestInputCS = @"
-public class Base
-{
-    private void MyMethod(string a, string b, bool c, int d, object e) {}
+    private const string TestInputCS = """
+        public class Base
+        {
+            private void MyMethod(string a, string b, bool c, int d, object e) {}
 
-    private void Usage(string notAConst)
-    {
-        MyMethod(notAConst, ""myConst"", true, 4, new object());
-        Undefined();
-    }
-}";
+            private void Usage(string notAConst)
+            {
+                MyMethod(notAConst, "myConst", true, 4, new object());
+                Undefined();
+            }
+        }
+        """;
 
-    private const string TestInputVB = @"
-Public Class Base
-    Public Sub MyMethod(ByVal a As String, b As String, ByVal c As Boolean, ByVal d As Integer, ByRef e As Integer, ByVal f As Object)
-    End Sub
+    private const string TestInputVB = """
+        Public Class Base
+            Public Sub MyMethod(ByVal a As String, b As String, ByVal c As Boolean, ByVal d As Integer, ByRef e As Integer, ByVal f As Object)
+            End Sub
 
-    Public Sub NoArgs()
-    End Sub
+            Public Sub NoArgs()
+            End Sub
 
-    Public Sub Usage(ByVal notAConst As String)
-        MyMethod(notAConst, ""myConst"", True, 4, 5, New Object())
-        NoArgs 'and no ParameterList
-    End Sub
-End Class";
+            Public Sub Usage(ByVal notAConst As String)
+                MyMethod(notAConst, "myConst", True, 4, 5, New Object())
+                NoArgs 'and no ParameterList
+            End Sub
+        End Class
+        """;
 
 #if NET
-    private const string IsIHeadersDictionaryCode = @"
-namespace WebPoc
-{
-using System.Collections.Generic;
-using Microsoft.Extensions.Primitives;
+    private const string IsIHeadersDictionaryCode = """
+        namespace WebPoc
+        {
+        using System.Collections.Generic;
+        using Microsoft.Extensions.Primitives;
 
-public class PermissiveCorsSimple
-{
-    public void MoreParameters() => new Dictionary<string, StringValues>().Add(""a"", new StringValues(), ""c"");
+        public class PermissiveCorsSimple
+        {
+            public void MoreParameters() => new Dictionary<string, StringValues>().Add("a", new StringValues(), "c");
 
-    public void WrongTypeFirstParameter() => new Dictionary<string, StringValues>().Add(1, new StringValues());
+            public void WrongTypeFirstParameter() => new Dictionary<string, StringValues>().Add(1, new StringValues());
 
-    public void WrongTypeSecondParameter() => new Dictionary<string, StringValues>().Add(""a"", 1);
+            public void WrongTypeSecondParameter() => new Dictionary<string, StringValues>().Add("a", 1);
 
-    public void RightCall() => new Dictionary<string, StringValues>().Add(""A"", new StringValues());
-}
+            public void RightCall() => new Dictionary<string, StringValues>().Add("A", new StringValues());
+        }
 
-public static class Extensions
-{
-    public static void Add(this Dictionary<string, StringValues> d, string a, string b, string c) { }
+        public static class Extensions
+        {
+            public static void Add(this Dictionary<string, StringValues> d, string a, string b, string c) { }
 
-    public static void Add(this Dictionary<string, StringValues> d, int a, StringValues b) { }
+            public static void Add(this Dictionary<string, StringValues> d, int a, StringValues b) { }
 
-    public static void Add(this Dictionary<string, StringValues> d, string a, int b) { }
-}
-}
-";
+            public static void Add(this Dictionary<string, StringValues> d, string a, int b) { }
+        }
+        }
+        """;
 #endif
 
     [TestMethod]

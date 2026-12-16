@@ -26,17 +26,18 @@ public class OperationFinderTest
     [TestMethod]
     public void ValidateFinder()
     {
-        const string code = @"
-public class Sample
-{
-    int field;
+        const string code = """
+            public class Sample
+            {
+                int field;
 
-    public void Method(bool condition)
-    {
-        if (condition)
-            field = 42 + 43;
-    }
-}";
+                public void Method(bool condition)
+                {
+                    if (condition)
+                        field = 42 + 43;
+                }
+            }
+            """;
         var cfg = TestCompiler.CompileCfgCS(code);
         var assign = cfg.Blocks[2];
         var finder = new FirstNumericLiteralFinder();

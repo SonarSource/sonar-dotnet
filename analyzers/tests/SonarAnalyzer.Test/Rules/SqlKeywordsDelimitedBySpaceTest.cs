@@ -88,17 +88,19 @@ public class SqlKeywordsDelimitedBySpaceTest
             .AddReferences(NuGetMetadataReference.PetaPocoCompiled())
             .AddReferences(NuGetMetadataReference.SystemDataOdbc())
             .AddReferences(NuGetMetadataReference.SystemDataSQLiteCore())
-            .AddSnippet($@"
-using {sqlNamespace};
-namespace TestNamespace
-{{
-    public class Test
-    {{
-        private string field = ""SELECT * FROM table"" +
-            ""WHERE col ="" + // Noncompliant
-            ""val"";
-    }}
-}}").Verify();
+            .AddSnippet($$"""
+                using {{sqlNamespace}};
+                namespace TestNamespace
+                {
+                    public class Test
+                    {
+                        private string field = "SELECT * FROM table" +
+                            "WHERE col =" + // Noncompliant
+                            "val";
+                    }
+                }
+                """)
+            .Verify();
 
     [DataRow("System.Data.SqlClient")]
     [DataRow("System.Data.OracleClient")]
@@ -111,15 +113,17 @@ namespace TestNamespace
             .AddReferences(NuGetMetadataReference.MicrosoftEntityFrameworkCore("2.2.0"))
             .AddReferences(NuGetMetadataReference.ServiceStackOrmLite())
             .AddReferences(NuGetMetadataReference.SystemDataOracleClient())
-            .AddSnippet($@"
-using {sqlNamespace};
-namespace TestNamespace
-{{
-    public class Test
-    {{
-        private string field = ""SELECT * FROM table"" +
-            ""WHERE col ="" + // Noncompliant
-            ""val"";
-    }}
-}}").Verify();
+            .AddSnippet($$"""
+                using {{sqlNamespace}};
+                namespace TestNamespace
+                {
+                    public class Test
+                    {
+                        private string field = "SELECT * FROM table" +
+                            "WHERE col =" + // Noncompliant
+                            "val";
+                    }
+                }
+                """)
+            .Verify();
 }

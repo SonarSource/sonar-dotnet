@@ -26,47 +26,49 @@ namespace SonarAnalyzer.Test.Trackers;
 [TestClass]
 public class ElementAccessTrackerTest
 {
-    private const string TestInputCS = @"
-public class Sample
-{
-    public int this[string key]
-    {
-        get => 42;
-        set { }
-    }
+    private const string TestInputCS = """
+        public class Sample
+        {
+            public int this[string key]
+            {
+                get => 42;
+                set { }
+            }
 
-    public void Usage(Sample s, string arg)
-    {
-        s[""key""] = 42;
-        this[""key""] = 42;
-        s[arg] = 42;
-        undefined[""key""] = 42;
-    }
-}";
+            public void Usage(Sample s, string arg)
+            {
+                s["key"] = 42;
+                this["key"] = 42;
+                s[arg] = 42;
+                undefined["key"] = 42;
+            }
+        }
+        """;
 
-    private const string TestInputVB = @"
-Public Class Sample
+    private const string TestInputVB = """
+        Public Class Sample
 
-    Default Public Property Item(Key As String) As Integer
-        Get
-            Return 42
-        End Get
-        Set(value As Integer)
-        End Set
-    End Property
+            Default Public Property Item(Key As String) As Integer
+                Get
+                    Return 42
+                End Get
+                Set(value As Integer)
+                End Set
+            End Property
 
-    Public Sub NoArgs()
-    End Sub
+            Public Sub NoArgs()
+            End Sub
 
-    Public Sub Usage(S As Sample, Arg As String)
-        S(""key"") = 42
-        Me(""key"") = 42
-        S(Arg) = 42
-        NoArgs 'and no ParameterList
-        Undefined(""Key"") = 42
-    End Sub
+            Public Sub Usage(S As Sample, Arg As String)
+                S("key") = 42
+                Me("key") = 42
+                S(Arg) = 42
+                NoArgs 'and no ParameterList
+                Undefined("Key") = 42
+            End Sub
 
-End Class";
+        End Class
+        """;
 
     [TestMethod]
     public void ArgumentAtIndexIs_CS()

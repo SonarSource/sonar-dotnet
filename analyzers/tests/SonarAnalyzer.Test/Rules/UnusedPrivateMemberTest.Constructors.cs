@@ -21,43 +21,45 @@ public partial class UnusedPrivateMemberTest
 {
     [TestMethod]
     public void UnusedPrivateMember_Constructor_Accessibility() =>
-        builder.AddSnippet(@"
-public class PrivateConstructors
-{
-    private PrivateConstructors(int i) { var x = 5; } // Noncompliant {{Remove the unused private constructor 'PrivateConstructors'.}}
-//          ^^^^^^^^^^^^^^^^^^^
-    static PrivateConstructors() { var x = 5; }
+        builder.AddSnippet("""
 
-    private class InnerPrivateClass // Noncompliant
-    {
-        internal InnerPrivateClass(int i) { var x = 5; } // Noncompliant
-        protected InnerPrivateClass(string s) { var x = 5; } // Noncompliant
-        protected internal InnerPrivateClass(double d) { var x = 5; } // Noncompliant
-        public InnerPrivateClass(char c) { var x = 5; } // Noncompliant
-    }
+            public class PrivateConstructors
+            {
+                private PrivateConstructors(int i) { var x = 5; } // Noncompliant {{Remove the unused private constructor 'PrivateConstructors'.}}
+            //          ^^^^^^^^^^^^^^^^^^^
+                static PrivateConstructors() { var x = 5; }
 
-    private class OtherPrivateClass // Noncompliant
-    {
-        private OtherPrivateClass() { var x = 5; } // Noncompliant
-    }
-}
+                private class InnerPrivateClass // Noncompliant
+                {
+                    internal InnerPrivateClass(int i) { var x = 5; } // Noncompliant
+                    protected InnerPrivateClass(string s) { var x = 5; } // Noncompliant
+                    protected internal InnerPrivateClass(double d) { var x = 5; } // Noncompliant
+                    public InnerPrivateClass(char c) { var x = 5; } // Noncompliant
+                }
 
-public class NonPrivateMembers
-{
-    internal NonPrivateMembers(int i) { var x = 5; }
-    protected NonPrivateMembers(string s) { var x = 5; }
-    protected internal NonPrivateMembers(double d) { var x = 5; }
-    public NonPrivateMembers(char c) { var x = 5; }
+                private class OtherPrivateClass // Noncompliant
+                {
+                    private OtherPrivateClass() { var x = 5; } // Noncompliant
+                }
+            }
 
-    public class InnerPublicClass
-    {
-        internal InnerPublicClass(int i) { var x = 5; }
-        protected InnerPublicClass(string s) { var x = 5; }
-        protected internal InnerPublicClass(double d) { var x = 5; }
-        public InnerPublicClass(char c) { var x = 5; }
-    }
-}
-").Verify();
+            public class NonPrivateMembers
+            {
+                internal NonPrivateMembers(int i) { var x = 5; }
+                protected NonPrivateMembers(string s) { var x = 5; }
+                protected internal NonPrivateMembers(double d) { var x = 5; }
+                public NonPrivateMembers(char c) { var x = 5; }
+
+                public class InnerPublicClass
+                {
+                    internal InnerPublicClass(int i) { var x = 5; }
+                    protected InnerPublicClass(string s) { var x = 5; }
+                    protected internal InnerPublicClass(double d) { var x = 5; }
+                    public InnerPublicClass(char c) { var x = 5; }
+                }
+            }
+
+            """).Verify();
 
     [TestMethod]
     public void UnusedPrivateMember_Constructor_DirectReferences() =>
@@ -92,31 +94,33 @@ public class NonPrivateMembers
 
     [TestMethod]
     public void UnusedPrivateMember_Constructor_Inheritance() =>
-        builder.AddSnippet(@"
-public class Inheritance
-{
-    private abstract class BaseClass1
-    {
-        protected BaseClass1() { var x = 5; }
-    }
+        builder.AddSnippet("""
 
-    private class DerivedClass1 : BaseClass1 // Noncompliant {{Remove the unused private class 'DerivedClass1'.}}
-    {
-        public DerivedClass1() : base() { }
-    }
+            public class Inheritance
+            {
+                private abstract class BaseClass1
+                {
+                    protected BaseClass1() { var x = 5; }
+                }
 
-    // https://github.com/SonarSource/sonar-dotnet/issues/1398
-    private abstract class BaseClass2
-    {
-        protected BaseClass2() { var x = 5; }
-    }
+                private class DerivedClass1 : BaseClass1 // Noncompliant {{Remove the unused private class 'DerivedClass1'.}}
+                {
+                    public DerivedClass1() : base() { }
+                }
 
-    private class DerivedClass2 : BaseClass2 // Noncompliant {{Remove the unused private class 'DerivedClass2'.}}
-    {
-        public DerivedClass2() { }
-    }
-}
-").Verify();
+                // https://github.com/SonarSource/sonar-dotnet/issues/1398
+                private abstract class BaseClass2
+                {
+                    protected BaseClass2() { var x = 5; }
+                }
+
+                private class DerivedClass2 : BaseClass2 // Noncompliant {{Remove the unused private class 'DerivedClass2'.}}
+                {
+                    public DerivedClass2() { }
+                }
+            }
+
+            """).Verify();
 
     [TestMethod]
     public void UnusedPrivateMember_Empty_Constructors() =>
@@ -132,13 +136,15 @@ public class Inheritance
     public void UnusedPrivateMember_Illegal_Interface_Constructor() =>
         // While typing code in IDE, we can end up in a state where an interface has a constructor defined.
         // Even though this results in a compiler error (CS0526), IDE will still trigger rules on the interface.
-        builder.AddSnippet(@"
-public interface IInterface
-{
-    // UnusedPrivateMember rule does not trigger AD0001 error from NullReferenceException
-    IInterface() {} // Error [CS0526]
-}
-").Verify();
+        builder.AddSnippet("""
+
+            public interface IInterface
+            {
+                // UnusedPrivateMember rule does not trigger AD0001 error from NullReferenceException
+                IInterface() {} // Error [CS0526]
+            }
+
+            """).Verify();
 
     [TestMethod]
     [DataRow("private", "Remove the unused private constructor 'Foo'.")]
@@ -178,11 +184,13 @@ public class Some
 
     [TestMethod]
     public void UnusedPrivateMember_NonExistentRecordPositionalConstructor() =>
-    builder.AddSnippet(@"
-public abstract record Foo
-{
-    public sealed record Bar(string Value) : RandomRecord(Value); // Error [CS0246, CS1729] no suitable method found to override
-}").WithOptions(LanguageOptions.FromCSharp10).Verify();
+    builder.AddSnippet("""
+
+        public abstract record Foo
+        {
+            public sealed record Bar(string Value) : RandomRecord(Value); // Error [CS0246, CS1729] no suitable method found to override
+        }
+        """).WithOptions(LanguageOptions.FromCSharp10).Verify();
 
     // Tests private nested sealed class with [Export] attribute - a valid MEF pattern used in VS extensions
     // Production example: https://github.com/NoahRic/EditorItemTemplates/blob/master/ClassifierTemplate.cs

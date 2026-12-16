@@ -21,61 +21,63 @@ public partial class UnusedPrivateMemberTest
 {
     [TestMethod]
     public void UnusedPrivateMember_Property_Accessibility() =>
-        builder.AddSnippet(@"
-public class PrivateMembers
-{
-    private int PrivateProperty { get; set; } // Noncompliant {{Remove the unused private property 'PrivateProperty'.}}
-//              ^^^^^^^^^^^^^^^
-    private static int PrivateStaticProperty { get; set; } // Noncompliant
-    private int this[string i] { get { return 5; } set { } } // Noncompliant
+        builder.AddSnippet("""
 
-    private class InnerPrivateClass // Noncompliant
-    {
-        internal int InternalProperty { get; set; } // Noncompliant
-        protected int ProtectedProperty { get; set; } // Noncompliant
-        protected internal int ProtectedInternalProperty { get; set; } // Noncompliant
-        public int PublicProperty { get; set; } // Noncompliant
-        internal static int InternalStaticProperty { get; set; } // Noncompliant
-        protected static int ProtectedStaticProperty { get; set; } // Noncompliant
-        protected internal static int ProtectedInternalStaticProperty { get; set; } // Noncompliant
-        public static int PublicStaticProperty { get; set; } // Noncompliant
-    }
-}
+            public class PrivateMembers
+            {
+                private int PrivateProperty { get; set; } // Noncompliant {{Remove the unused private property 'PrivateProperty'.}}
+            //              ^^^^^^^^^^^^^^^
+                private static int PrivateStaticProperty { get; set; } // Noncompliant
+                private int this[string i] { get { return 5; } set { } } // Noncompliant
 
-public class NonPrivateMembers
-{
-    internal int InternalProperty { get; set; }
-    protected int ProtectedProperty { get; set; }
-    protected internal int ProtectedInternalProperty { get; set; }
-    public int PublicProperty { get; set; }
-    internal static int InternalStaticProperty { get; set; }
-    protected static int ProtectedStaticProperty { get; set; }
-    protected internal static int ProtectedInternalStaticProperty { get; set; }
-    public static int PublicStaticProperty { get; set; }
+                private class InnerPrivateClass // Noncompliant
+                {
+                    internal int InternalProperty { get; set; } // Noncompliant
+                    protected int ProtectedProperty { get; set; } // Noncompliant
+                    protected internal int ProtectedInternalProperty { get; set; } // Noncompliant
+                    public int PublicProperty { get; set; } // Noncompliant
+                    internal static int InternalStaticProperty { get; set; } // Noncompliant
+                    protected static int ProtectedStaticProperty { get; set; } // Noncompliant
+                    protected internal static int ProtectedInternalStaticProperty { get; set; } // Noncompliant
+                    public static int PublicStaticProperty { get; set; } // Noncompliant
+                }
+            }
 
-    public class InnerPublicClass
-    {
-        internal int InternalProperty { get; set; }
-        protected int ProtectedProperty { get; set; }
-        protected internal int ProtectedInternalProperty { get; set; }
-        public int PublicProperty { get; set; }
-        internal static int InternalStaticProperty { get; set; }
-        protected static int ProtectedStaticProperty { get; set; }
-        protected internal static int ProtectedInternalStaticProperty { get; set; }
-        public static int PublicStaticProperty { get; set; }
-    }
-}
+            public class NonPrivateMembers
+            {
+                internal int InternalProperty { get; set; }
+                protected int ProtectedProperty { get; set; }
+                protected internal int ProtectedInternalProperty { get; set; }
+                public int PublicProperty { get; set; }
+                internal static int InternalStaticProperty { get; set; }
+                protected static int ProtectedStaticProperty { get; set; }
+                protected internal static int ProtectedInternalStaticProperty { get; set; }
+                public static int PublicStaticProperty { get; set; }
 
-public interface IInterface
-{
-    int InterfaceProperty { get; set; }
-}
+                public class InnerPublicClass
+                {
+                    internal int InternalProperty { get; set; }
+                    protected int ProtectedProperty { get; set; }
+                    protected internal int ProtectedInternalProperty { get; set; }
+                    public int PublicProperty { get; set; }
+                    internal static int InternalStaticProperty { get; set; }
+                    protected static int ProtectedStaticProperty { get; set; }
+                    protected internal static int ProtectedInternalStaticProperty { get; set; }
+                    public static int PublicStaticProperty { get; set; }
+                }
+            }
 
-public class InterfaceImpl : IInterface
-{
-    int IInterface.InterfaceProperty { get { return 0; } set { } }
-}
-").Verify();
+            public interface IInterface
+            {
+                int InterfaceProperty { get; set; }
+            }
+
+            public class InterfaceImpl : IInterface
+            {
+                int IInterface.InterfaceProperty { get { return 0; } set { } }
+            }
+
+            """).Verify();
 
     [TestMethod]
     public void UnusedPrivateMember_Properties_DirectReferences() =>
@@ -137,55 +139,57 @@ public class InterfaceImpl : IInterface
 
     [TestMethod]
     public void UnusedPrivateMember_Properties_Accessors() =>
-        builder.AddSnippet(@"
-using System;
-public class PropertyUsages
-{
-    public int AProperty { private get; set; } // Noncompliant {{Remove the unused private getter 'get_AProperty'.}}
-    public int BProperty { get; private set; } // Noncompliant {{Remove the unused private setter 'set_BProperty'.}}
-    public int CProperty { internal get; set; } // Compliant
-    public int DProperty { get; internal set; } // Compliant
-    public int EProperty { protected get; set; } // Compliant
-    public int E2Property { get; protected set; } // Compliant
-    public int FProperty { get; private set; } // Compliant
-    public int GProperty { private get; set; } // Noncompliant {{Remove the unused private getter 'get_GProperty'.}}
-    public int HProperty { get; private set; } // Noncompliant {{Remove the unused private setter 'set_HProperty'.}}
-    public int IProperty { private get; set; } // Compliant
-    public int JProperty { get; private set; } // Compliant: both read and write
-    public int KProperty { private get; set; } // Compliant: both read and write
-    public int LProperty { get; private set; } // FN: private set is used in the constructor, not necessary
-    protected int MProperty { private get; set; } // Noncompliant {{Remove the unused private getter 'get_MProperty'.}}
+        builder.AddSnippet("""
 
-    public PropertyUsages()
-    {
-        LProperty = 42;
-    }
+            using System;
+            public class PropertyUsages
+            {
+                public int AProperty { private get; set; } // Noncompliant {{Remove the unused private getter 'get_AProperty'.}}
+                public int BProperty { get; private set; } // Noncompliant {{Remove the unused private setter 'set_BProperty'.}}
+                public int CProperty { internal get; set; } // Compliant
+                public int DProperty { get; internal set; } // Compliant
+                public int EProperty { protected get; set; } // Compliant
+                public int E2Property { get; protected set; } // Compliant
+                public int FProperty { get; private set; } // Compliant
+                public int GProperty { private get; set; } // Noncompliant {{Remove the unused private getter 'get_GProperty'.}}
+                public int HProperty { get; private set; } // Noncompliant {{Remove the unused private setter 'set_HProperty'.}}
+                public int IProperty { private get; set; } // Compliant
+                public int JProperty { get; private set; } // Compliant: both read and write
+                public int KProperty { private get; set; } // Compliant: both read and write
+                public int LProperty { get; private set; } // FN: private set is used in the constructor, not necessary
+                protected int MProperty { private get; set; } // Noncompliant {{Remove the unused private getter 'get_MProperty'.}}
 
-    public void Method()
-    {
-        FProperty = HProperty;
-        GProperty = IProperty;
+                public PropertyUsages()
+                {
+                    LProperty = 42;
+                }
 
-        JProperty = KProperty;
-        KProperty = JProperty;
-    }
+                public void Method()
+                {
+                    FProperty = HProperty;
+                    GProperty = IProperty;
 
-    public interface ISomeInterface
-    {
-        string Something { get; }
-        string SomethingElse { get; }
-    }
+                    JProperty = KProperty;
+                    KProperty = JProperty;
+                }
 
-    public class SomeClass : ISomeInterface
-    {
-        public string Something { get; private set; } // Compliant
-        public string SomethingElse { get; private set; } // Noncompliant
+                public interface ISomeInterface
+                {
+                    string Something { get; }
+                    string SomethingElse { get; }
+                }
 
-        public void Method(string str)
-        {
-            Something = str;
-        }
-    }
-}
-").Verify();
+                public class SomeClass : ISomeInterface
+                {
+                    public string Something { get; private set; } // Compliant
+                    public string SomethingElse { get; private set; } // Noncompliant
+
+                    public void Method(string str)
+                    {
+                        Something = str;
+                    }
+                }
+            }
+
+            """).Verify();
 }

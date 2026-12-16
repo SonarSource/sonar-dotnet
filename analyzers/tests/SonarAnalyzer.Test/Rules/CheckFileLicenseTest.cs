@@ -24,53 +24,64 @@ namespace SonarAnalyzer.Test.Rules
     public class CheckFileLicenseTest
     {
         private const string SingleLineHeader = "// Copyright (c) SonarSource. All Rights Reserved. Licensed under the LGPL License.  See License.txt in the project root for license information.";
-        private const string MultiLineHeader = @"/*
- * SonarQube, open source software quality management tool.
- * Copyright (C) 2008-2013 SonarSource
- * mailto:contact AT sonarsource DOT com
- *
- * SonarQube is free software; you can redistribute it and/or
- * modify it under the terms of the GNU Lesser General Public
- * License as published by the Free Software Foundation; either
- * version 3 of the License, or (at your option) any later version.
- *
- * SonarQube is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
- * Lesser General Public License for more details.
- *
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program; if not, write to the Free Software Foundation,
- * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
- */";
-        private const string MultiSingleLineCommentHeader = @"//-----
-// MyHeader
-//-----";
-        private const string HeaderForcingLineBreak = @"//---
+        private const string MultiLineHeader = """
+            /*
+             * SonarQube, open source software quality management tool.
+             * Copyright (C) 2008-2013 SonarSource
+             * mailto:contact AT sonarsource DOT com
+             *
+             * SonarQube is free software; you can redistribute it and/or
+             * modify it under the terms of the GNU Lesser General Public
+             * License as published by the Free Software Foundation; either
+             * version 3 of the License, or (at your option) any later version.
+             *
+             * SonarQube is distributed in the hope that it will be useful,
+             * but WITHOUT ANY WARRANTY; without even the implied warranty of
+             * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+             * Lesser General Public License for more details.
+             *
+             * You should have received a copy of the GNU Lesser General Public License
+             * along with this program; if not, write to the Free Software Foundation,
+             * Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+             */
+            """;
+
+        private const string MultiSingleLineCommentHeader = """
+            //-----
+            // MyHeader
+            //-----
+            """;
+
+        private const string HeaderForcingLineBreak = """
+            //---
 
 
-";
+
+            """;
         private const string SingleLineRegexHeader = @"// Copyright \(c\) \w*\. All Rights Reserved\. " +
             @"Licensed under the LGPL License\.  See License\.txt in the project root for license information\.";
-        private const string MultiLineRegexHeader = @"/\*
- \* SonarQube, open source software quality management tool\.
- \* Copyright \(C\) \d\d\d\d-\d\d\d\d SonarSource
- \* mailto:contact AT sonarsource DOT com
- \*
- \* SonarQube is free software; you can redistribute it and/or
- \* modify it under the terms of the GNU Lesser General Public
- \* License as published by the Free Software Foundation; either
- \* version 3 of the License, or \(at your option\) any later version\.
- \*
- \* SonarQube is distributed in the hope that it will be useful,
- \* but WITHOUT ANY WARRANTY; without even the implied warranty of
- \* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE\. See the GNU
- \* Lesser General Public License for more details\.
- \*
- \* You should have received a copy of the GNU Lesser General Public License
- \* along with this program; if not, write to the Free Software Foundation,
- \* Inc\., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA\.
- \*/";
+
+        private const string MultiLineRegexHeader = """
+            /\*
+             \* SonarQube, open source software quality management tool\.
+             \* Copyright \(C\) \d\d\d\d-\d\d\d\d SonarSource
+             \* mailto:contact AT sonarsource DOT com
+             \*
+             \* SonarQube is free software; you can redistribute it and/or
+             \* modify it under the terms of the GNU Lesser General Public
+             \* License as published by the Free Software Foundation; either
+             \* version 3 of the License, or \(at your option\) any later version\.
+             \*
+             \* SonarQube is distributed in the hope that it will be useful,
+             \* but WITHOUT ANY WARRANTY; without even the implied warranty of
+             \* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE\. See the GNU
+             \* Lesser General Public License for more details\.
+             \*
+             \* You should have received a copy of the GNU Lesser General Public License
+             \* along with this program; if not, write to the Free Software Foundation,
+             \* Inc\., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA\.
+             \*/
+            """;
         private const string MultiLineRegexWithNewLine = "//-{5}\r\n// MyHeader\r\n//-{5}";
         private const string MultiLineRegexWithDot = "//-{5}.+// MyHeader.+//-{5}";
         private const string FailingSingleLineRegexHeader = "[";
@@ -278,8 +289,10 @@ namespace SonarAnalyzer.Test.Rules
         public void CheckFileLicense_Compliant_VB() =>
             new VerifierBuilder().AddAnalyzer(() => new VB.CheckFileLicense
             {
-                HeaderFormat = @"Copyright \(c\) [0-9]+ All Rights Reserved
-",
+                HeaderFormat = """
+                    Copyright \(c\) [0-9]+ All Rights Reserved
+
+                    """,
                 IsRegularExpression = true
             })
                 .AddPaths("CheckFileLicense_Compliant.vb")

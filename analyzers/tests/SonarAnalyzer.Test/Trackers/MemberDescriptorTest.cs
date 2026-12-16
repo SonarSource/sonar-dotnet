@@ -31,20 +31,20 @@ public class MethodDescriptorTest
     [ClassInitialize]
     public static void ClassInit(TestContext context)
     {
-        const string code = @"
-namespace Test
-{
-    using System.Xml;
+        const string code = """
+            namespace Test
+            {
+                using System.Xml;
 
-    class Class1
-    {
-        public void DoStuff(XmlNode node)
-        {
-            node.CloneNode(true);
-        }
-    }
-}
-";
+                class Class1
+                {
+                    public void DoStuff(XmlNode node)
+                    {
+                        node.CloneNode(true);
+                    }
+                }
+            }
+            """;
         var snippet = new SnippetCompiler(code, MetadataReferenceFacade.SystemXml);
         xmlNodeCloneNodeInvocationContext = CreateContextForMethod("XmlNode.CloneNode", snippet);
     }
@@ -116,21 +116,21 @@ namespace Test
     [TestMethod]
     public void ExactMatchOnly_OverridesAreNotMatched_CS()
     {
-        const string code = @"
-namespace Test
-{
-  class Class1
-  {
-    public void DoStuff()
-    {
-        System.Console.WriteLine();
-        this.WriteLine();
-    }
+        const string code = """
+            namespace Test
+            {
+              class Class1
+              {
+                public void DoStuff()
+                {
+                    System.Console.WriteLine();
+                    this.WriteLine();
+                }
 
-    private void WriteLine() {}
-  }
-}
-";
+                private void WriteLine() {}
+              }
+            }
+            """;
         var snippet = new SnippetCompiler(code);
 
         CheckExactMatchOnly_OverridesAreNotMatched(snippet);
@@ -139,21 +139,21 @@ namespace Test
     [TestMethod]
     public void ExactMatchOnly_OverridesAreNotMatched_VB()
     {
-        const string code = @"
-Namespace Test
-    Class Class1
-        Public Sub DoStuff()
+        const string code = """
+            Namespace Test
+                Class Class1
+                    Public Sub DoStuff()
 
-            System.Console.WriteLine()
-            Me.WriteLine()
-        End Sub
+                        System.Console.WriteLine()
+                        Me.WriteLine()
+                    End Sub
 
-        Private Sub WriteLine()
-            ' empty
-        End Sub
-    End Class
-End Namespace
-";
+                    Private Sub WriteLine()
+                        ' empty
+                    End Sub
+                End Class
+            End Namespace
+            """;
         var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic);
 
         CheckExactMatchOnly_OverridesAreNotMatched(snippet);
@@ -162,21 +162,21 @@ End Namespace
     [TestMethod]
     public void ExactMatch_DoesNotMatchOverrides_CS()
     {
-        const string code = @"
-namespace Test
-{
-    using System.Xml;
+        const string code = """
+            namespace Test
+            {
+                using System.Xml;
 
-    class Class1
-    {
-        public void DoStuff(XmlNode node, XmlDocument doc)
-        {
-            node.WriteTo(null);
-            doc.WriteTo(null);
-        }
-    }
-}
-";
+                class Class1
+                {
+                    public void DoStuff(XmlNode node, XmlDocument doc)
+                    {
+                        node.WriteTo(null);
+                        doc.WriteTo(null);
+                    }
+                }
+            }
+            """;
         var snippet = new SnippetCompiler(code, MetadataReferenceFacade.SystemXml);
         CheckExactMatch_DoesNotMatchOverrides(snippet);
     }
@@ -184,17 +184,17 @@ namespace Test
     [TestMethod]
     public void ExactMatch_DoesNotMatchOverrides_VB()
     {
-        const string code = @"
-Imports System.Xml
-Namespace Test
-    Class Class1
-        Public Sub DoStuff(node As XmlNode, doc As XmlDocument)
-            node.WriteTo(Nothing)
-            doc.WriteTo(Nothing)
-        End Sub
-    End Class
-End Namespace
-";
+        const string code = """
+            Imports System.Xml
+            Namespace Test
+                Class Class1
+                    Public Sub DoStuff(node As XmlNode, doc As XmlDocument)
+                        node.WriteTo(Nothing)
+                        doc.WriteTo(Nothing)
+                    End Sub
+                End Class
+            End Namespace
+            """;
         var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic,
             MetadataReferenceFacade.SystemXml);
         CheckExactMatch_DoesNotMatchOverrides(snippet);
@@ -203,21 +203,21 @@ End Namespace
     [TestMethod]
     public void MatchesAny_AndCheckingOverrides_DoesMatchOverrides_CS()
     {
-        const string code = @"
-namespace Test
-{
-    using System.Xml;
+        const string code = """
+            namespace Test
+            {
+                using System.Xml;
 
-    class Class1
-    {
-        public void DoStuff(XmlNode node, XmlDocument doc)
-        {
-            node.WriteTo(null);
-            doc.WriteTo(null);
-        }
-    }
-}
-";
+                class Class1
+                {
+                    public void DoStuff(XmlNode node, XmlDocument doc)
+                    {
+                        node.WriteTo(null);
+                        doc.WriteTo(null);
+                    }
+                }
+            }
+            """;
         var snippet = new SnippetCompiler(code, MetadataReferenceFacade.SystemXml);
         CheckMatchesAny_AndCheckingOverrides_DoesMatchOverrides(snippet);
     }
@@ -239,17 +239,17 @@ namespace Test
     [TestMethod]
     public void MatchesAny_AndCheckingOverrides_DoesMatchOverrides_VB()
     {
-        const string code = @"
-Imports System.Xml
-Namespace Test
-    Class Class1
-        Public Sub DoStuff(node As XmlNode, doc As XmlDocument)
-            node.WriteTo(Nothing)
-            doc.WriteTo(Nothing)
-        End Sub
-    End Class
-End Namespace
-";
+        const string code = """
+            Imports System.Xml
+            Namespace Test
+                Class Class1
+                    Public Sub DoStuff(node As XmlNode, doc As XmlDocument)
+                        node.WriteTo(Nothing)
+                        doc.WriteTo(Nothing)
+                    End Sub
+                End Class
+            End Namespace
+            """;
         var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic, MetadataReferenceFacade.SystemXml);
         CheckMatchesAny_AndCheckingOverrides_DoesMatchOverrides(snippet);
     }
@@ -257,20 +257,20 @@ End Namespace
     [TestMethod]
     public void CheckMatch_InterfaceMethods_CS()
     {
-        const string code = @"
-namespace Test
-{
-    sealed class Class1 : System.IDisposable
-    {
-        public void Test()
-        {
-            this.Dispose();
-        }
+        const string code = """
+            namespace Test
+            {
+                sealed class Class1 : System.IDisposable
+                {
+                    public void Test()
+                    {
+                        this.Dispose();
+                    }
 
-        public void Dispose() { /* no-op */ }
-    }
-}
-";
+                    public void Dispose() { /* no-op */ }
+                }
+            }
+            """;
 
         var snippet = new SnippetCompiler(code);
         DoCheckMatch_InterfaceMethods(snippet);
@@ -279,21 +279,21 @@ namespace Test
     [TestMethod]
     public void CheckMatch_InterfaceMethods_VB()
     {
-        const string code = @"
-Namespace Test
-    NotInheritable Class Class1
-        Implements System.IDisposable
+        const string code = """
+            Namespace Test
+                NotInheritable Class Class1
+                    Implements System.IDisposable
 
-        Public Sub Test()
-            Dispose()
-        End Sub
+                    Public Sub Test()
+                        Dispose()
+                    End Sub
 
-        Public Sub Dispose() Implements System.IDisposable.Dispose
-            ' no-op
-        End Sub
-    End Class
-End Namespace
-";
+                    Public Sub Dispose() Implements System.IDisposable.Dispose
+                        ' no-op
+                    End Sub
+                End Class
+            End Namespace
+            """;
 
         var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic);
         DoCheckMatch_InterfaceMethods(snippet);
@@ -302,22 +302,22 @@ End Namespace
     [TestMethod]
     public void CheckMatch_InterfaceMethods_NameMatchButNotOverride_CS()
     {
-        const string code = @"
-namespace Test
-{
-    sealed class Class1 : System.IDisposable
-    {
-        public void Test()
-        {
-            Dispose(42);      // <-- FALSE POSITIVE: shouldn't match since not implementing IDisposable.Dispose
-        }
+        const string code = """
+            namespace Test
+            {
+                sealed class Class1 : System.IDisposable
+                {
+                    public void Test()
+                    {
+                        Dispose(42);      // <-- FALSE POSITIVE: shouldn't match since not implementing IDisposable.Dispose
+                    }
 
-        public void Dispose(int data) {  /* no-op */ }
+                    public void Dispose(int data) {  /* no-op */ }
 
-        void System.IDisposable.Dispose() { /* no-op */ }
-    }
-}
-";
+                    void System.IDisposable.Dispose() { /* no-op */ }
+                }
+            }
+            """;
         var snippet = new SnippetCompiler(code);
         DoCheckMatch_InterfaceMethods(snippet);
     }
@@ -325,25 +325,25 @@ namespace Test
     [TestMethod]
     public void CheckMatch_InterfaceMethods_NameMatchButNotOverride_VB()
     {
-        const string code = @"
-Namespace Test
-    NotInheritable Class Class1
-        Implements System.IDisposable
+        const string code = """
+            Namespace Test
+                NotInheritable Class Class1
+                    Implements System.IDisposable
 
-        Public Sub Test()
-            Dispose(42)     ' <-- FALSE POSITIVE: shouldn't match since not implementing IDisposable.Dispose
-        End Sub
+                    Public Sub Test()
+                        Dispose(42)     ' <-- FALSE POSITIVE: shouldn't match since not implementing IDisposable.Dispose
+                    End Sub
 
-        Public Sub Dispose(Data As Integer)
-            ' no-op
-        End Sub
+                    Public Sub Dispose(Data As Integer)
+                        ' no-op
+                    End Sub
 
-        Private Sub Dispose() Implements System.IDisposable.Dispose
-            ' no-op
-        End Sub
-    End Class
-End Namespace
-";
+                    Private Sub Dispose() Implements System.IDisposable.Dispose
+                        ' no-op
+                    End Sub
+                End Class
+            End Namespace
+            """;
 
         var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic);
         DoCheckMatch_InterfaceMethods(snippet);
@@ -352,21 +352,21 @@ End Namespace
     [TestMethod]
     public void CheckMatch_CaseInsensitivity()
     {
-        const string code = @"
-Namespace Test
-    NotInheritable Class Class1
-        Implements System.IDisposable
+        const string code = """
+            Namespace Test
+                NotInheritable Class Class1
+                    Implements System.IDisposable
 
-        Public Sub Test()
-            Dispose()
-        End Sub
+                    Public Sub Test()
+                        Dispose()
+                    End Sub
 
-        Public Sub Dispose() Implements System.IDisposable.Dispose
-            ' no-op
-        End Sub
-    End Class
-End Namespace
-";
+                    Public Sub Dispose() Implements System.IDisposable.Dispose
+                        ' no-op
+                    End Sub
+                End Class
+            End Namespace
+            """;
         var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic);
         var dispose = new MemberDescriptor(KnownType.System_IDisposable, "Dispose");
         var callToDispose = CreateContextForMethod("Class1.Dispose", snippet);

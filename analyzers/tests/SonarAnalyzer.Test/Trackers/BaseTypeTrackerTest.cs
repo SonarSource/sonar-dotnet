@@ -26,13 +26,15 @@ namespace SonarAnalyzer.Test.Trackers;
 [TestClass]
 public class BaseTypeTrackerTest
 {
-    private const string TestInputCS = @"
-public class Sample : System.Exception {}";
+    private const string TestInputCS = """
+        public class Sample : System.Exception {}
+        """;
 
-    private const string TestInputVB = @"
-Public Class Sample
-    Inherits System.Exception
-End Class";
+    private const string TestInputVB = """
+        Public Class Sample
+            Inherits System.Exception
+        End Class
+        """;
 
     [TestMethod]
     public void MatchSubclassesOf_CS()
