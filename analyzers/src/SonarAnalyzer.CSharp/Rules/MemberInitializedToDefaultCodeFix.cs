@@ -39,7 +39,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                x =>
                 {
                     var parent = initializer.Parent;
 

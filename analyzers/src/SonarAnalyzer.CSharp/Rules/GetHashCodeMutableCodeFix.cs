@@ -31,8 +31,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var diagnostic = context.Diagnostics.First();
 
             var identifiersToFix = diagnostic.AdditionalLocations
-                .Select(location => location.SourceSpan)
-                .Select(diagnosticSpan => root.FindNode(diagnosticSpan, getInnermostNodeForTie: true) as IdentifierNameSyntax)
+                .Select(x => x.SourceSpan)
+                .Select(x => root.FindNode(x, getInnermostNodeForTie: true) as IdentifierNameSyntax)
                 .WhereNotNull()
                 .ToList();
 
@@ -44,14 +44,14 @@ namespace SonarAnalyzer.CSharp.Rules
             var semanticModel = await context.Document
                 .GetSemanticModelAsync(context.Cancel)
                 .ConfigureAwait(false);
-            var allFieldDeclarationTasks = identifiersToFix.Select(identifier =>
-                GetFieldDeclarationSyntaxAsync(semanticModel, identifier, context.Cancel));
+            var allFieldDeclarationTasks = identifiersToFix.Select(x =>
+                GetFieldDeclarationSyntaxAsync(semanticModel, x, context.Cancel));
             var allFieldDeclarations = await Task.WhenAll(allFieldDeclarationTasks).ConfigureAwait(false);
             allFieldDeclarations = allFieldDeclarations.WhereNotNull().ToArray();
 
             context.RegisterCodeFix(
                 Title,
-                c => AddReadonlyToFieldDeclarationsAsync(context.Document, c, allFieldDeclarations),
+                x => AddReadonlyToFieldDeclarationsAsync(context.Document, x, allFieldDeclarations),
                 context.Diagnostics);
         }
 

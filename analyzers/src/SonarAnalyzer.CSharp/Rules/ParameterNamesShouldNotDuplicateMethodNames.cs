@@ -48,7 +48,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void CheckMethodParameters(SonarSyntaxNodeReportingContext context, SyntaxToken identifier, ParameterListSyntax parameterList)
         {
             var methodName = identifier.ToString();
-            foreach (var parameter in parameterList.Parameters.Select(p => p.Identifier))
+            foreach (var parameter in parameterList.Parameters.Select(x => x.Identifier))
             {
                 var parameterName = parameter.ToString();
                 if (string.Equals(parameterName, methodName, StringComparison.OrdinalIgnoreCase))

@@ -49,13 +49,13 @@ namespace SonarAnalyzer.CSharp.Rules
             // In this case we analyze only the first parameter (a new analysis will be triggered after fixing the names).
             var parametersToCheck = methodSymbol.Parameters
                 .Where(IsTrackedParameter)
-                .GroupBy(p => p.Name)
-                .ToDictionary(p => p.Key, p => new ParameterData(p.First(), methodAccessibility));
+                .GroupBy(x => x.Name)
+                .ToDictionary(x => x.Key, x => new ParameterData(x.First(), methodAccessibility));
 
             var parameterUsesInMethod = methodDeclaration
                 .DescendantNodes()
                 .OfType<IdentifierNameSyntax>()
-                .Where(id => parametersToCheck.Values.Any(p => p.MatchesIdentifier(id, semanticModel)));
+                .Where(x => parametersToCheck.Values.Any(p => p.MatchesIdentifier(x, semanticModel)));
 
             foreach (var identifierReference in parameterUsesInMethod)
             {
@@ -80,14 +80,14 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             return parametersToCheck.Values
-                .Select(p => p.GetRuleViolation())
+                .Select(x => x.GetRuleViolation())
                 .WhereNotNull()
                 .ToList();
         }
 
         private static bool IsNestedGeneric(ISymbol symbol) =>
             symbol is INamedTypeSymbol { IsGenericType: true } namedTypeSymbol
-            && namedTypeSymbol.TypeArguments.Any(argument => argument is INamedTypeSymbol { IsGenericType: true });
+            && namedTypeSymbol.TypeArguments.Any(x => x is INamedTypeSymbol { IsGenericType: true });
 
         private static bool IsTrackedParameter(IParameterSymbol parameterSymbol)
         {

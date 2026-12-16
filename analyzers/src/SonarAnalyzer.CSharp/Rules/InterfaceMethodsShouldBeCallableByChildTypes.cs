@@ -57,7 +57,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 return;
             }
 
-            var declaration = (TypeDeclarationSyntax)memberDeclaration.FirstAncestorOrSelf<SyntaxNode>(node => node is TypeDeclarationSyntax);
+            var declaration = (TypeDeclarationSyntax)memberDeclaration.FirstAncestorOrSelf<SyntaxNode>(x => x is TypeDeclarationSyntax);
             if (declaration == null
                 || declaration.Identifier.IsMissing
                 || !IsDeclarationTracked(declaration, analysisContext.Model))
@@ -67,7 +67,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var hasPublicEquivalentMethod = declaration.Members
                 .OfType<TMemberSyntax>()
-                .Any(member => areMembersEquivalent(member, memberDeclaration));
+                .Any(x => areMembersEquivalent(x, memberDeclaration));
             if (!hasPublicEquivalentMethod)
             {
                 var identifierName = getIdentifierName(memberDeclaration);

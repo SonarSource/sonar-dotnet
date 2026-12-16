@@ -58,7 +58,7 @@ namespace SonarAnalyzer.CSharp.Rules
             interfaceSymbol.TypeParameters.Any(x => x.HasAnyConstraint);
 
         private static bool IsBoundGeneric(INamedTypeSymbol interfaceSymbol) =>
-            interfaceSymbol.Interfaces.Any(i => i.TypeArguments.Any(a => a is INamedTypeSymbol { IsUnboundGenericType: false }));
+            interfaceSymbol.Interfaces.Any(x => x.TypeArguments.Any(a => a is INamedTypeSymbol { IsUnboundGenericType: false }));
 
         private static bool HasEnhancingAttribute(INamedTypeSymbol interfaceSymbol) =>
             IsImplementingInterface(interfaceSymbol) // Attributes on interfaces without base interfaces do not make sense.

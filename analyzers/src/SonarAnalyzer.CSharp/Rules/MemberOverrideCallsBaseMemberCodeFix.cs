@@ -35,7 +35,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                x =>
                 {
                     var newRoot = root.RemoveNode(member, SyntaxRemoveOptions.KeepNoTrivia);
                     return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

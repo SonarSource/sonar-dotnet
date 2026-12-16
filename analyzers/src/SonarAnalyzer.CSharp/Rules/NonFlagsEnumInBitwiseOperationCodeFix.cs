@@ -59,9 +59,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                async c =>
+                async x =>
                 {
-                    var enumDeclarationRoot = await currentSolution.GetDocument(documentId).GetSyntaxRootAsync(c).ConfigureAwait(false);
+                    var enumDeclarationRoot = await currentSolution.GetDocument(documentId).GetSyntaxRootAsync(x).ConfigureAwait(false);
 
                     var flagsAttributeName = flagsAttributeType.ToMinimalDisplayString(semanticModel, enumDeclaration.SpanStart);
                     flagsAttributeName = flagsAttributeName.Remove(flagsAttributeName.IndexOf("Attribute", System.StringComparison.Ordinal));

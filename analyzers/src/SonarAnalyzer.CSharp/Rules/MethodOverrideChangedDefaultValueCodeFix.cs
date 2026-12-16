@@ -79,7 +79,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void RegisterCodeFix(SonarCodeFixContext context, SyntaxNode root, ParameterSyntax parameter, ParameterSyntax newParameter, string codeFixTitle) =>
             context.RegisterCodeFix(
                 codeFixTitle,
-                c =>
+                x =>
                 {
                     var newRoot = root.ReplaceNode(
                         parameter,

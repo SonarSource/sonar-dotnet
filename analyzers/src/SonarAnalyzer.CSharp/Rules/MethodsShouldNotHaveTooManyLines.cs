@@ -64,7 +64,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override IEnumerable<SyntaxToken> GetMethodTokens(BaseMethodDeclarationSyntax baseMethodDeclaration) =>
             baseMethodDeclaration.ExpressionBody()?.Expression?.DescendantTokens()
-                ?? baseMethodDeclaration.Body?.Statements.Where(s => !IsStaticLocalFunction(s)).SelectMany(s => s.DescendantTokens())
+                ?? baseMethodDeclaration.Body?.Statements.Where(x => !IsStaticLocalFunction(x)).SelectMany(x => x.DescendantTokens())
                 ?? Enumerable.Empty<SyntaxToken>();
 
         protected override SyntaxToken? GetMethodIdentifierToken(BaseMethodDeclarationSyntax baseMethodDeclaration) =>
@@ -99,7 +99,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEnumerable<SyntaxToken> GetMethodTokens(LocalFunctionStatementSyntaxWrapper wrapper) =>
             wrapper.ExpressionBody?.Expression.DescendantTokens()
-            ?? wrapper.Body?.Statements.SelectMany(s => s.DescendantTokens())
+            ?? wrapper.Body?.Statements.SelectMany(x => x.DescendantTokens())
             ?? Enumerable.Empty<SyntaxToken>();
 
         private static long CountLines(LocalFunctionStatementSyntaxWrapper wrapper) =>

@@ -76,7 +76,7 @@ public abstract class MutableFieldsShouldNotBe : SonarDiagnosticAnalyzer
             TypeDeclarations.Of(TypeDeclarationKinds.ClassOrStructLike));
 
     private bool HasAllInvalidModifiers(FieldDeclarationSyntax fieldDeclaration) =>
-        fieldDeclaration.Modifiers.Count(m => InvalidModifiers.Contains(m.Kind())) == InvalidModifiers.Count;
+        fieldDeclaration.Modifiers.Count(x => InvalidModifiers.Contains(x.Kind())) == InvalidModifiers.Count;
 
     private static Dictionary<string, bool?> FieldAssignmentImmutability(TypeDeclarationSyntax typeDeclaration, IEnumerable<FieldDeclarationSyntax> fieldDeclarations, SemanticModel semanticModel)
     {

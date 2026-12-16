@@ -62,7 +62,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 return false;
             }
 
-            var groupLengthsLeftFromDot = split[0].Split(Underscore).Select(g => g.Length).ToArray();
+            var groupLengthsLeftFromDot = split[0].Split(Underscore).Select(x => x.Length).ToArray();
 
             if (HasIrregularGroupLengths(groupLengthsLeftFromDot))
             {
@@ -77,7 +77,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             // reverse, as for right from the dot, the last (instead of the first)
             // group length is allowed to be shorter than the group length.
-            var groupLengthsRightFromDot = split[1].Split(Underscore).Select(g => g.Length).Reverse().ToArray();
+            var groupLengthsRightFromDot = split[1].Split(Underscore).Select(x => x.Length).Reverse().ToArray();
 
             return HasIrregularGroupLengths(groupLengthsRightFromDot);
         }
@@ -133,7 +133,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 return true;
             }
 
-            return groupLengths.Skip(1).Any(l => l != groupLength);
+            return groupLengths.Skip(1).Any(x => x != groupLength);
         }
     }
 }

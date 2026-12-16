@@ -81,7 +81,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             descendants.OfType<InvocationExpressionSyntax>()
                 .Where(ParametersMatchContainingMethodDeclaration)
-                .Select(i => c.Model.GetSymbolInfo(i).Symbol)
+                .Select(x => c.Model.GetSymbolInfo(x).Symbol)
                 .OfType<IMethodSymbol>()
                 .Where(externalMethodSymbols.Contains)
                 .ToList()
@@ -96,7 +96,7 @@ namespace SonarAnalyzer.CSharp.Rules
             bool IsDeclaredParameterOrLiteral(ArgumentSyntax a) =>
                 a.Expression is LiteralExpressionSyntax
                 || (a.Expression is IdentifierNameSyntax i
-                    && methodDeclaration.ParameterList.Parameters.Any(p => p.Identifier.Text == i.Identifier.Text));
+                    && methodDeclaration.ParameterList.Parameters.Any(x => x.Identifier.Text == i.Identifier.Text));
         }
 
         private static ISet<IMethodSymbol> GetExternalMethods(IMethodSymbol methodSymbol) =>

@@ -31,7 +31,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                x =>
                 {
                     var newParameter = parameter.WithModifiers(
                         parameter.Modifiers.Add(

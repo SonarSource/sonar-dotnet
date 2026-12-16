@@ -60,7 +60,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var field = (EventFieldDeclarationSyntax)context.Node;
 
-            foreach (var eventDeclaration in field.Declaration.Variables.Where(v => v.Initializer != null))
+            foreach (var eventDeclaration in field.Declaration.Variables.Where(x => x.Initializer != null))
             {
                 if (!(context.Model.GetDeclaredSymbol(eventDeclaration) is IEventSymbol eventSymbol))
                 {
@@ -79,7 +79,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var field = (FieldDeclarationSyntax)context.Node;
 
-            foreach (var variableDeclarator in field.Declaration.Variables.Where(v => v.Initializer != null))
+            foreach (var variableDeclarator in field.Declaration.Variables.Where(x => x.Initializer != null))
             {
                 if (context.Model.GetDeclaredSymbol(variableDeclarator) is IFieldSymbol {IsConst: false} fieldSymbol
                     && IsDefaultValueInitializer(variableDeclarator.Initializer, fieldSymbol.Type))

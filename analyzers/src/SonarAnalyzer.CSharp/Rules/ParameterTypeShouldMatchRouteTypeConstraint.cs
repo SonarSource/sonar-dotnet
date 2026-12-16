@@ -82,7 +82,7 @@ public sealed class ParameterTypeShouldMatchRouteTypeConstraint : SonarDiagnosti
         return classSymbol
             .GetMembers()
             .Where(IsPropertyWithParameterAttributeInRoute)
-            .SelectMany(property => routeParams[property.Name].Select(routeParam => new { RouteParam = routeParam, Property = property }))
+            .SelectMany(x => routeParams[x.Name].Select(routeParam => new { RouteParam = routeParam, Property = x }))
             .Where(x => !IsTypeMatchRouteConstraint(x.Property.SymbolType, x.RouteParam.Constraint, compilation))
             .SelectMany(x => x.Property.DeclaringSyntaxReferences
                                 .Where(r => r.GetSyntax() is PropertyDeclarationSyntax)
@@ -125,7 +125,7 @@ public sealed class ParameterTypeShouldMatchRouteTypeConstraint : SonarDiagnosti
 
             var routeParams = route
                 .Split('/')
-                .Where(segment => segment.StartsWith("{") && segment.EndsWith("}"))
+                .Where(x => x.StartsWith("{") && x.EndsWith("}"))
                 .Select(x => new { Param = x, Parts = x.TrimStart('{').TrimEnd('}', '?').Split(':') })
                 .Where(x => x.Parts.Length == 1 || (x.Parts.Length == 2 && ConstraintMapping.ContainsKey(x.Parts[1])));
 

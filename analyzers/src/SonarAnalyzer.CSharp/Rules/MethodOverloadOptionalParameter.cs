@@ -74,16 +74,16 @@ namespace SonarAnalyzer.CSharp.Rules
             methodSymbol.ContainingType
                 .GetMembers(methodSymbol.Name)
                 .OfType<IMethodSymbol>()
-                .Where(m => m.TypeParameters.Length == methodSymbol.TypeParameters.Length)
-                .Where(m => m.Parameters.Length < methodSymbol.Parameters.Length)
-                .Where(m => !m.Parameters.Any(p => p.IsParams))
-                .Where(candidateHidingMethod => IsMethodHidingOriginal(candidateHidingMethod, methodSymbol))
-                .Where(candidateHidingMethod => methodSymbol.Parameters[candidateHidingMethod.Parameters.Length].IsOptional)
-                .Select(candidateHidingMethod => new ParameterHidingMethodInfo
+                .Where(x => x.TypeParameters.Length == methodSymbol.TypeParameters.Length)
+                .Where(x => x.Parameters.Length < methodSymbol.Parameters.Length)
+                .Where(x => !x.Parameters.Any(p => p.IsParams))
+                .Where(x => IsMethodHidingOriginal(x, methodSymbol))
+                .Where(x => methodSymbol.Parameters[x.Parameters.Length].IsOptional)
+                .Select(x => new ParameterHidingMethodInfo
                 {
-                    ParameterToReportOn = methodSymbol.Parameters[candidateHidingMethod.Parameters.Length],
+                    ParameterToReportOn = methodSymbol.Parameters[x.Parameters.Length],
                     HiddenMethod = methodSymbol,
-                    HidingMethod = candidateHidingMethod
+                    HidingMethod = x
                 })
                 .ToList();
 
@@ -115,7 +115,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool ShouldSkip(IMethodSymbol methodSymbol) =>
             methodSymbol.InterfaceMembers().Any()
             || methodSymbol.OverriddenMember is not null
-            || !methodSymbol.Parameters.Any(p => p.IsOptional);
+            || !methodSymbol.Parameters.Any(x => x.IsOptional);
 
         private sealed class ParameterHidingMethodInfo
         {

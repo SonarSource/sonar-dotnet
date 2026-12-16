@@ -85,8 +85,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 }
 
                 var reachableFromBlock = cfg.Blocks.Except([cfg.ExitBlock]).ToDictionary(
-                    b => b,
-                    b => b.AllSuccessorBlocks);
+                    x => x,
+                    x => x.AllSuccessorBlocks);
 
                 var alreadyProcessed = new HashSet<Block>();
 
@@ -103,7 +103,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     alreadyProcessed.Add(reachable.Key);
 
                     var reportOnOptions = reachable.Value.OfType<JumpBlock>()
-                        .Where(jb => jb.JumpNode is GotoStatementSyntax)
+                        .Where(x => x.JumpNode is GotoStatementSyntax)
                         .ToList();
 
                     if (!reportOnOptions.Any())
@@ -112,8 +112,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     // Calculate stable report location:
-                    var lastJumpLocation = reportOnOptions.Max(b => b.JumpNode.SpanStart);
-                    var reportOn = reportOnOptions.First(b => b.JumpNode.SpanStart == lastJumpLocation);
+                    var lastJumpLocation = reportOnOptions.Max(x => x.JumpNode.SpanStart);
+                    var reportOn = reportOnOptions.First(x => x.JumpNode.SpanStart == lastJumpLocation);
 
                     context.ReportIssue(Rule, reportOn.JumpNode, declarationType);
                 }

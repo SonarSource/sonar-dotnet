@@ -48,7 +48,7 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 context.RegisterCodeFix(
                     Title,
-                    c =>
+                    x =>
                     {
                         var newRoot = root.ReplaceNode(
                             literal,

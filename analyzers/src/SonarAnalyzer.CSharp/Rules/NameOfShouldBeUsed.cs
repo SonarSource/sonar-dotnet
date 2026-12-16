@@ -39,10 +39,10 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override IEnumerable<string> GetParameterNames(BaseMethodDeclarationSyntax method)
         {
-            var paramGroups = method.ParameterList?.Parameters.GroupBy(p => p.Identifier.ValueText);
-            return paramGroups == null || paramGroups.Any(g => g.Count() != 1)
+            var paramGroups = method.ParameterList?.Parameters.GroupBy(x => x.Identifier.ValueText);
+            return paramGroups == null || paramGroups.Any(x => x.Count() != 1)
                 ? Enumerable.Empty<string>()
-                : paramGroups.Select(g => g.First().Identifier.ValueText);
+                : paramGroups.Select(x => x.First().Identifier.ValueText);
         }
 
         protected override bool LeastLanguageVersionMatches(SonarSyntaxNodeReportingContext context) =>

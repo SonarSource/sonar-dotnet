@@ -95,7 +95,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             return syntaxNodes.Values
-                .Select(identifierReferences => identifierReferences.OrderBy(id => id.SpanStart).FirstOrDefault())
+                .Select(x => x.OrderBy(id => id.SpanStart).FirstOrDefault())
                 .WhereNotNull();
         }
 

@@ -141,7 +141,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     return;
                 }
 
-                if (!HasStatementsCount(destructorSyntax, 1) || !CallsVirtualDispose(destructorSyntax, argumentValue: a => IsLiteralArgument(a, SyntaxKind.FalseKeyword)))
+                if (!HasStatementsCount(destructorSyntax, 1) || !CallsVirtualDispose(destructorSyntax, argumentValue: x => IsLiteralArgument(x, SyntaxKind.FalseKeyword)))
                 {
                     AddSecondaryLocation(
                         destructorSyntax.Identifier.GetLocation(),
@@ -159,7 +159,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
                 var parameterName = disposeMethod.ParameterList.Parameters.Single().Identifier.Text;
 
-                if (!CallsVirtualDispose(disposeMethod, argumentValue: a => a is { Expression: IdentifierNameSyntax { Identifier.Text: { } text } } && text == parameterName))
+                if (!CallsVirtualDispose(disposeMethod, argumentValue: x => x is { Expression: IdentifierNameSyntax { Identifier.Text: { } text } } && text == parameterName))
                 {
                     AddSecondaryLocation(disposeMethod.Identifier.GetLocation(), $"Modify 'Dispose({parameterName})' so that it calls 'base.Dispose({parameterName})'.");
                 }
@@ -174,7 +174,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
                 if (disposeMethod.HasBodyOrExpressionBody && !isSealedClass)
                 {
-                    var missingVirtualDispose = !CallsVirtualDispose(disposeMethod, argumentValue: a => IsLiteralArgument(a, SyntaxKind.TrueKeyword));
+                    var missingVirtualDispose = !CallsVirtualDispose(disposeMethod, argumentValue: x => IsLiteralArgument(x, SyntaxKind.TrueKeyword));
                     var missingSuppressFinalize = !CallsSuppressFinalize(disposeMethod);
                     string remediation = null;
 
@@ -212,7 +212,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 if (disposeMethodSymbol.IsAbstract || disposeMethodSymbol.IsVirtual)
                 {
                     var modifier = disposeMethod.Modifiers
-                        .FirstOrDefault(m => m.IsAnyKind(NotAllowedDisposeModifiers));
+                        .FirstOrDefault(x => x.IsAnyKind(NotAllowedDisposeModifiers));
 
                     AddSecondaryLocation(modifier.GetLocation(), $"'{typeSymbol.Name}.Dispose()' should not be 'virtual' or 'abstract'.");
                 }
@@ -229,18 +229,18 @@ namespace SonarAnalyzer.CSharp.Rules
             private bool CallsSuppressFinalize(BaseMethodDeclarationSyntax methodDeclaration) =>
                 methodDeclaration.ContainsMethodInvocation(
                     semanticModel,
-                    method => method.Expression.NameIs(nameof(GC.SuppressFinalize))
-                                && method is { ArgumentList.Arguments: { Count: 1 } arguments }
-                                && arguments[0] is { Expression: ThisExpressionSyntax },
+                    x => x.Expression.NameIs(nameof(GC.SuppressFinalize))
+                            && x is { ArgumentList.Arguments: { Count: 1 } arguments }
+                            && arguments[0] is { Expression: ThisExpressionSyntax },
                     KnownMethods.IsGcSuppressFinalize);
 
             private bool CallsVirtualDispose(BaseMethodDeclarationSyntax methodDeclaration, Func<ArgumentSyntax, bool> argumentValue) =>
                 methodDeclaration.ContainsMethodInvocation(
                     semanticModel,
-                    method => method.Expression.NameIs(nameof(IDisposable.Dispose))
-                                && method is { ArgumentList.Arguments: { Count: 1 } arguments }
-                                && arguments[0] is var argument
-                                && argumentValue(argument),
+                    x => x.Expression.NameIs(nameof(IDisposable.Dispose))
+                            && x is { ArgumentList.Arguments: { Count: 1 } arguments }
+                            && arguments[0] is var argument
+                            && argumentValue(argument),
                     IsDisposeBool);
 
             private static bool IsDisposeBool(IMethodSymbol method) =>
@@ -248,7 +248,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 && (method.IsVirtual || method.IsAbstract || method.IsOverride)
                 && method.DeclaredAccessibility == Accessibility.Protected
                 && method.Parameters.Length == 1
-                && method.Parameters.Any(p => p.Type.Is(KnownType.System_Boolean));
+                && method.Parameters.Any(x => x.Type.Is(KnownType.System_Boolean));
 
             private static bool HasStatementsCount(BaseMethodDeclarationSyntax methodDeclaration, int expectedStatementsCount) =>
                 methodDeclaration.Body?.Statements.Count == expectedStatementsCount
@@ -268,10 +268,10 @@ namespace SonarAnalyzer.CSharp.Rules
 
             private static bool HasVirtualDisposeBool(ITypeSymbol typeSymbol) =>
                 typeSymbol.SelfAndBaseTypes
-                    .SelectMany(type => type.GetMembers())
+                    .SelectMany(x => x.GetMembers())
                     .OfType<IMethodSymbol>()
                     .Where(IsDisposeBool)
-                    .Any(symbol => !symbol.IsAbstract);
+                    .Any(x => !x.IsAbstract);
 
             private static bool IsLiteralArgument(ArgumentSyntax argument, SyntaxKind literalTokenKind) =>
                 argument is { Expression: LiteralExpressionSyntax { Token: var token } } && token.IsKind(literalTokenKind);

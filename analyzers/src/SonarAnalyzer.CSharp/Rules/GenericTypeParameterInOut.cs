@@ -71,9 +71,9 @@ namespace SonarAnalyzer.CSharp.Rules
             var parameterSymbols = declaration.ParameterList == null
                 ? ImmutableArray<IParameterSymbol>.Empty
                 : declaration.ParameterList.Parameters
-                    .Select(p => context.Model.GetDeclaredSymbol(p))
+                    .Select(x => context.Model.GetDeclaredSymbol(x))
                     .ToImmutableArray();
-            if (parameterSymbols.Any(parameter => parameter == null))
+            if (parameterSymbols.Any(x => x == null))
             {
                 return;
             }

@@ -32,7 +32,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var node = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
             if (NewRoot(root, diagnostic, node) is { } newRoot)
             {
-                context.RegisterCodeFix(Title, c => Task.FromResult(context.Document.WithSyntaxRoot(newRoot)), context.Diagnostics);
+                context.RegisterCodeFix(Title, x => Task.FromResult(context.Document.WithSyntaxRoot(newRoot)), context.Diagnostics);
             }
 
             return Task.CompletedTask;

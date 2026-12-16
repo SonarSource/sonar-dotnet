@@ -124,5 +124,5 @@ public sealed class LoggingArgumentsShouldBePassedCorrectly : SonarDiagnosticAna
     //              ^^^^^^^^^ valid
     //                                     ^^^^^^^^^ do not raise
     private static ImmutableArray<KnownType> Filter(IMethodSymbol methodSymbol, ImmutableArray<KnownType> knownTypes) =>
-        knownTypes.Where(knownType => !methodSymbol.ConstructedFrom.Parameters.Any(x => x.Type.DerivesFrom(knownType))).ToImmutableArray();
+        knownTypes.Where(x => !methodSymbol.ConstructedFrom.Parameters.Any(y => y.Type.DerivesFrom(x))).ToImmutableArray();
 }

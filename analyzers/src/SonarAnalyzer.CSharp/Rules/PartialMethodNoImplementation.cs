@@ -37,7 +37,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void CheckForCandidatePartialDeclaration(SonarSyntaxNodeReportingContext context)
         {
             var declaration = (MethodDeclarationSyntax)context.Node;
-            var partialKeyword = declaration.Modifiers.FirstOrDefault(m => m.IsKind(SyntaxKind.PartialKeyword));
+            var partialKeyword = declaration.Modifiers.FirstOrDefault(x => x.IsKind(SyntaxKind.PartialKeyword));
 
             if (partialKeyword != default
                 && !declaration.HasBodyOrExpressionBody
@@ -66,12 +66,12 @@ namespace SonarAnalyzer.CSharp.Rules
         // https://github.com/dotnet/roslyn/issues/48
         private static IEnumerable<MethodDeclarationSyntax> PartialMethodsWithoutAccessModifier(IMethodSymbol methodSymbol) =>
             methodSymbol.DeclaringSyntaxReferences
-                .Select(r => r.GetSyntax())
+                .Select(x => x.GetSyntax())
                 .OfType<MethodDeclarationSyntax>()
-                .Where(method => method.Modifiers.Any(SyntaxKind.PartialKeyword)
-                                 && !method.Modifiers.Any(HasAccessModifier)
-                                 && method.Body == null
-                                 && method.ExpressionBody == null);
+                .Where(x => x.Modifiers.Any(SyntaxKind.PartialKeyword)
+                            && !x.Modifiers.Any(HasAccessModifier)
+                            && x.Body == null
+                            && x.ExpressionBody == null);
 
         private static bool HasAccessModifier(SyntaxToken token) =>
             token.IsAnyKind(SyntaxKind.PublicKeyword, SyntaxKind.InternalKeyword, SyntaxKind.ProtectedKeyword, SyntaxKind.PrivateKeyword);
