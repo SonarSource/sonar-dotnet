@@ -49,7 +49,7 @@ public sealed class ConditionalStructureSameImplementation : ConditionalStructur
 
                 var statements = new[] { ifBlock.Statements }
                     .Concat(ifBlock.ElseIfBlocks.Select(elseIf => elseIf.Statements))
-                    .Concat(new[] { ifBlock.ElseBlock?.Statements ?? new SyntaxList<StatementSyntax>() })
+                    .Concat([ifBlock.ElseBlock?.Statements ?? new SyntaxList<StatementSyntax>()])
                     .Where(l => l.Any())
                     .ToList();
 

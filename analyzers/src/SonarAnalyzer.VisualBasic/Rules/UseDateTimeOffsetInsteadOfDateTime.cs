@@ -22,5 +22,5 @@ public sealed class UseDateTimeOffsetInsteadOfDateTime : UseDateTimeOffsetInstea
 {
     protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
 
-    protected override string[] ValidNames { get; } = new[] { "DateTime", "Date" };
+    protected override string[] ValidNames { get; } = ["DateTime", "Date"];
 }

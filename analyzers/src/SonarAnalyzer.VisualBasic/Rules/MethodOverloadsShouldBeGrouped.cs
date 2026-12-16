@@ -23,11 +23,11 @@ public sealed class MethodOverloadsShouldBeGrouped : MethodOverloadsShouldBeGrou
     protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
 
     protected override SyntaxKind[] SyntaxKinds { get; } =
-    {
+    [
         SyntaxKind.ClassBlock,
         SyntaxKind.InterfaceBlock,
         SyntaxKind.StructureBlock
-    };
+    ];
 
     protected override MemberInfo CreateMemberInfo(SonarSyntaxNodeReportingContext c, StatementSyntax member)
     {

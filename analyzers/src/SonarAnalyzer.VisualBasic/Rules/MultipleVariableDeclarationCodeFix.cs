@@ -32,7 +32,7 @@ public sealed class MultipleVariableDeclarationCodeFix : MultipleVariableDeclara
         {
             FieldDeclarationSyntax fieldDeclaration => CreateNewNodes(fieldDeclaration),
             LocalDeclarationStatementSyntax localDeclaration => CreateNewNodes(localDeclaration),
-            _ => new[] { declarator.Parent }
+            _ => [declarator.Parent]
         };
 
     private static IEnumerable<SyntaxNode> CreateNewNodes(FieldDeclarationSyntax declaration) =>
@@ -42,14 +42,14 @@ public sealed class MultipleVariableDeclarationCodeFix : MultipleVariableDeclara
         declaration.Declarators.SelectMany(x => GetConvertedDeclarators(x).Select(declarator => CreateLocalDeclarationStatementSyntax(declaration, declarator)));
 
     private static FieldDeclarationSyntax CreateFieldDeclarationSyntax(FieldDeclarationSyntax declaration, VariableDeclaratorSyntax declarator) =>
-        SyntaxFactory.FieldDeclaration(declaration.AttributeLists, declaration.Modifiers, SyntaxFactory.SeparatedList(new[] { declarator }));
+        SyntaxFactory.FieldDeclaration(declaration.AttributeLists, declaration.Modifiers, SyntaxFactory.SeparatedList([declarator]));
 
     private static LocalDeclarationStatementSyntax CreateLocalDeclarationStatementSyntax(LocalDeclarationStatementSyntax declaration, VariableDeclaratorSyntax declarator) =>
-        SyntaxFactory.LocalDeclarationStatement(declaration.Modifiers, SyntaxFactory.SeparatedList(new[] { declarator }));
+        SyntaxFactory.LocalDeclarationStatement(declaration.Modifiers, SyntaxFactory.SeparatedList([declarator]));
 
     private static IEnumerable<VariableDeclaratorSyntax> GetConvertedDeclarators(VariableDeclaratorSyntax declarator)
     {
-        var declarators = declarator.Names.Select(x => SyntaxFactory.VariableDeclarator(SyntaxFactory.SeparatedList(new[] { x }), declarator.AsClause, null)).ToList();
+        var declarators = declarator.Names.Select(x => SyntaxFactory.VariableDeclarator(SyntaxFactory.SeparatedList([x]), declarator.AsClause, null)).ToList();
         if (declarator.Initializer != null)
         {
             var last = declarators.Last();

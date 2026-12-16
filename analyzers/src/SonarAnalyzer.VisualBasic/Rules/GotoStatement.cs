@@ -22,7 +22,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
     {
         protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
 
-        protected override SyntaxKind[] GotoSyntaxKinds => new[] { SyntaxKind.GoToStatement };
+        protected override SyntaxKind[] GotoSyntaxKinds => [SyntaxKind.GoToStatement];
 
         protected override string GoToLabel => "GoTo";
     }

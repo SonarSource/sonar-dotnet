@@ -56,10 +56,10 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     newType = newType.WithTriviaFrom(simpleAsClause.Type);
 
                     var newVariableDeclarator = variableDeclarator
-                        .WithNames(SyntaxFactory.SeparatedList(new[]
-                        {
-                            SyntaxFactory.ModifiedIdentifier(name.Identifier, name.ArrayBounds).WithTriviaFrom(name)
-                        }))
+                        .WithNames(SyntaxFactory.SeparatedList(
+                            [
+                                SyntaxFactory.ModifiedIdentifier(name.Identifier, name.ArrayBounds).WithTriviaFrom(name)
+                            ]))
                         .WithAsClause(simpleAsClause.WithType(newType));
 
                     var newRoot = root.ReplaceNode(

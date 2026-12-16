@@ -28,15 +28,15 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override ReferenceInfo[] CreateDeclarationReferenceInfo(SyntaxNode node, SemanticModel model) =>
             node switch
             {
-                TypeStatementSyntax typeStatement => new[] { CreateDeclarationReferenceInfo(node, typeStatement.Identifier, model) },
-                MethodStatementSyntax methodStatement => new[] { CreateDeclarationReferenceInfo(node, methodStatement.Identifier, model) },
-                EventStatementSyntax eventStatement => new[] { CreateDeclarationReferenceInfo(node, eventStatement.Identifier, model) },
+                TypeStatementSyntax typeStatement => [CreateDeclarationReferenceInfo(node, typeStatement.Identifier, model)],
+                MethodStatementSyntax methodStatement => [CreateDeclarationReferenceInfo(node, methodStatement.Identifier, model)],
+                EventStatementSyntax eventStatement => [CreateDeclarationReferenceInfo(node, eventStatement.Identifier, model)],
                 FieldDeclarationSyntax fieldDeclaration => CreateDeclarationReferenceInfo(fieldDeclaration, model),
                 VariableDeclaratorSyntax variableDeclarator => CreateDeclarationReferenceInfo(variableDeclarator, model),
-                ParameterSyntax parameter => new[] { CreateDeclarationReferenceInfo(node, parameter.Identifier.Identifier, model) },
+                ParameterSyntax parameter => [CreateDeclarationReferenceInfo(node, parameter.Identifier.Identifier, model)],
                 LocalDeclarationStatementSyntax localDeclaration => CreateDeclarationReferenceInfo(localDeclaration, model),
-                PropertyStatementSyntax propertyStatement => new[] { CreateDeclarationReferenceInfo(node, propertyStatement.Identifier, model) },
-                TypeParameterSyntax typeParameter => new[] { CreateDeclarationReferenceInfo(node, typeParameter.Identifier, model) },
+                PropertyStatementSyntax propertyStatement => [CreateDeclarationReferenceInfo(node, propertyStatement.Identifier, model)],
+                TypeParameterSyntax typeParameter => [CreateDeclarationReferenceInfo(node, typeParameter.Identifier, model)],
                 _ => null
             };
 

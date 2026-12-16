@@ -22,21 +22,21 @@ public abstract class UseIFormatProviderForParsingDateAndTimeBase<TSyntaxKind> :
 {
     private const string DiagnosticId = "S6580";
 
-    private static readonly string[] ParseMethodNames = new[]
-    {
+    private static readonly string[] ParseMethodNames =
+    [
         nameof(DateTime.Parse),
         nameof(DateTime.ParseExact),
         nameof(DateTime.TryParse),
         nameof(DateTime.TryParseExact)
-    };
-    private static readonly KnownType[] TemporalTypes = new[]
-    {
+    ];
+    private static readonly KnownType[] TemporalTypes =
+    [
         KnownType.System_DateOnly,
         KnownType.System_DateTime,
         KnownType.System_DateTimeOffset,
         KnownType.System_TimeOnly,
         KnownType.System_TimeSpan
-    };
+    ];
 
     protected override string MessageFormat => "Use a format provider when parsing date and time.";
 

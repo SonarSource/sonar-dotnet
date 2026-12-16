@@ -47,9 +47,9 @@ public sealed class ExpressionComplexity : ExpressionComplexityBase<SyntaxKind>
                 or (int)SyntaxKind.OrExpression
                 or (int)SyntaxKind.OrElseExpression
                 or (int)SyntaxKind.ExclusiveOrExpression
-            } binary => new[] { binary.Left, binary.Right },
-            ParenthesizedExpressionSyntax parenthesized => new[] { parenthesized.Expression },
-            UnaryExpressionSyntax { RawKind: (int)SyntaxKind.NotExpression } unary => new[] { unary.Operand },
-            _ => Array.Empty<SyntaxNode>(),
+            } binary => [binary.Left, binary.Right],
+            ParenthesizedExpressionSyntax parenthesized => [parenthesized.Expression],
+            UnaryExpressionSyntax { RawKind: (int)SyntaxKind.NotExpression } unary => [unary.Operand],
+            _ => [],
         };
 }

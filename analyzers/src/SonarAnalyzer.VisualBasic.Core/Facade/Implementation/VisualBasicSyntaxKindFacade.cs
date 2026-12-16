@@ -21,19 +21,19 @@ internal sealed class VisualBasicSyntaxKindFacade : SyntaxKindFacadeBase<SyntaxK
 {
     public SyntaxKind Attribute => SyntaxKind.Attribute;
     public SyntaxKind AttributeArgument => SyntaxKind.SimpleArgument;
-    public SyntaxKind[] CastExpressions => new[] { SyntaxKind.CTypeExpression, SyntaxKind.DirectCastExpression };
+    public SyntaxKind[] CastExpressions => [SyntaxKind.CTypeExpression, SyntaxKind.DirectCastExpression];
     public SyntaxKind ClassDeclaration => SyntaxKind.ClassBlock;
-    public SyntaxKind[] ComparisonKinds => new[]
-    {
+    public SyntaxKind[] ComparisonKinds =>
+    [
         SyntaxKind.GreaterThanExpression,
         SyntaxKind.GreaterThanOrEqualExpression,
         SyntaxKind.LessThanExpression,
         SyntaxKind.LessThanOrEqualExpression,
         SyntaxKind.EqualsExpression,
         SyntaxKind.NotEqualsExpression,
-    };
+    ];
     public SyntaxKind ConstructorDeclaration => SyntaxKind.ConstructorBlock;
-    public SyntaxKind[] DefaultExpressions => new[] { SyntaxKind.NothingLiteralExpression };
+    public SyntaxKind[] DefaultExpressions => [SyntaxKind.NothingLiteralExpression];
     public SyntaxKind EndOfLineTrivia => SyntaxKind.EndOfLineTrivia;
     public SyntaxKind EnumDeclaration => SyntaxKind.EnumStatement;
     public SyntaxKind FieldDeclaration => SyntaxKind.FieldDeclaration;
@@ -44,8 +44,8 @@ internal sealed class VisualBasicSyntaxKindFacade : SyntaxKindFacadeBase<SyntaxK
     public SyntaxKind LeftShiftAssignmentStatement => SyntaxKind.LeftShiftAssignmentStatement;
     public SyntaxKind LeftShiftExpression => SyntaxKind.LeftShiftExpression;
     public SyntaxKind LocalDeclaration => SyntaxKind.LocalDeclarationStatement;
-    public SyntaxKind[] MethodDeclarations => new[] { SyntaxKind.FunctionStatement, SyntaxKind.SubStatement };
-    public SyntaxKind[] ObjectCreationExpressions => new[] { SyntaxKind.ObjectCreationExpression };
+    public SyntaxKind[] MethodDeclarations => [SyntaxKind.FunctionStatement, SyntaxKind.SubStatement];
+    public SyntaxKind[] ObjectCreationExpressions => [SyntaxKind.ObjectCreationExpression];
     public SyntaxKind Parameter => SyntaxKind.Parameter;
     public SyntaxKind ParameterList => SyntaxKind.ParameterList;
     public SyntaxKind RefKeyword => SyntaxKind.ByRefKeyword;
@@ -55,7 +55,7 @@ internal sealed class VisualBasicSyntaxKindFacade : SyntaxKindFacadeBase<SyntaxK
     public SyntaxKind SimpleAssignment => SyntaxKind.SimpleAssignmentStatement;
     public SyntaxKind SimpleCommentTrivia => SyntaxKind.CommentTrivia;
     public SyntaxKind SimpleMemberAccessExpression => SyntaxKind.SimpleMemberAccessExpression;
-    public SyntaxKind[] StringLiteralExpressions => new[] { SyntaxKind.StringLiteralExpression };
+    public SyntaxKind[] StringLiteralExpressions => [SyntaxKind.StringLiteralExpression];
     public SyntaxKind StructDeclaration => SyntaxKind.StructureBlock;
     public SyntaxKind SubtractExpression => SyntaxKind.SubtractExpression;
     public SyntaxKind VariableDeclarator => SyntaxKind.VariableDeclarator;

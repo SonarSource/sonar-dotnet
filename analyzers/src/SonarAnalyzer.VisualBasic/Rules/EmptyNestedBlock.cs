@@ -22,8 +22,8 @@ namespace SonarAnalyzer.VisualBasic.Rules
     {
         protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
 
-        protected override SyntaxKind[] SyntaxKinds { get; } = new[]
-        {
+        protected override SyntaxKind[] SyntaxKinds { get; } =
+        [
             SyntaxKind.SimpleDoLoopBlock,
             SyntaxKind.DoLoopUntilBlock,
             SyntaxKind.DoLoopWhileBlock,
@@ -39,7 +39,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             SyntaxKind.UsingBlock,
             SyntaxKind.WhileBlock,
             SyntaxKind.WithBlock
-        };
+        ];
 
         /**
          * Verify that the given block has no statements and no comments inside

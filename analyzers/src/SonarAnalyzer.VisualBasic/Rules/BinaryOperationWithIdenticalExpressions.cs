@@ -25,7 +25,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
 
         private static readonly SyntaxKind[] SyntaxKindsToCheckBinary =
-        {
+        [
             SyntaxKind.SubtractExpression,
             SyntaxKind.DivideExpression, SyntaxKind.ModuloExpression, SyntaxKind.IntegerDivideExpression,
             SyntaxKind.OrElseExpression, SyntaxKind.AndAlsoExpression,
@@ -33,14 +33,14 @@ namespace SonarAnalyzer.VisualBasic.Rules
             SyntaxKind.EqualsExpression, SyntaxKind.NotEqualsExpression,
             SyntaxKind.LessThanExpression, SyntaxKind.LessThanOrEqualExpression,
             SyntaxKind.GreaterThanExpression, SyntaxKind.GreaterThanOrEqualExpression
-        };
+        ];
 
         private static readonly SyntaxKind[] SyntaxKindsToCheckAssignment =
-        {
+        [
             SyntaxKind.SubtractAssignmentStatement,
             SyntaxKind.DivideAssignmentStatement,
             SyntaxKind.IntegerDivideAssignmentStatement
-        };
+        ];
 
         protected override void Initialize(SonarAnalysisContext context)
         {

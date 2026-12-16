@@ -23,10 +23,10 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
 
         protected override SyntaxKind[] SyntaxKinds { get; } =
-        {
+        [
             SyntaxKind.ClassBlock,
             SyntaxKind.InterfaceBlock,
-        };
+        ];
 
         protected override SyntaxToken GetKeyword(TypeBlockSyntax declaration) =>
             declaration.BlockStatement.DeclarationKeyword;

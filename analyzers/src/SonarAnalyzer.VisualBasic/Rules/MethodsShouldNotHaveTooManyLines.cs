@@ -29,12 +29,11 @@ namespace SonarAnalyzer.VisualBasic.Rules
             VisualBasicGeneratedCodeRecognizer.Instance;
 
         protected override SyntaxKind[] SyntaxKinds { get; } =
-            new[]
-            {
+            [
                 SyntaxKind.ConstructorBlock,
                 SyntaxKind.SubBlock,
                 SyntaxKind.FunctionBlock
-            };
+            ];
 
         protected override string MethodKeyword { get; } = "procedures";
 

@@ -22,7 +22,7 @@ namespace SonarAnalyzer.VisualBasic.Core.Trackers;
 public class VisualBasicBaseTypeTracker : BaseTypeTracker<SyntaxKind>
 {
     protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
-    protected override SyntaxKind[] TrackedSyntaxKinds { get; } = new[] { SyntaxKind.InheritsStatement, SyntaxKind.ImplementsStatement };
+    protected override SyntaxKind[] TrackedSyntaxKinds { get; } = [SyntaxKind.InheritsStatement, SyntaxKind.ImplementsStatement];
 
     protected override IEnumerable<SyntaxNode> GetBaseTypeNodes(SyntaxNode contextNode) =>
         // VB has separate Inherits and Implements keywords so the base types

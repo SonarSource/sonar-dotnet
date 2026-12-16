@@ -22,7 +22,7 @@ namespace SonarAnalyzer.VisualBasic.Core.Trackers;
 public class VisualBasicElementAccessTracker : ElementAccessTracker<SyntaxKind>
 {
     protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
-    protected override SyntaxKind[] TrackedSyntaxKinds { get; } = { SyntaxKind.InvocationExpression };
+    protected override SyntaxKind[] TrackedSyntaxKinds { get; } = [SyntaxKind.InvocationExpression];
 
     public override object AssignedValue(ElementAccessContext context) =>
         context.Node.Ancestors().FirstOrDefault(x => x.IsKind(SyntaxKind.SimpleAssignmentStatement)) is AssignmentStatementSyntax assignment

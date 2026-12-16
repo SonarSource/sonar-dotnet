@@ -23,11 +23,10 @@ public class VisualBasicPropertyAccessTracker : PropertyAccessTracker<SyntaxKind
 {
     protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
     protected override SyntaxKind[] TrackedSyntaxKinds { get; } =
-        new[]
-        {
+        [
             SyntaxKind.SimpleMemberAccessExpression,
             SyntaxKind.IdentifierName
-        };
+        ];
 
     public override object AssignedValue(PropertyAccessContext context) =>
         context.Node.Ancestors().FirstOrDefault(ancestor => ancestor.IsKind(SyntaxKind.SimpleAssignmentStatement)) is AssignmentStatementSyntax assignment

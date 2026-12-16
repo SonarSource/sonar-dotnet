@@ -58,7 +58,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 topLevelIf = (MultiLineIfBlockSyntax)elseSyntax.Parent;
                 return topLevelIf.ElseIfBlocks
                     .Select(elseif => elseif.Statements.Cast<SyntaxNode>())
-                    .Concat(new[] { topLevelIf.Statements.Cast<SyntaxNode>() });
+                    .Concat([topLevelIf.Statements.Cast<SyntaxNode>()]);
             }
 
             protected override Location GetLocation(MultiLineIfBlockSyntax topLevelIf)
@@ -83,7 +83,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 out SingleLineIfStatementSyntax topLevelIf)
             {
                 topLevelIf = (SingleLineIfStatementSyntax)elseSyntax.Parent;
-                return new[] { topLevelIf.Statements.Cast<SyntaxNode>() };
+                return [topLevelIf.Statements.Cast<SyntaxNode>()];
             }
 
             protected override IEnumerable<SyntaxNode> GetStatements(SingleLineElseClauseSyntax elseSyntax) =>

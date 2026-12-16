@@ -25,7 +25,7 @@ namespace SonarAnalyzer.Core.Rules
         private const string DiagnosticId = "S2302";
         // when the parameter name is inside a bigger string, we want to avoid common English words like "a", "then", "he", "of", "have" etc, to avoid false positives
         private const int MinStringLength = 5;
-        private readonly char[] separators = { ' ', '.', ',', ';', '!', '?' };
+        private readonly char[] separators = [' ', '.', ',', ';', '!', '?'];
 
         protected abstract string NameOf { get; }
         protected abstract IEnumerable<string> GetParameterNames(TMethodSyntax method); // Handle parameters with the same name (in the IDE it can happen)

@@ -21,7 +21,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
     public sealed class ParameterNameMatchesOriginal : ParameterNameMatchesOriginalBase<SyntaxKind, MethodBlockBaseSyntax>
     {
         protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
-        protected override SyntaxKind[] SyntaxKinds { get; } = new[] { SyntaxKind.SubBlock, SyntaxKind.FunctionBlock };
+        protected override SyntaxKind[] SyntaxKinds { get; } = [SyntaxKind.SubBlock, SyntaxKind.FunctionBlock];
 
         protected override IEnumerable<SyntaxToken> ParameterIdentifiers(MethodBlockBaseSyntax method) =>
             method.BlockStatement.ParameterList.Parameters.Select(x => x.Identifier.Identifier);

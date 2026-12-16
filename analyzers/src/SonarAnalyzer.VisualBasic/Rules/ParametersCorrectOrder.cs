@@ -20,11 +20,11 @@ namespace SonarAnalyzer.VisualBasic.Rules
     [DiagnosticAnalyzer(LanguageNames.VisualBasic)]
     public sealed class ParametersCorrectOrder : ParametersCorrectOrderBase<SyntaxKind>
     {
-        protected override SyntaxKind[] InvocationKinds => new[]
-        {
+        protected override SyntaxKind[] InvocationKinds =>
+        [
             SyntaxKind.ObjectCreationExpression,
             SyntaxKind.InvocationExpression
-        };
+        ];
 
         protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
 

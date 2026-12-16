@@ -23,11 +23,10 @@ public class VisualBasicFieldAccessTracker : FieldAccessTracker<SyntaxKind>
 {
     protected override ILanguageFacade<SyntaxKind> Language => VisualBasicFacade.Instance;
     protected override SyntaxKind[] TrackedSyntaxKinds { get; } =
-        new[]
-        {
+        [
             SyntaxKind.SimpleMemberAccessExpression,
             SyntaxKind.IdentifierName
-        };
+        ];
 
     public override Condition WhenRead() =>
         context => !((ExpressionSyntax)context.Node).IsLeftSideOfAssignment;

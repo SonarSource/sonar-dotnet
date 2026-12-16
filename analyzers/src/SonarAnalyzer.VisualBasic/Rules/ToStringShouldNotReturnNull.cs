@@ -26,7 +26,7 @@ public sealed class ToStringShouldNotReturnNull : ToStringShouldNotReturnNullBas
 
     protected override IEnumerable<SyntaxNode> Conditionals(SyntaxNode expression) =>
         expression is TernaryConditionalExpressionSyntax conditional
-            ? new SyntaxNode[] { conditional.WhenTrue, conditional.WhenFalse }
+            ? [conditional.WhenTrue, conditional.WhenFalse]
             : Array.Empty<SyntaxNode>();
 
     protected override bool IsLocalOrLambda(SyntaxNode node) =>
