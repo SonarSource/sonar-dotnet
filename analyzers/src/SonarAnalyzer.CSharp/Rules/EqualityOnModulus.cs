@@ -27,7 +27,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private const string LongCountName = nameof(Enumerable.LongCount);
         private const string LengthName = "Length"; // Represents Array.Length and String.Length
         private const string LongLengthName = nameof(Array.LongLength);
-        private const string ListCapacityName = nameof(List<object>.Capacity);
+        private const string ListCapacityName = nameof(List<>.Capacity);
 
         private static readonly string[] CollectionSizePropertyOrMethodNames = [CountName, LongCountName, LengthName, LongLengthName, ListCapacityName];
 

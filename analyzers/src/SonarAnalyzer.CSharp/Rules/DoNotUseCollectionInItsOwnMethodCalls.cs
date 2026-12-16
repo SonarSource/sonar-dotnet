@@ -32,19 +32,19 @@ public sealed class DoNotUseCollectionInItsOwnMethodCalls : SonarDiagnosticAnaly
     private static readonly ISet<string> TrackedMethodNames = new HashSet<string>
     {
         nameof(Enumerable.Except),
-        nameof(ISet<object>.ExceptWith),
+        nameof(ISet<>.ExceptWith),
         nameof(Enumerable.Intersect),
-        nameof(ISet<object>.IntersectWith),
-        nameof(ISet<object>.IsSubsetOf),
-        nameof(ISet<object>.IsSupersetOf),
-        nameof(ISet<object>.IsProperSubsetOf),
-        nameof(ISet<object>.IsProperSupersetOf),
-        nameof(ISet<object>.Overlaps),
+        nameof(ISet<>.IntersectWith),
+        nameof(ISet<>.IsSubsetOf),
+        nameof(ISet<>.IsSupersetOf),
+        nameof(ISet<>.IsProperSubsetOf),
+        nameof(ISet<>.IsProperSupersetOf),
+        nameof(ISet<>.Overlaps),
         nameof(Enumerable.SequenceEqual),
-        nameof(ISet<object>.SetEquals),
-        nameof(ISet<object>.SymmetricExceptWith),
+        nameof(ISet<>.SetEquals),
+        nameof(ISet<>.SymmetricExceptWith),
         nameof(Enumerable.Union),
-        nameof(ISet<object>.UnionWith)
+        nameof(ISet<>.UnionWith)
     };
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = ImmutableArray.Create(Rule);
@@ -85,21 +85,21 @@ public sealed class DoNotUseCollectionInItsOwnMethodCalls : SonarDiagnosticAnaly
     {
         if (methodSymbol.IsEnumerableIntersect()
             || methodSymbol.IsEnumerableUnion()
-            || IsAnySetMethod(methodSymbol, nameof(ISet<object>.UnionWith), nameof(ISet<object>.IntersectWith)))
+            || IsAnySetMethod(methodSymbol, nameof(ISet<>.UnionWith), nameof(ISet<>.IntersectWith)))
         {
             return AlwaysSameCollectionMessage;
         }
         else if (methodSymbol.IsEnumerableSequenceEqual()
-            || IsAnySetMethod(methodSymbol, nameof(ISet<object>.IsSubsetOf), nameof(ISet<object>.IsSupersetOf), nameof(ISet<object>.Overlaps), nameof(ISet<object>.SetEquals)))
+            || IsAnySetMethod(methodSymbol, nameof(ISet<>.IsSubsetOf), nameof(ISet<>.IsSupersetOf), nameof(ISet<>.Overlaps), nameof(ISet<>.SetEquals)))
         {
             return AlwaysTrueMessage;
         }
         else if (methodSymbol.IsEnumerableExcept()
-            || IsAnySetMethod(methodSymbol, nameof(ISet<object>.ExceptWith), nameof(ISet<object>.SymmetricExceptWith)))
+            || IsAnySetMethod(methodSymbol, nameof(ISet<>.ExceptWith), nameof(ISet<>.SymmetricExceptWith)))
         {
             return AlwaysEmptyCollectionMessage;
         }
-        else if (IsAnySetMethod(methodSymbol, nameof(ISet<object>.IsProperSubsetOf), nameof(ISet<object>.IsProperSupersetOf)))
+        else if (IsAnySetMethod(methodSymbol, nameof(ISet<>.IsProperSubsetOf), nameof(ISet<>.IsProperSupersetOf)))
         {
             return AlwaysFalseMessage;
         }
