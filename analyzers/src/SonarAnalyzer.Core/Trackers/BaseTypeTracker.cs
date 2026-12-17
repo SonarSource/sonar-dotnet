@@ -32,13 +32,13 @@ public abstract class BaseTypeTracker<TSyntaxKind> : SyntaxTrackerBase<TSyntaxKi
     internal Condition MatchSubclassesOf(params KnownType[] types)
     {
         var immutableTypes = types.ToImmutableArray();
-        return context =>
+        return x =>
         {
-            foreach (var baseTypeNode in context.AllBaseTypeNodes)
+            foreach (var baseTypeNode in x.AllBaseTypeNodes)
             {
-                if (context.Model.GetTypeInfo(baseTypeNode).Type.DerivesOrImplementsAny(immutableTypes))
+                if (x.Model.GetTypeInfo(baseTypeNode).Type.DerivesOrImplementsAny(immutableTypes))
                 {
-                    context.PrimaryLocation = baseTypeNode.GetLocation();
+                    x.PrimaryLocation = baseTypeNode.GetLocation();
                     return true; // assume there won't be more than one matching node
                 }
             }

@@ -69,12 +69,12 @@ namespace SonarAnalyzer.Core.Rules
 
         private static string GetErrorMessage(IReadOnlyCollection<AttributeData> attributes)
         {
-            var hasOptionalFieldAttribute = attributes.Any(attribute =>
-                attribute.AttributeClass.Is(KnownType.System_Runtime_Serialization_OptionalFieldAttribute));
-            var hasOnDeserializingAttribute = attributes.Any(attribute =>
-                attribute.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializingAttribute));
-            var hasOnDeserializedAttribute = attributes.Any(attribute =>
-                attribute.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializedAttribute));
+            var hasOptionalFieldAttribute = attributes.Any(x =>
+                x.AttributeClass.Is(KnownType.System_Runtime_Serialization_OptionalFieldAttribute));
+            var hasOnDeserializingAttribute = attributes.Any(x =>
+                x.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializingAttribute));
+            var hasOnDeserializedAttribute = attributes.Any(x =>
+                x.AttributeClass.Is(KnownType.System_Runtime_Serialization_OnDeserializedAttribute));
 
             if (!hasOptionalFieldAttribute || (hasOnDeserializingAttribute && hasOnDeserializedAttribute))
             {

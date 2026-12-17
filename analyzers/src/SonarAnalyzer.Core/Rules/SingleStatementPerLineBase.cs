@@ -59,8 +59,8 @@ namespace SonarAnalyzer.Core.Rules
         {
             var lineSpan = line.Span;
 
-            var min = statements.Min(st => lineSpan.Intersection(st.Span).Value.Start);
-            var max = statements.Max(st => lineSpan.Intersection(st.Span).Value.End);
+            var min = statements.Min(x => lineSpan.Intersection(x.Span).Value.Start);
+            var max = statements.Max(x => lineSpan.Intersection(x.Span).Value.End);
 
             return Location.Create(tree, TextSpan.FromBounds(min, max));
         }

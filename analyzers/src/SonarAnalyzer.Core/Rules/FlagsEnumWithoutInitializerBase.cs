@@ -45,14 +45,14 @@ namespace SonarAnalyzer.Core.Rules
         private bool AreAllRequiredMembersInitialized(SyntaxNode declaration)
         {
             var members = Language.Syntax.EnumMembers(declaration).Cast<TEnumMemberDeclarationSyntax>().ToList();
-            var firstNonInitialized = members.FirstOrDefault(m => !IsInitialized(m));
+            var firstNonInitialized = members.FirstOrDefault(x => !IsInitialized(x));
             if (firstNonInitialized == null)
             {
                 // All members initialized
                 return true;
             }
 
-            var firstInitialized = members.FirstOrDefault(m => IsInitialized(m));
+            var firstInitialized = members.FirstOrDefault(x => IsInitialized(x));
             if (firstInitialized == null)
             {
                 // No members initialized
@@ -66,7 +66,7 @@ namespace SonarAnalyzer.Core.Rules
                 // Have too many uninitialized in the beginning
                 return false;
             }
-            return members.Skip(firstInitializedIndex).All(m => IsInitialized(m));
+            return members.Skip(firstInitializedIndex).All(x => IsInitialized(x));
         }
     }
 }

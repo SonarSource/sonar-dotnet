@@ -52,6 +52,6 @@ namespace SonarAnalyzer.CSharp.Rules
         private IEnumerable<StatementSyntax> GetSubStatements(StatementSyntax statement) =>
             statement.DescendantNodesAndSelf()
                 .OfType<StatementSyntax>()
-                .Where(s => !(s is BlockSyntax));
+                .Where(x => !(x is BlockSyntax));
     }
 }

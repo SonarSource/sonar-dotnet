@@ -41,48 +41,48 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 Kind = SyntaxKind.IfStatement,
                 Value = "if",
-                Validator = node => ((IfStatementSyntax)node).Statement.IsKind(SyntaxKind.Block),
-                IssueReportLocation = node => ((IfStatementSyntax)node).IfKeyword.GetLocation()
+                Validator = x => ((IfStatementSyntax)x).Statement.IsKind(SyntaxKind.Block),
+                IssueReportLocation = x => ((IfStatementSyntax)x).IfKeyword.GetLocation()
             },
             new CheckedKind
             {
                 Kind = SyntaxKind.ElseClause,
                 Value = "else",
                 Validator =
-                    node =>
+                    x =>
                     {
-                        var statement = ((ElseClauseSyntax)node).Statement;
+                        var statement = ((ElseClauseSyntax)x).Statement;
                         return statement.IsKind(SyntaxKind.IfStatement) || statement.IsKind(SyntaxKind.Block);
                     },
-                IssueReportLocation = node => ((ElseClauseSyntax)node).ElseKeyword.GetLocation()
+                IssueReportLocation = x => ((ElseClauseSyntax)x).ElseKeyword.GetLocation()
             },
             new CheckedKind
             {
                 Kind = SyntaxKind.ForStatement,
                 Value = "for",
-                Validator = node => ((ForStatementSyntax)node).Statement.IsKind(SyntaxKind.Block),
-                IssueReportLocation = node => ((ForStatementSyntax)node).ForKeyword.GetLocation()
+                Validator = x => ((ForStatementSyntax)x).Statement.IsKind(SyntaxKind.Block),
+                IssueReportLocation = x => ((ForStatementSyntax)x).ForKeyword.GetLocation()
             },
             new CheckedKind
             {
                 Kind = SyntaxKind.ForEachStatement,
                 Value = "foreach",
-                Validator = node => ((ForEachStatementSyntax)node).Statement.IsKind(SyntaxKind.Block),
-                IssueReportLocation = node => ((ForEachStatementSyntax)node).ForEachKeyword.GetLocation()
+                Validator = x => ((ForEachStatementSyntax)x).Statement.IsKind(SyntaxKind.Block),
+                IssueReportLocation = x => ((ForEachStatementSyntax)x).ForEachKeyword.GetLocation()
             },
             new CheckedKind
             {
                 Kind = SyntaxKind.DoStatement,
                 Value = "do",
-                Validator = node => ((DoStatementSyntax)node).Statement.IsKind(SyntaxKind.Block),
-                IssueReportLocation = node => ((DoStatementSyntax)node).DoKeyword.GetLocation()
+                Validator = x => ((DoStatementSyntax)x).Statement.IsKind(SyntaxKind.Block),
+                IssueReportLocation = x => ((DoStatementSyntax)x).DoKeyword.GetLocation()
             },
             new CheckedKind
             {
                 Kind = SyntaxKind.WhileStatement,
                 Value = "while",
-                Validator = node => ((WhileStatementSyntax)node).Statement.IsKind(SyntaxKind.Block),
-                IssueReportLocation = node => ((WhileStatementSyntax)node).WhileKeyword.GetLocation()
+                Validator = x => ((WhileStatementSyntax)x).Statement.IsKind(SyntaxKind.Block),
+                IssueReportLocation = x => ((WhileStatementSyntax)x).WhileKeyword.GetLocation()
             });
 
         protected override void Initialize(SonarAnalysisContext context)
@@ -97,7 +97,7 @@ namespace SonarAnalyzer.CSharp.Rules
                         c.ReportIssue(rule, checkedKind.IssueReportLocation(c.Node), checkedKind.Value);
                     }
                 },
-                CheckedKinds.Select(e => e.Kind).ToArray());
+                CheckedKinds.Select(x => x.Kind).ToArray());
         }
     }
 }

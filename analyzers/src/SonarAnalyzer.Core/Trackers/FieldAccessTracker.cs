@@ -26,7 +26,7 @@ public abstract class FieldAccessTracker<TSyntaxKind> : SyntaxTrackerBase<TSynta
     protected abstract bool IsIdentifierWithinMemberAccess(SyntaxNode expression);
 
     public Condition MatchField(params MemberDescriptor[] fields) =>
-        context => MemberDescriptor.MatchesAny(context.FieldName, context.InvokedFieldSymbol, false, Language.NameComparison, fields);
+        x => MemberDescriptor.MatchesAny(x.FieldName, x.InvokedFieldSymbol, false, Language.NameComparison, fields);
 
     protected override FieldAccessContext CreateContext(SonarSyntaxNodeReportingContext context)
     {

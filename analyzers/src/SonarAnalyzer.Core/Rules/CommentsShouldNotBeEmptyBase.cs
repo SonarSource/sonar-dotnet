@@ -55,7 +55,7 @@ public abstract class CommentsShouldNotBeEmptyBase<TSyntaxKind> : SonarDiagnosti
             return;
         }
 
-        foreach (var partition in partitions.Where(trivia => trivia.Any() && trivia.All(x => string.IsNullOrWhiteSpace(GetCommentText(x)))))
+        foreach (var partition in partitions.Where(x => x.Any() && x.All(y => string.IsNullOrWhiteSpace(GetCommentText(y)))))
         {
             var location = partition.First().GetLocation();
             var secondary = partition.Skip(1).Select(x => x.GetLocation().ToSecondary(MessageFormat));

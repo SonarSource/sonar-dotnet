@@ -53,7 +53,7 @@ namespace SonarAnalyzer.Core.Rules
             string declarationType)
             where TSyntax : SyntaxNode
         {
-            CheckComplexity(context, t => t, location, declarationType);
+            CheckComplexity(context, x => x, location, declarationType);
         }
 
         protected abstract int GetComplexity(SyntaxNode node, SemanticModel semanticModel);

@@ -42,7 +42,7 @@ namespace SonarAnalyzer.Core.Rules
         protected sealed override CopyPasteTokenInfo CreateMessage(UtilityAnalyzerParameters parameters, SyntaxTree tree, SemanticModel model)
         {
             var cpdTokenInfo = new CopyPasteTokenInfo { FilePath = tree.FilePath };
-            foreach (var token in tree.GetRoot().DescendantTokens(n => !IsUsingDirective(n)))
+            foreach (var token in tree.GetRoot().DescendantTokens(x => !IsUsingDirective(x)))
             {
                 if (GetCpdValue(token) is var value && !string.IsNullOrWhiteSpace(value))
                 {

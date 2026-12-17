@@ -31,7 +31,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     var newRoot = root.ReplaceToken(token, SyntaxFactory.Token(SyntaxKind.None));
                     return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

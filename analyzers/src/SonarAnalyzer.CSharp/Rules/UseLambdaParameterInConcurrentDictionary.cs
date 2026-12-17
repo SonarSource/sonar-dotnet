@@ -52,7 +52,7 @@ public sealed class UseLambdaParameterInConcurrentDictionary : UseLambdaParamete
     }
 
     private bool IsContainingValidIdentifier(SyntaxNode node, string keyName) =>
-        node.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(p => p.GetName().Equals(keyName) && !IsContainedInNameOfInvocation(p));
+        node.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(x => x.GetName().Equals(keyName) && !IsContainedInNameOfInvocation(x));
 
     private bool IsContainedInNameOfInvocation(IdentifierNameSyntax identifier) =>
         identifier.Parent is ArgumentSyntax { Parent: ArgumentListSyntax { Parent: InvocationExpressionSyntax { Expression: IdentifierNameSyntax expression } } }

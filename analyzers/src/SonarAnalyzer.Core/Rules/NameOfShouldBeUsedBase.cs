@@ -80,7 +80,7 @@ namespace SonarAnalyzer.Core.Rules
                 .DescendantNodes()
                 .OfType<TThrowSyntax>()
                 .Where(x => !IsArgumentExceptionCallingNameOf(x, parameterNames))
-                .SelectMany(th => th.DescendantTokens())
+                .SelectMany(x => x.DescendantTokens())
                 .Where(IsStringLiteral);
 
             foreach (var stringTokenAndParam in GetStringTokenAndParamNamePairs(stringTokensInsideThrowExpressions, parameterNames))
@@ -111,7 +111,7 @@ namespace SonarAnalyzer.Core.Rules
                     else if (parameterName.Length > MinStringLength
                         // we are looking at the words inside the string, so there can be multiple parameters matching inside the token stop after the first one is found
                         && !result.ContainsKey(stringToken)
-                        && stringTokenText.Split(separators, StringSplitOptions.RemoveEmptyEntries).Any(word => word.Equals(parameterName, Language.NameComparison)))
+                        && stringTokenText.Split(separators, StringSplitOptions.RemoveEmptyEntries).Any(x => x.Equals(parameterName, Language.NameComparison)))
                     {
                         result.Add(stringToken, parameterName);
                     }

@@ -63,7 +63,7 @@ namespace SonarAnalyzer.Core.Rules
 
             bool ContainsRecursiveGenericSubstitution(IEnumerable<ITypeSymbol> types) =>
                 types.OfType<INamedTypeSymbol>()
-                    .Any(type => IsSameAsDeclaredType(type) || ContainsRecursiveGenericSubstitution(type.TypeArguments));
+                    .Any(x => IsSameAsDeclaredType(x) || ContainsRecursiveGenericSubstitution(x.TypeArguments));
 
             return ContainsRecursiveGenericSubstitution(typeSymbol.TypeArguments);
         }
@@ -83,7 +83,7 @@ namespace SonarAnalyzer.Core.Rules
 
             var baseTypes = GetBaseTypes(typeSymbol);
 
-            return baseTypes.Any(t => IsGenericType(t) && HasRecursiveGenericSubstitution(t, typeSymbol));
+            return baseTypes.Any(x => IsGenericType(x) && HasRecursiveGenericSubstitution(x, typeSymbol));
         }
     }
 }

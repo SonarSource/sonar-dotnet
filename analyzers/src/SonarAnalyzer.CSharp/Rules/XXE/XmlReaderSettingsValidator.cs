@@ -59,7 +59,7 @@ namespace SonarAnalyzer.CSharp.Rules.XXE
                 ?? Enumerable.Empty<AssignmentExpressionSyntax>();
 
             var propertyAssignments = GetAssignments(invocation.FirstAncestorOrSelf<MethodDeclarationSyntax>())
-                .Where(assignment => IsMemberAccessOnSymbol(assignment.Left, settings, semanticModel));
+                .Where(x => IsMemberAccessOnSymbol(x.Left, settings, semanticModel));
 
             foreach (var assignment in objectCreationAssignments.Union(propertyAssignments))
             {
@@ -106,7 +106,7 @@ namespace SonarAnalyzer.CSharp.Rules.XXE
                 .Union(symbol.LocationNodes(invocation))
                 .Where(x => x?.Kind() is SyntaxKind.ObjectCreationExpression or SyntaxKindEx.ImplicitObjectCreationExpression)
                 .Select(ObjectCreationFactory.Create)
-                .FirstOrDefault(objectCreation => IsXmlReaderSettingsCreationWithInitializer(objectCreation, semanticModel));
+                .FirstOrDefault(x => IsXmlReaderSettingsCreationWithInitializer(x, semanticModel));
 
         private static bool IsXmlReaderSettingsCreationWithInitializer(IObjectCreation objectCreation, SemanticModel semanticModel) =>
             objectCreation.Initializer != null && objectCreation.TypeSymbol(semanticModel).Is(KnownType.System_Xml_XmlReaderSettings);

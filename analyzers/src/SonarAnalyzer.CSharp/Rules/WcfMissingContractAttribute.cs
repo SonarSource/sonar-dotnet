@@ -77,7 +77,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool HasAnyMethodWithOperationContract(INamespaceOrTypeSymbol namedType) =>
             namedType.GetMembers()
                 .OfType<IMethodSymbol>()
-                .Any(m => m.HasAttribute(KnownType.System_ServiceModel_OperationContractAttribute));
+                .Any(x => x.HasAttribute(KnownType.System_ServiceModel_OperationContractAttribute));
 
         private static TypeDeclarationSyntax GetTypeDeclaration(SonarSymbolReportingContext context, ISymbol namedType) =>
             namedType.DeclaringSyntaxReferences

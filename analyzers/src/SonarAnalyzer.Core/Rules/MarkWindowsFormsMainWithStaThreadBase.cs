@@ -56,6 +56,6 @@ namespace SonarAnalyzer.Core.Rules
         }
 
         private static bool IsAssemblyReferencingWindowsForms(Compilation compilation) =>
-            compilation.ReferencedAssemblyNames.Any(r => r.IsStrongName && r.Name == "System.Windows.Forms");
+            compilation.ReferencedAssemblyNames.Any(x => x.IsStrongName && x.Name == "System.Windows.Forms");
     }
 }

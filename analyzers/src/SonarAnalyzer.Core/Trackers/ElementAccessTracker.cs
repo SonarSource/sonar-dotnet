@@ -26,12 +26,12 @@ public abstract class ElementAccessTracker<TSyntaxKind> : SyntaxTrackerBase<TSyn
     public abstract Condition MatchProperty(MemberDescriptor member);
 
     internal Condition ArgumentAtIndexIs(int index, params KnownType[] types) =>
-        context => context.InvokedPropertySymbol.Value is { } property
+        x => x.InvokedPropertySymbol.Value is { } property
             && property.Parameters.Length > index
             && property.Parameters[0].Type.DerivesOrImplements(types[index]);
 
     internal Condition MatchIndexerIn(params KnownType[] types) =>
-        context => context.InvokedPropertySymbol.Value is { } property
+        x => x.InvokedPropertySymbol.Value is { } property
             && property.ContainingType.DerivesOrImplementsAny(types.ToImmutableArray());
 
     protected override ElementAccessContext CreateContext(SonarSyntaxNodeReportingContext context) =>

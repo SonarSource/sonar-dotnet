@@ -44,7 +44,7 @@ namespace SonarAnalyzer.Core.Rules
             var tokens = tree.GetRoot().DescendantTokens();
             var identifierTokenKind = Language.SyntaxKind.IdentifierToken;  // Performance optimization
             var skipIdentifierTokens = tokens
-                .Where(token => Language.Syntax.IsKind(token, identifierTokenKind))
+                .Where(x => Language.Syntax.IsKind(x, identifierTokenKind))
                 .Skip(IdentifierTokenCountThreshold)
                 .Any();
 

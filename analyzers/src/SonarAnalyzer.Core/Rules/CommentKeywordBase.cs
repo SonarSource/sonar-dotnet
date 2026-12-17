@@ -71,11 +71,11 @@ namespace SonarAnalyzer.Core.Rules
             var text = comment.ToString();
 
             return AllIndexesOf(text, word)
-                .Where(i => IsWordAt(text, i, word.Length))
+                .Where(x => IsWordAt(text, x, word.Length))
                 .Select(
-                    i =>
+                    x =>
                     {
-                        var startLocation = comment.SpanStart + i;
+                        var startLocation = comment.SpanStart + x;
                         var location = Location.Create(tree, TextSpan.FromBounds(startLocation, startLocation + word.Length));
 
                         return location;

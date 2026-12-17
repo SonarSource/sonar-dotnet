@@ -28,9 +28,9 @@ namespace SonarAnalyzer.Core.Rules
             // but we do not want dependency on System.ComponentModel.Composition just for that.
             const int CreationPolicy_Shared = 1;
 
-            return data.ConstructorArguments.Any(arg =>
-                    arg.Type.Is(KnownType.System_ComponentModel_Composition_CreationPolicy) &&
-                    Equals(arg.Value, CreationPolicy_Shared));
+            return data.ConstructorArguments.Any(x =>
+                    x.Type.Is(KnownType.System_ComponentModel_Composition_CreationPolicy) &&
+                    Equals(x.Value, CreationPolicy_Shared));
         }
     }
 }

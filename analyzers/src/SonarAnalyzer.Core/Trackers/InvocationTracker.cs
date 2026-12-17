@@ -28,13 +28,13 @@ public abstract class InvocationTracker<TSyntaxKind> : SyntaxTrackerBase<TSyntax
     protected abstract SyntaxToken? ExpectedExpressionIdentifier(SyntaxNode expression);
 
     public Condition MatchMethod(params MemberDescriptor[] methods) =>
-        context => MemberDescriptor.MatchesAny(context.MethodName, context.MethodSymbol, true, Language.NameComparison, methods);
+        x => MemberDescriptor.MatchesAny(x.MethodName, x.MethodSymbol, true, Language.NameComparison, methods);
 
     public Condition MethodNameIs(string methodName) =>
-        context => context.MethodName == methodName;
+        x => x.MethodName == methodName;
 
     public Condition MethodIsStatic() =>
-        context => context.MethodSymbol.Value is { IsStatic: true };
+        x => x.MethodSymbol.Value is { IsStatic: true };
 
     public Condition MethodIsExtension() =>
         context => context.MethodSymbol.Value is { IsExtensionMethod: true };
@@ -51,8 +51,8 @@ public abstract class InvocationTracker<TSyntaxKind> : SyntaxTrackerBase<TSyntax
                     && method.ReturnType.DerivesFrom(returnType);
 
     internal Condition ArgumentIsBoolConstant(string parameterName, bool expectedValue) =>
-        context => ConstArgumentForParameter(context, parameterName) is bool boolValue
-                    && boolValue == expectedValue;
+        x => ConstArgumentForParameter(x, parameterName) is bool boolValue
+                && boolValue == expectedValue;
 
     internal Condition IsIHeadersDictionary() =>
         context => context.MethodSymbol.Value.ContainingType.TypeArguments is var typeArguments

@@ -37,7 +37,7 @@ public sealed class UnchangedLocalVariablesShouldBeConstCodeFix : SonarCodeFix
         {
             context.RegisterCodeFix(
                 Title,
-                c => ChangeDocument(context.Document, root, variable, oldNode, c),
+                x => ChangeDocument(context.Document, root, variable, oldNode, x),
                 context.Diagnostics);
         }
 

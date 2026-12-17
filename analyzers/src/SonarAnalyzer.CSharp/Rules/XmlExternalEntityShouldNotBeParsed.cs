@@ -157,9 +157,9 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 var xmlDocumentTracker = new CSharpObjectInitializationTracker(
                     // we do not expect any constant values for XmlResolver
-                    isAllowedConstantValue: constantValue => false,
+                    isAllowedConstantValue: x => false,
                     trackedTypes: XmlDocumentTrackedTypes,
-                    isTrackedPropertyName: propertyName => propertyName == "XmlResolver",
+                    isTrackedPropertyName: x => x == "XmlResolver",
                     isAllowedObject: (symbol, _, __) => IsAllowedObject(symbol)
                 );
 

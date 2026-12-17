@@ -26,13 +26,13 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected sealed override Task RegisterCodeFixesAsync(SyntaxNode root, SonarCodeFixContext context)
         {
-            var diagnostic = context.Diagnostics.First(diag => diag.Id == UnusedPrivateMember.S1144DiagnosticId);
+            var diagnostic = context.Diagnostics.First(x => x.Id == UnusedPrivateMember.S1144DiagnosticId);
             var diagnosticSpan = diagnostic.Location.SourceSpan;
             var syntax = root.FindNode(diagnosticSpan);
 
             context.RegisterCodeFix(
                 Title,
-                c =>
+                _ =>
                 {
                     var newRoot = root.RemoveNode(syntax, SyntaxRemoveOptions.KeepNoTrivia);
                     return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));

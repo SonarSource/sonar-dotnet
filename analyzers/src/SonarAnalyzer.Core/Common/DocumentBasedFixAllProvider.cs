@@ -67,11 +67,11 @@ public class DocumentBasedFixAllProvider : FixAllProvider
             case FixAllScope.Document:
                 return Task.FromResult(CodeAction.Create(
                     title,
-                    async ct => fixAllContext.Document.WithSyntaxRoot(
+                    async _ => fixAllContext.Document.WithSyntaxRoot(
                         await GetFixedDocumentAsync(fixAllContext, fixAllContext.Document).ConfigureAwait(false))));
 
             case FixAllScope.Project:
-                return Task.FromResult(CodeAction.Create(title, ct => GetFixedProjectAsync(fixAllContext, fixAllContext.Project)));
+                return Task.FromResult(CodeAction.Create(title, _ => GetFixedProjectAsync(fixAllContext, fixAllContext.Project)));
 
             case FixAllScope.Solution:
                 return Task.FromResult(CodeAction.Create(title, x => GetFixedSolutionAsync(fixAllContext)));
@@ -95,7 +95,7 @@ public class DocumentBasedFixAllProvider : FixAllProvider
     private static async Task<Solution> GetFixedProjectAsync(FixAllContext fixAllContext, Project project)
     {
         var solution = project.Solution;
-        var newDocuments = project.Documents.ToDictionary(d => d.Id, d => GetFixedDocumentAsync(fixAllContext, d));
+        var newDocuments = project.Documents.ToDictionary(x => x.Id, x => GetFixedDocumentAsync(fixAllContext, x));
         await Task.WhenAll(newDocuments.Values).ConfigureAwait(false);
         foreach (var newDoc in newDocuments)
         {
@@ -111,10 +111,10 @@ public class DocumentBasedFixAllProvider : FixAllProvider
         var diagnostics = await fixAllContext.GetDocumentDiagnosticsAsync(document).ConfigureAwait(false);
         var root = await document.GetSyntaxRootAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
         var elementDiagnosticPairs = diagnostics
-            .Select(d => new KeyValuePair<SyntaxNodeOrToken, Diagnostic>(GetReportedElement(d, root), d))
-            .Where(n => !n.Key.IsMissing)
-            .GroupBy(n => n.Key)
-            .ToDictionary(g => g.Key, g => g.First().Value);
+            .Select(x => new KeyValuePair<SyntaxNodeOrToken, Diagnostic>(GetReportedElement(x, root), x))
+            .Where(x => !x.Key.IsMissing)
+            .GroupBy(x => x.Key)
+            .ToDictionary(x => x.Key, x => x.First().Value);
         diagnostics = elementDiagnosticPairs.Values.ToImmutableArray(); // Continue with unique winners
 
         var diagnosticAnnotationPairs = new BidirectionalDictionary<Diagnostic, SyntaxAnnotation>();
@@ -156,7 +156,7 @@ public class DocumentBasedFixAllProvider : FixAllProvider
                 fixAllContext.CancellationToken);
             await fixAllContext.CodeFixProvider.RegisterCodeFixesAsync(context).ConfigureAwait(false);
 
-            var action = fixes.FirstOrDefault(fix => fix.EquivalenceKey == fixAllContext.CodeActionEquivalenceKey);
+            var action = fixes.FirstOrDefault(x => x.EquivalenceKey == fixAllContext.CodeActionEquivalenceKey);
             if (action != null)
             {
                 var operations = await action.GetOperationsAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
@@ -207,8 +207,8 @@ public class DocumentBasedFixAllProvider : FixAllProvider
         Dictionary<SyntaxNodeOrToken, Diagnostic> elementDiagnosticPairs,
         BidirectionalDictionary<Diagnostic, SyntaxAnnotation> diagnosticAnnotationPairs)
     {
-        var nodes = elementDiagnosticPairs.Keys.Where(k => k.IsNode).Select(k => k.AsNode());
-        var tokens = elementDiagnosticPairs.Keys.Where(k => k.IsToken).Select(k => k.AsToken());
+        var nodes = elementDiagnosticPairs.Keys.Where(x => x.IsNode).Select(x => x.AsNode());
+        var tokens = elementDiagnosticPairs.Keys.Where(x => x.IsToken).Select(x => x.AsToken());
 
         return root.ReplaceSyntax(
             nodes,

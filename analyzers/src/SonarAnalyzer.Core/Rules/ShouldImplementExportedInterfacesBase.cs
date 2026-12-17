@@ -79,10 +79,10 @@ namespace SonarAnalyzer.Core.Rules
         private static bool IsOfExportType(ITypeSymbol type, INamedTypeSymbol exportedType) =>
             type is INamedTypeSymbol namedType
             && namedType.SelfBaseTypesAndInterfaces
-                .Any(currentType =>
+                .Any(x =>
                          exportedType.IsUnboundGenericType
-                             ? currentType.OriginalDefinition.Equals(exportedType.ConstructedFrom)
-                             : currentType.Equals(exportedType));
+                             ? x.OriginalDefinition.Equals(exportedType.ConstructedFrom)
+                             : x.Equals(exportedType));
 
         private INamedTypeSymbol GetExportedTypeSymbol(SeparatedSyntaxList<TArgumentSyntax>? attributeArguments, SemanticModel semanticModel)
         {
