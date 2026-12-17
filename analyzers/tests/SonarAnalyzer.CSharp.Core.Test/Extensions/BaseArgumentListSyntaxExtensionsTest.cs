@@ -39,23 +39,21 @@ public class BaseArgumentListSyntaxExtensionsTest
     [TestMethod]
     public void GivenListWithNotNamedArguments_GetArgumentByName_ReturnsNull() =>
         SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(
-                new[]
-                {
+                [
                     CreateNotNamedArgument("p1"),
                     CreateNotNamedArgument("p2")
-                }))
+                ]))
             .GetArgumentByName("p1")
             .Should().BeNull();
 
     [TestMethod]
     public void GivenListWithMixedNotNamedAndNamedArguments_GetArgumentByName_ReturnsNull() =>
         SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(
-                new[]
-                {
-                    CreateNamedArgument("p1"),
-                    CreateNotNamedArgument("p2"),
-                    CreateNotNamedArgument("p3")
-                }))
+            [
+                CreateNamedArgument("p1"),
+                CreateNotNamedArgument("p2"),
+                CreateNotNamedArgument("p3")
+            ]))
             .GetArgumentByName("p1")
             .Should().Match(x =>  ((ArgumentSyntax)x).NameColon.Name.Identifier.Text == "p1");
 

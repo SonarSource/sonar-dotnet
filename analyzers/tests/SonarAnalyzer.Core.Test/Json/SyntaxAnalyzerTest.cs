@@ -130,7 +130,7 @@ public class SyntaxAnalyzerTest
 
         var a = root["a"];
         a.Kind.Should().Be(Kind.List);
-        a.Where(x => x.Kind == Kind.Value).Select(x => x.Value).Should().ContainInOrder(new[] { "aaa", "bbb", "ccc" });
+        a.Where(x => x.Kind == Kind.Value).Select(x => x.Value).Should().ContainInOrder(["aaa", "bbb", "ccc"]);
         var objectInList = a.Single(x => x.Kind == Kind.Object);
         objectInList.ContainsKey("x").Should().BeTrue();
         objectInList["x"].Value.Should().Be(true);

@@ -66,13 +66,12 @@ public class DeliveringDebugFeaturesInProductionTest
             .VerifyNoIssues();
 
     private static IEnumerable<MetadataReference> AdditionalReferencesForAspNetCore3AndLater =>
-        new[]
-        {
+        [
             AspNetCoreMetadataReference.MicrosoftAspNetCoreDiagnostics,
             AspNetCoreMetadataReference.MicrosoftAspNetCoreHostingAbstractions,
             AspNetCoreMetadataReference.MicrosoftAspNetCoreHttpAbstractions,
             AspNetCoreMetadataReference.MicrosoftExtensionsHostingAbstractions
-        };
+        ];
 
 #endif
 

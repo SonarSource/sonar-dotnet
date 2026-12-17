@@ -223,7 +223,7 @@ public class InvocationTrackerTest
                                                                              "MethodName",
                                                                              AnalyzerLanguage.CSharp,
                                                                              invocationsToSkip,
-                                                                             new[] { AspNetCoreMetadataReference.MicrosoftExtensionsPrimitives});
+                                                                             [AspNetCoreMetadataReference.MicrosoftExtensionsPrimitives]);
         var sut = new CSharpInvocationTracker();
         sut.IsIHeadersDictionary()(context).Should().Be(expectedValue);
     }

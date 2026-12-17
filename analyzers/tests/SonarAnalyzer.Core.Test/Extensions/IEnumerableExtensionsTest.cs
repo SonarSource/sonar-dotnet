@@ -150,7 +150,7 @@ public class IEnumerableExtensionsTest
         var instance = new object();
         Array.Empty<object>().WhereNotNull().Should().BeEmpty();
         new object[] { null, null, null }.WhereNotNull().Should().BeEmpty();
-        new object[] { 1, "a", instance }.WhereNotNull().Should().BeEquivalentTo(new object[] { 1, "a", instance });
+        new object[] { 1, "a", instance }.WhereNotNull().Should().BeEquivalentTo([1, "a", instance]);
         new object[] { 1, "a", null }.WhereNotNull().Should().BeEquivalentTo(new object[] { 1, "a" });
     }
 

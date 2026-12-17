@@ -134,7 +134,7 @@ public class TypeDeclarationSyntaxExtensionsTest
     public void PrimaryConstructor_NoPrimaryConstructor(LanguageVersion languageVersion)
     {
         var tree = CSharpSyntaxTree.ParseText("public class Test { }", new CSharpParseOptions(languageVersion));
-        var compilation = CSharpCompilation.Create(assemblyName: null, syntaxTrees: new[] { tree });
+        var compilation = CSharpCompilation.Create(assemblyName: null, syntaxTrees: [tree]);
         var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         typeDeclaration.PrimaryConstructor(compilation.GetSemanticModel(tree)).Should().BeNull();
     }
@@ -147,7 +147,7 @@ public class TypeDeclarationSyntaxExtensionsTest
     public void PrimaryConstructor_PrimaryConstructorRecord(LanguageVersion languageVersion)
     {
         var tree = CSharpSyntaxTree.ParseText("public record Test(int i) { }", new CSharpParseOptions(languageVersion));
-        var compilation = CSharpCompilation.Create(assemblyName: null, syntaxTrees: new[] { tree });
+        var compilation = CSharpCompilation.Create(assemblyName: null, syntaxTrees: [tree]);
         var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var methodSymbol = typeDeclaration.PrimaryConstructor(compilation.GetSemanticModel(tree));
         methodSymbol.Should().NotBeNull();

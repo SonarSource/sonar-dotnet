@@ -142,7 +142,7 @@ public class EquivalenceCheckerTest
         result = comparer.Equals(csMethods.Method1, csMethods.Method3);
         result.Should().BeFalse();
 
-        var hashSet = new HashSet<CS.BlockSyntax>(new[] { csMethods.Method1, csMethods.Method2, csMethods.Method3 }, comparer);
+        var hashSet = new HashSet<CS.BlockSyntax>([csMethods.Method1, csMethods.Method2, csMethods.Method3], comparer);
         hashSet.Should().HaveCount(2);
         hashSet.Should().Contain(csMethods.Method1);
         hashSet.Should().NotContain(csMethods.Method4);
@@ -159,7 +159,7 @@ public class EquivalenceCheckerTest
         result = comparer.Equals(csMethods.Method1.Statements, csMethods.Method3.Statements);
         result.Should().BeFalse();
 
-        var hashSet = new HashSet<SyntaxList<CS.StatementSyntax>>(new[] { csMethods.Method1.Statements, csMethods.Method2.Statements, csMethods.Method3.Statements }, comparer);
+        var hashSet = new HashSet<SyntaxList<CS.StatementSyntax>>([csMethods.Method1.Statements, csMethods.Method2.Statements, csMethods.Method3.Statements], comparer);
         hashSet.Should().HaveCount(2);
         hashSet.Should().Contain(csMethods.Method1.Statements);
         hashSet.Should().NotContain(csMethods.Method4.Statements);
@@ -196,7 +196,7 @@ public class EquivalenceCheckerTest
         result = comparer.Equals(vbMethods.Method1.First(), vbMethods.Method3.First());
         result.Should().BeFalse();
 
-        var hashSet = new HashSet<VB.StatementSyntax>(new[] { vbMethods.Method1.First(), vbMethods.Method2.First(), vbMethods.Method3.First() }, comparer);
+        var hashSet = new HashSet<VB.StatementSyntax>([vbMethods.Method1.First(), vbMethods.Method2.First(), vbMethods.Method3.First()], comparer);
         hashSet.Should().HaveCount(2);
         hashSet.Should().Contain(vbMethods.Method1.First());
         hashSet.Should().NotContain(vbMethods.Method4.First());
@@ -213,7 +213,7 @@ public class EquivalenceCheckerTest
         result = comparer.Equals(vbMethods.Method1, vbMethods.Method3);
         result.Should().BeFalse();
 
-        var hashSet = new HashSet<SyntaxList<VB.StatementSyntax>>(new[] { vbMethods.Method1, vbMethods.Method2, vbMethods.Method3 }, comparer);
+        var hashSet = new HashSet<SyntaxList<VB.StatementSyntax>>([vbMethods.Method1, vbMethods.Method2, vbMethods.Method3], comparer);
         hashSet.Should().HaveCount(2);
         hashSet.Should().Contain(vbMethods.Method1);
         hashSet.Should().NotContain(vbMethods.Method4);

@@ -36,7 +36,7 @@ public class FilesToAnalyzeProviderTest
         var sut = new FilesToAnalyzeProvider(FilesToAnalyzePath);
 
         var results = sut.FindFiles("Web.config", false);
-        results.Should().BeEquivalentTo(new[] { MixedSlashesWebConfigPath1, MixedSlashesWebConfigPath2 });
+        results.Should().BeEquivalentTo([MixedSlashesWebConfigPath1, MixedSlashesWebConfigPath2]);
     }
 
     [TestMethod]
@@ -47,7 +47,7 @@ public class FilesToAnalyzeProviderTest
         var sut = new FilesToAnalyzeProvider(FilesToAnalyzePath);
 
         var results = sut.FindFiles(fileNamePattern, false);
-        results.Should().BeEquivalentTo(new[] { MixedSlashesWebConfigPath1, MixedSlashesWebConfigPath2 });
+        results.Should().BeEquivalentTo([MixedSlashesWebConfigPath1, MixedSlashesWebConfigPath2]);
     }
 
     [TestMethod]
@@ -68,14 +68,13 @@ public class FilesToAnalyzeProviderTest
         var sut = new FilesToAnalyzeProvider(InvalidFilesToAnalyzePath);
 
         var results = sut.FindFiles(fileNamePattern, false);
-        results.Should().BeEquivalentTo(new[]
-        {
+        results.Should().BeEquivalentTo([
             MixedSlashesWebConfigPath2,
             @"C:\Projects\Controllers:web.config",
             @"C:web.config",
             @"C:\Projects<web.config",
             @"C:\Projects>\Controllers/web.config"
-        });
+        ]);
     }
 
     [TestMethod]
@@ -106,15 +105,14 @@ public class FilesToAnalyzeProviderTest
         var sut = new FilesToAnalyzeProvider(FilesToAnalyzePath);
 
         var results = sut.FindFiles(new Regex(".*"), false);
-        results.Should().BeEquivalentTo(new[]
-        {
+        results.Should().BeEquivalentTo([
             MixedSlashesWebConfigPath1,
             MixedSlashesWebConfigPath2,
             @"C:\Projects\DummyProj\Views\Global.asax",
             @"C:\Projects\DummyProj\Csharp\Controllers\HomeController.cs",
             @"C:\Projects\DummyProj\VisualBasic\Controllers\HomeController.vb",
             @"C:\Projects/DummyProj/Views\Web.confiGuration"
-        });
+        ]);
     }
 
     [TestMethod]

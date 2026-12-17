@@ -131,7 +131,7 @@ internal class CodeFixVerifier
 
         private string ActualCodeWithReplacedComments() =>
             ActualCode.ToUnixLineEndings()
-                .Split(new[] { TestConstants.UnixLineEnding }, StringSplitOptions.None)
+                .Split([TestConstants.UnixLineEnding], StringSplitOptions.None)
                 .Where(x => !IssueLocationCollector.RxPreciseLocation.IsMatch(x))
                 .Select(ReplaceNonCompliantComment)
                 .JoinStr(TestConstants.UnixLineEnding);

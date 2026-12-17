@@ -22,8 +22,9 @@ public class AssignmentExpressionSyntaxExtensionsTest
 {
     [TestMethod]
     public void MapAssignmentArguments_TupleElementsAreExtracted() =>
-        AssertMapAssignmentArguments("(var x, var y) = (1, 2);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(var x, var y) = (1, 2);",
+            [
                 new
                 {
                     Left = WithDesignation("x"),
@@ -34,23 +35,25 @@ public class AssignmentExpressionSyntaxExtensionsTest
                     Left = WithDesignation("y"),
                     Right = WithToken("2"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_SimpleAssignmentReturnsSingleElementArray() =>
-        AssertMapAssignmentArguments("int x; x = 1;", new[]
-            {
+        AssertMapAssignmentArguments(
+            "int x; x = 1;",
+            [
                 new
                 {
                     Left = WithIdentifier("x"),
                     Right = WithToken("1"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_NestedDeconstruction() =>
-        AssertMapAssignmentArguments("(var a, (var b, (var c, var d)), var e) = (1, (2, (3, 4)), 5);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(var a, (var b, (var c, var d)), var e) = (1, (2, (3, 4)), 5);",
+            [
                 new
                 {
                     Left = WithDesignation("a"),
@@ -76,34 +79,37 @@ public class AssignmentExpressionSyntaxExtensionsTest
                     Left = WithDesignation("e"),
                     Right = WithToken("5"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_RightSideNotATupleExpression() =>
-        AssertMapAssignmentArguments("(var x, var y) = M(); static (int, int) M() => (1, 2);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(var x, var y) = M(); static (int, int) M() => (1, 2);",
+            [
                 new
                 {
                     Left = WithDesignationArguments("x", "y"),
                     Right = new { Expression = WithIdentifier("M") },
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_LeftSideNotATupleExpression() =>
-        AssertMapAssignmentArguments("(int, int) tuple; tuple = (1, 2);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(int, int) tuple; tuple = (1, 2);",
+            [
                 new
                 {
                     Left = WithIdentifier("tuple"),
                     Right = WithTokenArguments("1", "2"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_SimpleDeconstructionAssignment() =>
-        AssertMapAssignmentArguments("var (x, y) =  (1, 2);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "var (x, y) =  (1, 2);",
+            [
                 new
                 {
                     Left = WithIdentifier("x"),
@@ -114,12 +120,13 @@ public class AssignmentExpressionSyntaxExtensionsTest
                     Left = WithIdentifier("y"),
                     Right = WithToken("2"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_NestedDeconstructionAssignment() =>
-        AssertMapAssignmentArguments("var (a, (b, c), d) =  (1, (2, 3), 4);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "var (a, (b, c), d) =  (1, (2, 3), 4);",
+            [
                 new
                 {
                     Left = WithIdentifier("a"),
@@ -140,12 +147,13 @@ public class AssignmentExpressionSyntaxExtensionsTest
                     Left = WithIdentifier("d"),
                     Right = WithToken("4"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_MisalignedDeconstructionAssignment() =>
-        AssertMapAssignmentArguments("var (a, (b, c, d)) =  (1, (2, 3), 4);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "var (a, (b, c, d)) =  (1, (2, 3), 4);",
+            [
                 new
                 {
                     Left = new
@@ -169,7 +177,7 @@ public class AssignmentExpressionSyntaxExtensionsTest
                         }
                     },
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_MisalignedDeconstructionAssignmentInNestedTuple() =>
@@ -201,46 +209,50 @@ public class AssignmentExpressionSyntaxExtensionsTest
 
     [TestMethod]
     public void MapAssignmentArguments_MixedAssignment() =>
-        AssertMapAssignmentArguments("int a; (a, var b) =  (1, 2);", new[]
-        {
-            new
-            {
-                Left = WithIdentifier("a"),
-                Right = WithToken("1"),
-            },
-            new
-            {
-                Left = WithDesignation("b"),
-                Right = WithToken("2"),
-            },
-        });
+        AssertMapAssignmentArguments(
+            "int a; (a, var b) =  (1, 2);",
+            [
+                new
+                {
+                    Left = WithIdentifier("a"),
+                    Right = WithToken("1"),
+                },
+                new
+                {
+                    Left = WithDesignation("b"),
+                    Right = WithToken("2"),
+                },
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_MisalignedLeft() =>
-        AssertMapAssignmentArguments("(var x, var y) = (1, 2, 3);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(var x, var y) = (1, 2, 3);",
+            [
                 new
                 {
                     Left = WithDesignationArguments("x", "y"),
                     Right = WithTokenArguments("1", "2", "3"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_MisalignedRight() =>
-        AssertMapAssignmentArguments("(var x, var y, var z) = (1, 2);", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(var x, var y, var z) = (1, 2);",
+            [
                 new
                 {
                     Left = WithDesignationArguments("x", "y", "z"),
                     Right = WithTokenArguments("1", "2"),
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_MisalignedNested1() =>
-        AssertMapAssignmentArguments("(var a, (var b, var c)) = (1, (2, 3, 4));", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(var a, (var b, var c)) = (1, (2, 3, 4));",
+            [
                 new
                 {
                     Left = new
@@ -260,12 +272,13 @@ public class AssignmentExpressionSyntaxExtensionsTest
                         }
                     },
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_MisalignedNested2() =>
-        AssertMapAssignmentArguments("(var a, (var b, var c), var d) = (1, (2, 3, 4));", new[]
-            {
+        AssertMapAssignmentArguments(
+            "(var a, (var b, var c), var d) = (1, (2, 3, 4));",
+            [
                 new
                 {
                     Left = new
@@ -286,7 +299,7 @@ public class AssignmentExpressionSyntaxExtensionsTest
                         }
                     },
                 },
-            });
+            ]);
 
     [TestMethod]
     public void MapAssignmentArguments_DifferentConventions() =>
