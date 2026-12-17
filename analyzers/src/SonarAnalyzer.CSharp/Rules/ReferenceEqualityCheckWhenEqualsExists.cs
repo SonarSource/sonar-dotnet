@@ -68,8 +68,8 @@ namespace SonarAnalyzer.CSharp.Rules
                                 return;
                             }
 
-                            if (MightOverrideEquals(typeLeft, allInterfacesWithImplementationsOverriddenEquals) ||
-                                MightOverrideEquals(typeRight, allInterfacesWithImplementationsOverriddenEquals))
+                            if (MightOverrideEquals(typeLeft, allInterfacesWithImplementationsOverriddenEquals)
+                                || MightOverrideEquals(typeRight, allInterfacesWithImplementationsOverriddenEquals))
                             {
                                 c.ReportIssue(Rule, binary.OperatorToken);
                             }
@@ -115,8 +115,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var currentMethod = method;
             while (currentMethod != null)
             {
-                if (currentMethod.Name == EqualsName &&
-                    currentMethod.IsInType(KnownType.System_Object))
+                if (currentMethod.Name == EqualsName
+                    && currentMethod.IsInType(KnownType.System_Object))
                 {
                     return true;
                 }

@@ -56,33 +56,33 @@ namespace SonarAnalyzer.CSharp.Rules
                 return; // We cannot specify the culture in an expression tree
             }
 
-            if (calledMethod.IsInType(KnownType.System_String) &&
-                CommonCultureSpecificMethodNames.Contains(calledMethod.Name) &&
-                !calledMethod.Parameters.Any(x => x.Type.IsAny(StringCultureSpecifierNames)))
+            if (calledMethod.IsInType(KnownType.System_String)
+                && CommonCultureSpecificMethodNames.Contains(calledMethod.Name)
+                && !calledMethod.Parameters.Any(x => x.Type.IsAny(StringCultureSpecifierNames)))
             {
                 context.ReportIssue(rule, memberAccess.Name, MessageDefineLocale);
                 return;
             }
 
-            if (calledMethod.IsInType(KnownType.System_String) &&
-                IndexLookupMethodNames.Contains(calledMethod.Name) &&
-                calledMethod.Parameters.Any(x => x.Type.SpecialType == SpecialType.System_String) &&
-                !calledMethod.Parameters.Any(x => x.Type.IsAny(StringCultureSpecifierNames)))
+            if (calledMethod.IsInType(KnownType.System_String)
+                && IndexLookupMethodNames.Contains(calledMethod.Name)
+                && calledMethod.Parameters.Any(x => x.Type.SpecialType == SpecialType.System_String)
+                && !calledMethod.Parameters.Any(x => x.Type.IsAny(StringCultureSpecifierNames)))
             {
                 context.ReportIssue(rule, memberAccess.Name, MessageDefineLocale);
                 return;
             }
 
-            if (IsMethodOnNonIntegralOrDateTime(calledMethod) &&
-                calledMethod.Name == ToStringMethodName &&
-                calledMethod.Parameters.Length == 0)
+            if (IsMethodOnNonIntegralOrDateTime(calledMethod)
+                && calledMethod.Name == ToStringMethodName
+                && calledMethod.Parameters.Length == 0)
             {
                 context.ReportIssue(rule, memberAccess.Name, MessageDefineLocale);
                 return;
             }
 
-            if (calledMethod.IsInType(KnownType.System_String) &&
-                calledMethod.Name == CompareToMethodName)
+            if (calledMethod.IsInType(KnownType.System_String)
+                && calledMethod.Name == CompareToMethodName)
             {
                 context.ReportIssue(rule, memberAccess.Name, MessageChangeCompareTo);
             }
@@ -90,8 +90,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsMethodOnNonIntegralOrDateTime(IMethodSymbol methodSymbol)
         {
-            return methodSymbol.IsInType(KnownType.NonIntegralNumbers) ||
-                methodSymbol.IsInType(KnownType.System_DateTime);
+            return methodSymbol.IsInType(KnownType.NonIntegralNumbers)
+                || methodSymbol.IsInType(KnownType.System_DateTime);
         }
 
         private static readonly ISet<string> CommonCultureSpecificMethodNames = new HashSet<string> { "ToLower", "ToUpper", "Compare" };

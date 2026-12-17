@@ -91,22 +91,22 @@ namespace SonarAnalyzer.CSharp.Rules
                         return;
                     }
 
-                    if (!TryGetExpressionTypeOfOwner(invocation, c.Model, out var subExpressionType) ||
-                        subExpressionType.IsValueType)
+                    if (!TryGetExpressionTypeOfOwner(invocation, c.Model, out var subExpressionType)
+                        || subExpressionType.IsValueType)
                     {
                         return;
                     }
 
                     var stringFormatArgument = invocation?.Parent as ArgumentSyntax;
-                    if (!(stringFormatArgument?.Parent?.Parent is InvocationExpressionSyntax stringFormatInvocation) ||
-                        !IsStringFormatCall(c.Model.GetSymbolInfo(stringFormatInvocation).Symbol as IMethodSymbol))
+                    if (!(stringFormatArgument?.Parent?.Parent is InvocationExpressionSyntax stringFormatInvocation)
+                        || !IsStringFormatCall(c.Model.GetSymbolInfo(stringFormatInvocation).Symbol as IMethodSymbol))
                     {
                         return;
                     }
 
                     var parameterLookup = new CSharpMethodParameterLookup(stringFormatInvocation, c.Model);
-                    if (parameterLookup.TryGetSymbol(stringFormatArgument, out var argParameter) &&
-                        argParameter.Name.StartsWith("arg", StringComparison.Ordinal))
+                    if (parameterLookup.TryGetSymbol(stringFormatArgument, out var argParameter)
+                        && argParameter.Name.StartsWith("arg", StringComparison.Ordinal))
                     {
                         c.ReportIssue(rule, location, MessageCompiler);
                     }
@@ -133,8 +133,8 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void CheckExpressionForRemovableToStringCall(SonarSyntaxNodeReportingContext context,
             ExpressionSyntax expressionWithToStringCall, ExpressionSyntax otherOperandOfAddition, int checkedSideIndex)
         {
-            if (!IsArgumentlessToStringCallNotOnBaseExpression(expressionWithToStringCall, context.Model, out var location, out var methodSymbol) ||
-                methodSymbol.IsInType(KnownType.System_String))
+            if (!IsArgumentlessToStringCallNotOnBaseExpression(expressionWithToStringCall, context.Model, out var location, out var methodSymbol)
+                || methodSymbol.IsInType(KnownType.System_String))
             {
                 return;
             }
@@ -145,8 +145,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 return;
             }
 
-            if (!TryGetExpressionTypeOfOwner((InvocationExpressionSyntax)expressionWithToStringCall, context.Model, out var subExpressionType) ||
-                subExpressionType.IsValueType)
+            if (!TryGetExpressionTypeOfOwner((InvocationExpressionSyntax)expressionWithToStringCall, context.Model, out var subExpressionType)
+                || subExpressionType.IsValueType)
             {
                 return;
             }
@@ -178,25 +178,25 @@ namespace SonarAnalyzer.CSharp.Rules
             return subExpressionType.GetMembers(additionOperatorName)
                 .OfType<IMethodSymbol>()
                 .Where(x =>
-                    x.MethodKind == MethodKind.BuiltinOperator ||
-                    x.MethodKind == MethodKind.UserDefinedOperator)
+                    x.MethodKind == MethodKind.BuiltinOperator
+                    || x.MethodKind == MethodKind.UserDefinedOperator)
                 .Any(x =>
-                    x.Parameters.Length == 2 &&
-                    x.Parameters[stringParameterIndex].IsType(KnownType.System_String));
+                    x.Parameters.Length == 2
+                    && x.Parameters[stringParameterIndex].IsType(KnownType.System_String));
         }
 
         private static bool IsStringFormatCall(IMethodSymbol stringFormatSymbol)
         {
-            return stringFormatSymbol != null &&
-                stringFormatSymbol.Name == "Format" &&
-                (stringFormatSymbol.ContainingType == null || stringFormatSymbol.IsInType(KnownType.System_String));
+            return stringFormatSymbol != null
+                && stringFormatSymbol.Name == "Format"
+                && (stringFormatSymbol.ContainingType == null || stringFormatSymbol.IsInType(KnownType.System_String));
         }
 
         private static bool IsOperationAddOnString(IMethodSymbol operation)
         {
-            return operation != null &&
-                operation.Name == additionOperatorName &&
-                operation.IsInType(KnownType.System_String);
+            return operation != null
+                && operation.Name == additionOperatorName
+                && operation.IsInType(KnownType.System_String);
         }
 
         private static bool IsArgumentlessToStringCallNotOnBaseExpression(ExpressionSyntax expression, SemanticModel semanticModel,
@@ -204,14 +204,14 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             location = null;
             methodSymbol = null;
-            if (!(expression is InvocationExpressionSyntax invocation) ||
-                invocation.ArgumentList.CloseParenToken.IsMissing)
+            if (!(expression is InvocationExpressionSyntax invocation)
+                || invocation.ArgumentList.CloseParenToken.IsMissing)
             {
                 return false;
             }
 
-            if (!(invocation.Expression is MemberAccessExpressionSyntax memberAccess) ||
-                memberAccess.Expression is BaseExpressionSyntax)
+            if (!(invocation.Expression is MemberAccessExpressionSyntax memberAccess)
+                || memberAccess.Expression is BaseExpressionSyntax)
             {
                 return false;
             }
@@ -228,9 +228,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsParameterlessToString(IMethodSymbol methodSymbol)
         {
-            return methodSymbol != null &&
-                methodSymbol.Name == "ToString" &&
-                !methodSymbol.Parameters.Any();
+            return methodSymbol != null
+                && methodSymbol.Name == "ToString"
+                && !methodSymbol.Parameters.Any();
         }
     }
 }

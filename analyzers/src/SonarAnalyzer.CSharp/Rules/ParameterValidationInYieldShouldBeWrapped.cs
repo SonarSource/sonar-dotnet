@@ -38,8 +38,8 @@ public sealed class ParameterValidationInYieldShouldBeWrapped : SonarDiagnosticA
                 var walker = new ParameterValidationInYieldWalker(c.Model);
                 walker.SafeVisit(methodDeclaration);
 
-                if (walker.HasYieldStatement &&
-                    walker.ArgumentExceptionLocations.Any())
+                if (walker.HasYieldStatement
+                    && walker.ArgumentExceptionLocations.Any())
                 {
                     c.ReportIssue(Rule, methodDeclaration.Identifier, walker.ArgumentExceptionLocations);
                 }

@@ -44,12 +44,12 @@ namespace SonarAnalyzer.CSharp.Rules
                 }
 
                 bool SameCatches(IReadOnlyCollection<CatchClauseSyntax> other) =>
-                    tryStatement.Catches.Count == other.Count &&
-                    tryStatement.Catches.All(x => other.Any(o => o.IsEquivalentTo(x)));
+                    tryStatement.Catches.Count == other.Count
+                    && tryStatement.Catches.All(x => other.Any(o => o.IsEquivalentTo(x)));
 
                 bool SameFinally(TryStatementSyntax other) =>
-                    tryStatement.Finally == null && other.Finally == null ||
-                    tryStatement.Finally != null && other.Finally != null && tryStatement.Finally.IsEquivalentTo(other.Finally);
+                    (tryStatement.Finally == null && other.Finally == null)
+                    || (tryStatement.Finally != null && other.Finally != null && tryStatement.Finally.IsEquivalentTo(other.Finally));
 
             },
             SyntaxKind.TryStatement);

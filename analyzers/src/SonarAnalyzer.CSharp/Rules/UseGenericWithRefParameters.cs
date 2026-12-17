@@ -34,8 +34,8 @@ public sealed class UseGenericWithRefParameters : SonarDiagnosticAnalyzer
                 var methodDeclaration = (MethodDeclarationSyntax)c.Node;
                 var methodSymbol = c.Model.GetDeclaredSymbol(methodDeclaration);
 
-                if (methodSymbol is null ||
-                    methodDeclaration.Identifier.IsMissing)
+                if (methodSymbol is null
+                    || methodDeclaration.Identifier.IsMissing)
                 {
                     return;
                 }
@@ -54,6 +54,6 @@ public sealed class UseGenericWithRefParameters : SonarDiagnosticAnalyzer
             SyntaxKind.MethodDeclaration);
 
     private static bool IsRefObject(IParameterSymbol parameter) =>
-        parameter.RefKind == RefKind.Ref &&
-        parameter.Type.Is(KnownType.System_Object);
+        parameter.RefKind == RefKind.Ref
+        && parameter.Type.Is(KnownType.System_Object);
 }

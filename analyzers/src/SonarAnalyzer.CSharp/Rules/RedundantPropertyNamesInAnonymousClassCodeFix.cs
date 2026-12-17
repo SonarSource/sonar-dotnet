@@ -61,8 +61,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var member = (AnonymousObjectMemberDeclaratorSyntax)item.AsNode();
-            if (member.Expression is IdentifierNameSyntax identifier &&
-                identifier.Identifier.ValueText == member.NameEquals.Name.Identifier.ValueText)
+            if (member.Expression is IdentifierNameSyntax identifier
+                && identifier.Identifier.ValueText == member.NameEquals.Name.Identifier.ValueText)
             {
                 return SyntaxFactory.AnonymousObjectMemberDeclarator(member.Expression).WithTriviaFrom(member);
             }

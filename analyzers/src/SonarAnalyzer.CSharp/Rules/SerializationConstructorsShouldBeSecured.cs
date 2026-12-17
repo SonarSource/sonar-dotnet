@@ -88,9 +88,9 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             public bool Equals(AttributeData x, AttributeData y)
             {
-                return Equals(x.AttributeConstructor, y.AttributeConstructor) &&
-                    Enumerable.SequenceEqual(x.ConstructorArguments, y.ConstructorArguments) &&
-                    AreNamedArgumentsEqual(x.NamedArguments, y.NamedArguments);
+                return Equals(x.AttributeConstructor, y.AttributeConstructor)
+                    && Enumerable.SequenceEqual(x.ConstructorArguments, y.ConstructorArguments)
+                    && AreNamedArgumentsEqual(x.NamedArguments, y.NamedArguments);
             }
 
             private bool AreNamedArgumentsEqual(
@@ -107,9 +107,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
                 foreach (var key in dictX.Keys)
                 {
-                    if (!dictX.TryGetValue(key, out TypedConstant itemX) ||
-                        !dictY.TryGetValue(key, out TypedConstant itemY) ||
-                        !Equals(itemX, itemY))
+                    if (!dictX.TryGetValue(key, out TypedConstant itemX)
+                        || !dictY.TryGetValue(key, out TypedConstant itemY)
+                        || !Equals(itemX, itemY))
                     {
                         return false;
                     }

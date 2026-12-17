@@ -87,8 +87,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var length = numericToken.Length;
 
             // hexadecimal and binary prefixes (0xFFFF_23_AB, 0b1110_1101)
-            if (numericToken.StartsWith("0x", StringComparison.InvariantCultureIgnoreCase) ||
-                numericToken.StartsWith("0b", StringComparison.InvariantCultureIgnoreCase))
+            if (numericToken.StartsWith("0x", StringComparison.InvariantCultureIgnoreCase)
+                || numericToken.StartsWith("0b", StringComparison.InvariantCultureIgnoreCase))
             {
                 return numericToken.Substring(2, length - 2);
             }
@@ -101,8 +101,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             // UL and LU suffix.
-            if (numericToken.EndsWith("UL", StringComparison.OrdinalIgnoreCase) ||
-                numericToken.EndsWith("LU", StringComparison.OrdinalIgnoreCase))
+            if (numericToken.EndsWith("UL", StringComparison.OrdinalIgnoreCase)
+                || numericToken.EndsWith("LU", StringComparison.OrdinalIgnoreCase))
             {
                 return numericToken.Substring(0, length - 2);
             }

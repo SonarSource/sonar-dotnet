@@ -36,9 +36,9 @@ namespace SonarAnalyzer.CSharp.Rules
                     var root = c.Tree.GetRoot();
                     foreach (var closeBraceToken in GetDescendantCloseBraceTokens(root)
                         .Where(closeBraceToken =>
-                            !StartsLine(closeBraceToken) &&
-                            !IsOnSameLineAsOpenBrace(closeBraceToken) &&
-                            !IsInitializer(closeBraceToken.Parent)))
+                            !StartsLine(closeBraceToken)
+                            && !IsOnSameLineAsOpenBrace(closeBraceToken)
+                            && !IsInitializer(closeBraceToken.Parent)))
                     {
                         c.ReportIssue(rule, closeBraceToken);
                     }
@@ -58,10 +58,10 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsInitializer(SyntaxNode node)
         {
-            return node.IsKind(SyntaxKind.ArrayInitializerExpression) ||
-                node.IsKind(SyntaxKind.CollectionInitializerExpression) ||
-                node.IsKind(SyntaxKind.AnonymousObjectCreationExpression) ||
-                node.IsKind(SyntaxKind.ObjectInitializerExpression);
+            return node.IsKind(SyntaxKind.ArrayInitializerExpression)
+                || node.IsKind(SyntaxKind.CollectionInitializerExpression)
+                || node.IsKind(SyntaxKind.AnonymousObjectCreationExpression)
+                || node.IsKind(SyntaxKind.ObjectInitializerExpression);
         }
 
         private static IEnumerable<SyntaxToken> GetDescendantCloseBraceTokens(SyntaxNode node)

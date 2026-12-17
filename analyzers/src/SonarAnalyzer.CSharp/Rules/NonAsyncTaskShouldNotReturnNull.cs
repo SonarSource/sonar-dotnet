@@ -20,8 +20,8 @@ namespace SonarAnalyzer.CSharp.Rules
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class NonAsyncTaskShouldNotReturnNull : NonAsyncTaskShouldNotReturnNullBase
     {
-        private const string MessageFormat = "Do not return null from this method, instead return 'Task.FromResult<T>(null)', " +
-            "'Task.CompletedTask' or 'Task.Delay(0)'.";
+        private const string MessageFormat = "Do not return null from this method, instead return 'Task.FromResult<T>(null)', "
+            + "'Task.CompletedTask' or 'Task.Delay(0)'.";
 
         private static readonly DiagnosticDescriptor rule =
             DescriptorFactory.Create(DiagnosticId, MessageFormat);
@@ -47,9 +47,9 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var enclosingMember = GetEnclosingMember(nullLiteral);
-                    if (enclosingMember is not null &&
-                        !enclosingMember.IsKind(SyntaxKind.VariableDeclaration) &&
-                        IsInvalidEnclosingSymbolContext(enclosingMember, c.Model))
+                    if (enclosingMember is not null
+                        && !enclosingMember.IsKind(SyntaxKind.VariableDeclaration)
+                        && IsInvalidEnclosingSymbolContext(enclosingMember, c.Model))
                     {
                         c.ReportIssue(rule, nullLiteral);
                     }

@@ -37,8 +37,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var castInvocation = syntaxNode as InvocationExpressionSyntax;
             var memberAccess = syntaxNode as MemberAccessExpressionSyntax;
-            if (castInvocation != null ||
-                memberAccess != null)
+            if (castInvocation != null
+                || memberAccess != null)
             {
                 context.RegisterCodeFix(
                     Title,

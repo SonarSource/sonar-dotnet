@@ -43,8 +43,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     var invocationExpression = (InvocationExpressionSyntax)analysisContext.Node;
                     var semanticModel = analysisContext.Model;
 
-                    if (IsTargetMethodInvocation(invocationExpression, semanticModel) &&
-                        HasSubstringMethodInvocationChild(invocationExpression, semanticModel))
+                    if (IsTargetMethodInvocation(invocationExpression, semanticModel)
+                        && HasSubstringMethodInvocationChild(invocationExpression, semanticModel))
                     {
                         var memberAccess = (MemberAccessExpressionSyntax)invocationExpression.Expression;
 
@@ -58,9 +58,9 @@ namespace SonarAnalyzer.CSharp.Rules
             methodsToCheck.Any(x => invocationExpression.IsMethodInvocation(KnownType.System_String, x, semanticModel));
 
         private bool HasSubstringMethodInvocationChild(InvocationExpressionSyntax invocationExpression, SemanticModel semanticModel) =>
-            invocationExpression.Expression is MemberAccessExpressionSyntax memberAccessExpression &&
-            memberAccessExpression.Expression is InvocationExpressionSyntax childInvocationExpression &&
-            childInvocationExpression.IsMethodInvocation(KnownType.System_String, "Substring", semanticModel);
+            invocationExpression.Expression is MemberAccessExpressionSyntax memberAccessExpression
+            && memberAccessExpression.Expression is InvocationExpressionSyntax childInvocationExpression
+            && childInvocationExpression.IsMethodInvocation(KnownType.System_String, "Substring", semanticModel);
 
     }
 }

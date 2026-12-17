@@ -38,9 +38,9 @@ namespace SonarAnalyzer.CSharp.Rules
                     var invocation = (InvocationExpressionSyntax) c.Node;
 
                     var methodSymbol = c.Model.GetSymbolInfo(invocation).Symbol as IMethodSymbol;
-                    if (methodSymbol.IsInType(KnownType.System_Object) &&
-                        methodSymbol.Name == ReferenceEqualsName &&
-                        AnyArgumentIsValueType(invocation.ArgumentList, c.Model))
+                    if (methodSymbol.IsInType(KnownType.System_Object)
+                        && methodSymbol.Name == ReferenceEqualsName
+                        && AnyArgumentIsValueType(invocation.ArgumentList, c.Model))
                     {
                         c.ReportIssue(rule, invocation.Expression);
                     }

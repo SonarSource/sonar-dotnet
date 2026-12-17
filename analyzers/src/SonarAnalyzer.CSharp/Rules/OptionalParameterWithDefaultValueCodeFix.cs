@@ -30,8 +30,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var diagnosticSpan = diagnostic.Location.SourceSpan;
             var attribute = root.FindNode(diagnosticSpan) as AttributeSyntax;
 
-            if (attribute?.ArgumentList == null ||
-                attribute.ArgumentList.Arguments.Count != 1)
+            if (attribute?.ArgumentList == null
+                || attribute.ArgumentList.Arguments.Count != 1)
             {
                 return;
             }

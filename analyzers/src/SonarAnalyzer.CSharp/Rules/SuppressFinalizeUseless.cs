@@ -36,9 +36,9 @@ namespace SonarAnalyzer.CSharp.Rules
                     var invocation = (InvocationExpressionSyntax)c.Node;
                     var suppressFinalizeSymbol = c.Model.GetSymbolInfo(invocation.Expression).Symbol as IMethodSymbol;
 
-                    if (suppressFinalizeSymbol?.Name != "SuppressFinalize" ||
-                        !invocation.HasExactlyNArguments(1) ||
-                        !suppressFinalizeSymbol.IsInType(KnownType.System_GC))
+                    if (suppressFinalizeSymbol?.Name != "SuppressFinalize"
+                        || !invocation.HasExactlyNArguments(1)
+                        || !suppressFinalizeSymbol.IsInType(KnownType.System_GC))
                     {
                         return;
                     }

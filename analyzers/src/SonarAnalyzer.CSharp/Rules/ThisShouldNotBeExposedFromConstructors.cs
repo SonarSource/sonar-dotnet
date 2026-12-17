@@ -51,9 +51,9 @@ namespace SonarAnalyzer.CSharp.Rules
                                 .Select(a => a.Expression)
                                 .FirstOrDefault(IsThisExpression);
 
-                            if (thisExpression != null &&
-                                !IsClassMember(invocation.Expression) &&
-                                c.Model.GetSymbolInfo(invocation.Expression).Symbol is IMethodSymbol)
+                            if (thisExpression != null
+                                && !IsClassMember(invocation.Expression)
+                                && c.Model.GetSymbolInfo(invocation.Expression).Symbol is IMethodSymbol)
                             {
                                 c.ReportIssue(rule, thisExpression);
                             }
@@ -66,9 +66,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
                             var right = assignment.Right.WithoutEnclosingParentheses;
 
-                            if (IsThisExpression(right) &&
-                                !IsClassMember(assignment.Left) &&
-                                c.Model.GetSymbolInfo(assignment.Left).Symbol is IPropertySymbol)
+                            if (IsThisExpression(right)
+                                && !IsClassMember(assignment.Left)
+                                && c.Model.GetSymbolInfo(assignment.Left).Symbol is IPropertySymbol)
                             {
                                 c.ReportIssue(rule, right);
                             }
@@ -78,12 +78,12 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private bool IsClassMember(ExpressionSyntax expression) =>
-            expression is IdentifierNameSyntax ||
-            (expression is MemberAccessExpressionSyntax memberAccess && IsThisExpression(memberAccess.Expression));
+            expression is IdentifierNameSyntax
+            || (expression is MemberAccessExpressionSyntax memberAccess && IsThisExpression(memberAccess.Expression));
 
         private static bool IsThisExpression(ExpressionSyntax expression) =>
-            expression != null &&
-            expression.WithoutEnclosingParentheses.IsKind(SyntaxKind.ThisExpression);
+            expression != null
+            && expression.WithoutEnclosingParentheses.IsKind(SyntaxKind.ThisExpression);
 
         private static bool IsInstanceConstructor(SyntaxNode node)
         {

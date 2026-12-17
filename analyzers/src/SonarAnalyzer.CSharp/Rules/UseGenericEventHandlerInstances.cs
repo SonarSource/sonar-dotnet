@@ -61,10 +61,10 @@ namespace SonarAnalyzer.CSharp.Rules
             Func<Location> getLocationToReportOn)
         {
 
-            if (analysisContext.Model.GetDeclaredSymbol(eventNode) is IEventSymbol eventSymbol &&
-                !eventSymbol.IsOverride &&
-                eventSymbol.InterfaceMembers().IsEmpty &&
-                (eventSymbol.Type as INamedTypeSymbol)?.ConstructedFrom.IsAny(allowedTypes) == false)
+            if (analysisContext.Model.GetDeclaredSymbol(eventNode) is IEventSymbol eventSymbol
+                && !eventSymbol.IsOverride
+                && eventSymbol.InterfaceMembers().IsEmpty
+                && (eventSymbol.Type as INamedTypeSymbol)?.ConstructedFrom.IsAny(allowedTypes) == false)
             {
                 analysisContext.ReportIssue(rule, getLocationToReportOn());
             }

@@ -55,8 +55,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var typeSymbol = context.Model.GetTypeInfo(typeSyntax).Type;
-            if (typeSymbol != null &&
-                typeSymbol.OriginalDefinition.Is(KnownType.System_Nullable_T))
+            if (typeSymbol != null
+                && typeSymbol.OriginalDefinition.Is(KnownType.System_Nullable_T))
             {
                 context.ReportIssue(rule, location);
             }

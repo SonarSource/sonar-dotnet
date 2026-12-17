@@ -21,8 +21,8 @@ namespace SonarAnalyzer.CSharp.Rules
     public sealed class SpecifyStringComparison : SonarDiagnosticAnalyzer
     {
         internal const string DiagnosticId = "S4058";
-        private const string MessageFormat = "Change this call to '{0}' to an overload that accepts a " +
-            "'StringComparison' as a parameter.";
+        private const string MessageFormat = "Change this call to '{0}' to an overload that accepts a "
+            + "'StringComparison' as a parameter.";
 
         private static readonly DiagnosticDescriptor rule =
             DescriptorFactory.Create(DiagnosticId, MessageFormat);
@@ -37,9 +37,9 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var invocation = (InvocationExpressionSyntax)c.Node;
 
-                    if (invocation.Expression != null &&
-                        IsInvalidCall(invocation.Expression, c.Model) &&
-                        SonarAnalyzer.CSharp.Syntax.Extensions.InvocationExpressionSyntaxExtensions.HasOverloadWithType(invocation, c.Model, stringComparisonType))
+                    if (invocation.Expression != null
+                        && IsInvalidCall(invocation.Expression, c.Model)
+                        && SonarAnalyzer.CSharp.Syntax.Extensions.InvocationExpressionSyntaxExtensions.HasOverloadWithType(invocation, c.Model, stringComparisonType))
                     {
                         c.ReportIssue(rule, invocation, invocation.Expression.ToString());
                     }
@@ -50,10 +50,10 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool IsInvalidCall(ExpressionSyntax expression, SemanticModel semanticModel)
         {
 
-            return semanticModel.GetSymbolInfo(expression).Symbol is IMethodSymbol methodSymbol &&
-                !HasAnyStringComparisonParameter(methodSymbol) &&
-                methodSymbol.Parameters.Any(x => x.Type.Is(KnownType.System_String)) &&
-                !SpecifyIFormatProviderOrCultureInfo.HasAnyFormatOrCultureParameter(methodSymbol);
+            return semanticModel.GetSymbolInfo(expression).Symbol is IMethodSymbol methodSymbol
+                && !HasAnyStringComparisonParameter(methodSymbol)
+                && methodSymbol.Parameters.Any(x => x.Type.Is(KnownType.System_String))
+                && !SpecifyIFormatProviderOrCultureInfo.HasAnyFormatOrCultureParameter(methodSymbol);
         }
 
         public static bool HasAnyStringComparisonParameter(IMethodSymbol method)

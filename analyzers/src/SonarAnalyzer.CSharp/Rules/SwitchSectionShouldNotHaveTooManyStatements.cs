@@ -34,8 +34,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var switchSection = (SwitchSectionSyntax)c.Node;
 
-                    if (switchSection.IsMissing ||
-                        switchSection.Labels.Count <= 0)
+                    if (switchSection.IsMissing
+                        || switchSection.Labels.Count <= 0)
                     {
                         return;
                     }

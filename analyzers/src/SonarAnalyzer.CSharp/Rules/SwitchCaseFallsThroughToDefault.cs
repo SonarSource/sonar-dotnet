@@ -35,8 +35,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var section = (SwitchSectionSyntax)c.Node;
 
-                    if (section.Statements.Count == 1 ||
-                        !section.Labels.Any(SyntaxKind.DefaultSwitchLabel))
+                    if (section.Statements.Count == 1
+                        || !section.Labels.Any(SyntaxKind.DefaultSwitchLabel))
                     {
                         return;
                     }

@@ -153,8 +153,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 return argumentList.AddArguments(firstParamsArgument);
             }
 
-            if (paramsArguments.Count() == 1 &&
-                paramsParameter.Type.Equals(
+            if (paramsArguments.Count() == 1
+                && paramsParameter.Type.Equals(
                     semanticModel.GetTypeInfo(firstParamsArgument.Expression).Type))
             {
                 return argumentList.AddArguments(

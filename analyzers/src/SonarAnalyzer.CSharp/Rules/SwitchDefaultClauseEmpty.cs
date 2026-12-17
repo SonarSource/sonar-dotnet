@@ -35,14 +35,14 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var section = (SwitchSectionSyntax)c.Node;
 
-                    if (!section.Labels.Any(SyntaxKind.DefaultSwitchLabel) ||
-                        section.Statements.Count != 1)
+                    if (!section.Labels.Any(SyntaxKind.DefaultSwitchLabel)
+                        || section.Statements.Count != 1)
                     {
                         return;
                     }
 
-                    if (section.Statements[0].IsKind(SyntaxKind.BreakStatement) &&
-                        !HasAnyComment(section))
+                    if (section.Statements[0].IsKind(SyntaxKind.BreakStatement)
+                        && !HasAnyComment(section))
                     {
                         c.ReportIssue(rule, section);
                     }
@@ -56,7 +56,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 .Union(section.Statements[0].GetLeadingTrivia())    // handle comments before break
                 .Union(section.Statements[0].GetTrailingTrivia())   // handle comments after break
                 .Any(x =>
-                    x.IsKind(SyntaxKind.SingleLineCommentTrivia) ||
-                    x.IsKind(SyntaxKind.MultiLineCommentTrivia));
+                    x.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                    || x.IsKind(SyntaxKind.MultiLineCommentTrivia));
     }
 }

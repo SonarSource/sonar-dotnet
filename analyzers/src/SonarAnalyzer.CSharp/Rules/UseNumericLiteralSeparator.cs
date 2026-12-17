@@ -43,8 +43,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
                     var numericLiteral = (LiteralExpressionSyntax)c.Node;
 
-                    if (numericLiteral.Token.Text.IndexOf('_') < 0 &&
-                        ShouldHaveSeparator(numericLiteral))
+                    if (numericLiteral.Token.Text.IndexOf('_') < 0
+                        && ShouldHaveSeparator(numericLiteral))
                     {
                         c.ReportIssue(rule, numericLiteral);
                     }
