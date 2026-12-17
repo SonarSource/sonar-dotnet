@@ -38,7 +38,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void CheckInterfaceVariance(SonarSyntaxNodeReportingContext context, InterfaceDeclarationSyntax declaration)
         {
             var interfaceType = context.Model.GetDeclaredSymbol(declaration);
-            if (interfaceType == null)
+            if (interfaceType is null)
             {
                 return;
             }
@@ -57,23 +57,23 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void CheckDelegateVariance(SonarSyntaxNodeReportingContext context, DelegateDeclarationSyntax declaration)
         {
             var declaredSymbol = context.Model.GetDeclaredSymbol(declaration);
-            if (declaredSymbol == null)
+            if (declaredSymbol is null)
             {
                 return;
             }
 
             var returnType = context.Model.GetTypeInfo(declaration.ReturnType).Type;
-            if (returnType == null)
+            if (returnType is null)
             {
                 return;
             }
 
-            var parameterSymbols = declaration.ParameterList == null
+            var parameterSymbols = declaration.ParameterList is null
                 ? ImmutableArray<IParameterSymbol>.Empty
                 : declaration.ParameterList.Parameters
                     .Select(x => context.Model.GetDeclaredSymbol(x))
                     .ToImmutableArray();
-            if (parameterSymbols.Any(x => x == null))
+            if (parameterSymbols.Any(x => x is null))
             {
                 return;
             }

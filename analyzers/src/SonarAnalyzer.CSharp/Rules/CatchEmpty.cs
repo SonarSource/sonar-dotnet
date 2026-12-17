@@ -47,12 +47,12 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsGenericCatch(CatchClauseSyntax catchClause, SemanticModel semanticModel)
         {
-            if (catchClause.Declaration == null)
+            if (catchClause.Declaration is null)
             {
                 return true;
             }
 
-            if (catchClause.Filter != null)
+            if (catchClause.Filter is not null)
             {
                 return false;
             }

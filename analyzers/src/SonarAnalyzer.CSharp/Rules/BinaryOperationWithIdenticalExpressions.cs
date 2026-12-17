@@ -90,7 +90,7 @@ namespace SonarAnalyzer.CSharp.Rules
             if (methodSymbol.IsObjectEquals())
             {
                 var invokingExpression = (invocation.Expression as MemberAccessExpressionSyntax)?.Expression;
-                if (invokingExpression != null)
+                if (invokingExpression is not null)
                 {
                     return new Tuple<SyntaxNode, SyntaxNode>(
                         invokingExpression,

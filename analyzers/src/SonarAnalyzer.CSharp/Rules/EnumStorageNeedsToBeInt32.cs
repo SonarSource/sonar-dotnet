@@ -46,7 +46,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsDefaultOrLarger(SyntaxNode syntaxNode, SemanticModel semanticModel)
         {
-            if (syntaxNode == null)
+            if (syntaxNode is null)
             {
                 return true;
             }

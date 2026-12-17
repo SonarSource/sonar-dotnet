@@ -31,7 +31,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var diagnostic = context.Diagnostics.First();
             var diagnosticSpan = diagnostic.Location.SourceSpan;
             var foreachSyntax = root.FindNode(diagnosticSpan).FirstAncestorOrSelf<ForEachStatementSyntax>();
-            if (foreachSyntax == null)
+            if (foreachSyntax is null)
             {
                 return Task.CompletedTask;
             }
@@ -39,7 +39,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var semanticModel = context.Document.GetSemanticModelAsync(context.Cancel).ConfigureAwait(false).GetAwaiter().GetResult();
             var enumerableHelperType = semanticModel.Compilation.GetTypeByMetadataName(KnownType.System_Linq_Enumerable);
 
-            if (enumerableHelperType != null)
+            if (enumerableHelperType is not null)
             {
                 context.RegisterCodeFix(
                     Title,
@@ -85,7 +85,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 .FirstOrDefault(x => BaseNamespaceDeclarationSyntaxWrapper.IsInstance(x)
                                         && ((BaseNamespaceDeclarationSyntaxWrapper)x).Usings.Count > 0);
 
-            if (closestNamespaceWithUsing != null)
+            if (closestNamespaceWithUsing is not null)
             {
                 var namespaceDeclarationWrapper = (BaseNamespaceDeclarationSyntaxWrapper)closestNamespaceWithUsing;
                 var namespaceWithAdditionalUsing = namespaceDeclarationWrapper.WithUsings(namespaceDeclarationWrapper.Usings.Add(usingDirectiveToAdd));

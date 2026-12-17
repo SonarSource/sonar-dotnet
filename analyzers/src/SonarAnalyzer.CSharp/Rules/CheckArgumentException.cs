@@ -44,12 +44,12 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var objectCreation = ObjectCreationFactory.Create(analysisContext.Node);
             var methodSymbol = objectCreation.MethodSymbol(analysisContext.Model);
-            if (methodSymbol?.ContainingType == null || !methodSymbol.ContainingType.IsAny(ArgumentExceptionTypesToCheck))
+            if (methodSymbol?.ContainingType is null || !methodSymbol.ContainingType.IsAny(ArgumentExceptionTypesToCheck))
             {
                 return;
             }
 
-            if (objectCreation.ArgumentList == null || objectCreation.ArgumentList.Arguments.Count == 0)
+            if (objectCreation.ArgumentList is null || objectCreation.ArgumentList.Arguments.Count == 0)
             {
                 analysisContext.ReportIssue(Rule, objectCreation.Expression, ParameterLessConstructorMessage);
                 return;
@@ -84,9 +84,9 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 var argument = objectCreation.ArgumentList.Arguments[i];
                 var argumentExpression = objectCreation.ArgumentList.Arguments[i].Expression;
-                var argumentName = argument.NameColon != null
-                                   ? argument.NameColon.Name.Identifier.ValueText
-                                   : methodSymbol.Parameters[i].MetadataName;
+                var argumentName = argument.NameColon is null
+                                   ? methodSymbol.Parameters[i].MetadataName
+                                   : argument.NameColon.Name.Identifier.ValueText;
 
                 if (argumentName.Equals("paramName", StringComparison.Ordinal) || argumentName.Equals("parameterName", StringComparison.Ordinal))
                 {
@@ -122,7 +122,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 IndexerDeclarationSyntax indexerDeclaration => IdentifierNames(indexerDeclaration.ParameterList),
                 PropertyDeclarationSyntax propertyDeclaration => ParentParameterList(propertyDeclaration),
                 CompilationUnitSyntax => ["args"],
-                { } when LocalFunctionStatementSyntaxWrapper.IsInstance(node) => IdentifierNames(((LocalFunctionStatementSyntaxWrapper)node).ParameterList),
+                not null when LocalFunctionStatementSyntaxWrapper.IsInstance(node) => IdentifierNames(((LocalFunctionStatementSyntaxWrapper)node).ParameterList),
                 _ => Enumerable.Empty<string>()
             };
 

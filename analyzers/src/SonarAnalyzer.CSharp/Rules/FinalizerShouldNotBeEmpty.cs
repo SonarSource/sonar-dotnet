@@ -33,7 +33,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var destructorDeclaration = (DestructorDeclarationSyntax)c.Node;
                     if (destructorDeclaration.Body?.Statements.Count == 0
-                        && destructorDeclaration.ExpressionBody() == null)
+                        && destructorDeclaration.ExpressionBody() is null)
                     {
                         c.ReportIssue(Rule, destructorDeclaration);
                     }

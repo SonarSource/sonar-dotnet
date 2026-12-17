@@ -64,7 +64,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var eventSymbol = GetEventSymbol(invocation.Expression, c.Model);
-                    if (eventSymbol == null)
+                    if (eventSymbol is null)
                     {
                         return;
                     }
@@ -86,7 +86,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEventSymbol GetEventSymbol(ExpressionSyntax expression, SemanticModel model)
         {
-            if (expression == null)
+            if (expression is null)
             {
                 return null;
             }

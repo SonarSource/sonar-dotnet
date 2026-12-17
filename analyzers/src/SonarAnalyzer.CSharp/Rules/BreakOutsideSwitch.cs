@@ -46,7 +46,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var ancestor = node.FirstAncestorOrSelf<SyntaxNode>(x => LoopOrSwitch.Contains(x.Kind()));
 
-            return ancestor != null && ancestor.IsKind(SyntaxKind.SwitchStatement);
+            return ancestor is not null && ancestor.IsKind(SyntaxKind.SwitchStatement);
         }
 
         private static IEnumerable<SyntaxKind> LoopOrSwitch =>

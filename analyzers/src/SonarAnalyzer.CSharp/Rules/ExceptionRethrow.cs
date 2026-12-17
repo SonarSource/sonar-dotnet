@@ -41,7 +41,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var exceptionIdentifier = c.Model.GetDeclaredSymbol(catchClause.Declaration);
-                    if (exceptionIdentifier == null)
+                    if (exceptionIdentifier is null)
                     {
                         return;
                     }
@@ -50,7 +50,7 @@ namespace SonarAnalyzer.CSharp.Rules
                             n == catchClause
                             || !n.IsKind(SyntaxKind.CatchClause))
                         .OfType<ThrowStatementSyntax>()
-                        .Where(t => t.Expression != null);
+                        .Where(t => t.Expression is not null);
 
                     foreach (var @throw in throws)
                     {

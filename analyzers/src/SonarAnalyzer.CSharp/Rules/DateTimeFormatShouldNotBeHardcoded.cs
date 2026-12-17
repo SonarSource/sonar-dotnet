@@ -26,7 +26,7 @@ public sealed class DateTimeFormatShouldNotBeHardcoded : DateTimeFormatShouldNot
         invocation.ArgumentList.Arguments[0].Expression.GetLocation();
 
     protected override bool HasInvalidFirstArgument(InvocationExpressionSyntax invocation, SemanticModel semanticModel) =>
-        invocation.ArgumentList is { }
+        invocation.ArgumentList is not null
         && invocation.ArgumentList.Arguments.Any()
         && GetFormatArgumentExpression(invocation.ArgumentList) is { } argumentExpression
         && argumentExpression.FindConstantValue(semanticModel) is string { Length: > 1 };

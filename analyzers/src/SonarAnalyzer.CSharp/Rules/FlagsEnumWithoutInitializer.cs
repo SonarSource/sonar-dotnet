@@ -23,6 +23,6 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override ILanguageFacade<SyntaxKind> Language { get; } = CSharpFacade.Instance;
 
         protected override bool IsInitialized(EnumMemberDeclarationSyntax member) =>
-            member.EqualsValue != null;
+            member.EqualsValue is not null;
     }
 }

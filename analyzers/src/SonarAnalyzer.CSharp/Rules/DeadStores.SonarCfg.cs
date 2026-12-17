@@ -131,7 +131,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     var declarator = (VariableDeclaratorSyntax)instruction;
                     if (Model.GetDeclaredSymbol(declarator) is ILocalSymbol symbol && IsSymbolRelevant(symbol))
                     {
-                        if (declarator.Initializer != null
+                        if (declarator.Initializer is not null
                             && !IsAllowedInitializationValue(declarator.Initializer.Value)
                             && !symbol.IsConst
                             && symbol.RefKind == RefKind.None

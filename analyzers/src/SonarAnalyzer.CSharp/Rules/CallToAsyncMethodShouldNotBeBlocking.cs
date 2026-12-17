@@ -77,7 +77,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var simpleMemberAccess = (MemberAccessExpressionSyntax)context.Node;
             var memberAccessNameName = simpleMemberAccess.GetName();
 
-            if (memberAccessNameName == null
+            if (memberAccessNameName is null
                 || !InvalidMemberAccess.ContainsKey(memberAccessNameName)
                 || IsResultInContinueWithCall(memberAccessNameName, simpleMemberAccess)
                 || IsChainedAfterThreadPoolCall(context.Model, simpleMemberAccess)
@@ -89,7 +89,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var possibleMemberAccesses = InvalidMemberAccess[memberAccessNameName];
             var memberAccessSymbol = context.Model.GetSymbolInfo(simpleMemberAccess).Symbol;
-            if (memberAccessSymbol?.ContainingType == null || !memberAccessSymbol.ContainingType.ConstructedFrom.IsAny(possibleMemberAccesses))
+            if (memberAccessSymbol?.ContainingType is null || !memberAccessSymbol.ContainingType.ConstructedFrom.IsAny(possibleMemberAccesses))
             {
                 return;
             }

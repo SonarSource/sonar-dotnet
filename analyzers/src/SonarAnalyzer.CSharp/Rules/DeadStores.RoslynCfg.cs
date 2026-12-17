@@ -132,9 +132,9 @@ namespace SonarAnalyzer.CSharp.Rules
 
                     bool IsAllowedInitialization(ISymbol localTarget) =>
                         operation.WrappedInstance.Syntax is VariableDeclaratorSyntax variableDeclarator
-                        && variableDeclarator.Initializer != null
+                        && variableDeclarator.Initializer is not null
                         // Avoid collision with S1481: Unused is allowed. Used only in local function is also unused in current CFG.
-                        && (IsAllowedInitializationValue(variableDeclarator.Initializer.Value, value == null ? default : value.ConstantValue) || IsUnusedInCurrentCfg(localTarget, target));
+                        && (IsAllowedInitializationValue(variableDeclarator.Initializer.Value, value is null ? default : value.ConstantValue) || IsUnusedInCurrentCfg(localTarget, target));
                 }
 
                 private bool IsUnusedInCurrentCfg(ISymbol symbol, IOperation exceptTarget)

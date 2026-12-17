@@ -131,7 +131,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static ShiftInstance FindShiftInstance(SyntaxNode node, SemanticModel semanticModel)
         {
             var tuple = GetRhsArgumentOfShiftNode(node);
-            if (tuple == null)
+            if (tuple is null)
             {
                 return null;
             }
@@ -144,7 +144,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var issueDescription = FindProblemDescription(variableBitLength, shiftByCount, tuple.Item1, out var isLiteralZero);
-            return issueDescription == null ? new ShiftInstance(node) : new ShiftInstance(issueDescription, isLiteralZero, node);
+            return issueDescription is null ? new ShiftInstance(node) : new ShiftInstance(issueDescription, isLiteralZero, node);
         }
 
         private static int FindTypeSizeOrDefault(ITypeSymbol typeSymbol) =>

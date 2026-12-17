@@ -79,7 +79,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEnumerable<ISymbol> GetReadSymbolsCondition(ForStatementSyntax forNode, SemanticModel semanticModel)
         {
-            if (forNode.Condition == null)
+            if (forNode.Condition is null)
             {
                 return Array.Empty<ISymbol>();
             }

@@ -60,7 +60,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var whenExpression = catchFilterClause?.FilterExpression.WithoutEnclosingParentheses;
 
-            var rightSideOfIsExpression = whenExpression != null && whenExpression.IsKind(SyntaxKind.IsExpression)
+            var rightSideOfIsExpression = whenExpression is not null && whenExpression.IsKind(SyntaxKind.IsExpression)
                 ? ((BinaryExpressionSyntax)whenExpression).Right
                 : null;
 

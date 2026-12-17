@@ -36,7 +36,7 @@ namespace SonarAnalyzer.CSharp.Rules
                         ?.Parameters
                         .Select(p => c.Model.GetDeclaredSymbol(p));
 
-                    if (typeParameters == null)
+                    if (typeParameters is null)
                     {
                         return;
                     }

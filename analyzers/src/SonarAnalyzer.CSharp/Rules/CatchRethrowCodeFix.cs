@@ -50,7 +50,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static SyntaxNode CalculateNewRoot(SyntaxNode root, SyntaxNode currentNode, TryStatementSyntax tryStatement)
         {
-            var isTryRemovable = tryStatement.Catches.Count == 1 && tryStatement.Finally == null;
+            var isTryRemovable = tryStatement.Catches.Count == 1 && tryStatement.Finally is null;
 
             return isTryRemovable
                 ? root.ReplaceNode(

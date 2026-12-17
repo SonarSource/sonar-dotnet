@@ -98,7 +98,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var node = (TSyntax)context.Node;
 
             var nodeToCheck = getNodeToCheck(node);
-            if (nodeToCheck == null)
+            if (nodeToCheck is null)
             {
                 return;
             }

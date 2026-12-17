@@ -36,7 +36,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     var usingStatement = (UsingStatementSyntax) c.Node;
                     var declaration = usingStatement.Declaration;
                     var symbolsDeclaredInUsing = new HashSet<ISymbol>();
-                    if (declaration != null)
+                    if (declaration is not null)
                     {
                         symbolsDeclaredInUsing =
                             declaration.Variables.Select(syntax => c.Model.GetDeclaredSymbol(syntax))
@@ -50,7 +50,7 @@ namespace SonarAnalyzer.CSharp.Rules
                             return;
                         }
                         var symbol = c.Model.GetSymbolInfo(identifierName).Symbol;
-                        if (symbol == null)
+                        if (symbol is null)
                         {
                             return;
                         }

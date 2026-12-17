@@ -50,9 +50,9 @@ namespace SonarAnalyzer.CSharp.Rules
                     var propertyDeclaration = (PropertyDeclarationSyntax)c.Node;
                     var propertySymbol = c.Model.GetDeclaredSymbol(propertyDeclaration);
 
-                    if (propertyDeclaration.AccessorList != null
+                    if (propertyDeclaration.AccessorList is not null
                         && !propertyDeclaration.AccessorList.Accessors.AnyOfKind(SyntaxKindEx.InitAccessorDeclaration)
-                        && propertySymbol != null
+                        && propertySymbol is not null
                         && HasPublicSetter(propertySymbol)
                         && IsObservedCollectionType(propertySymbol))
                     {
@@ -71,7 +71,7 @@ namespace SonarAnalyzer.CSharp.Rules
             && !IsInterfaceImplementation(propertySymbol);
 
         private static bool HasPublicSetter(IPropertySymbol propertySymbol) =>
-            propertySymbol.SetMethod != null
+            propertySymbol.SetMethod is not null
             && !PrivateOrInternalAccessibility.Contains(propertySymbol.EffectiveAccessibility)
             && !PrivateOrInternalAccessibility.Contains(propertySymbol.SetMethod.DeclaredAccessibility);
 

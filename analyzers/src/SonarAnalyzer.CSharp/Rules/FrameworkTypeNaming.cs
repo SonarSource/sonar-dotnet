@@ -34,7 +34,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var classDeclaration = (ClassDeclarationSyntax)c.Node;
                     var symbol = c.Model.GetDeclaredSymbol(classDeclaration);
-                    if (symbol == null)
+                    if (symbol is null)
                     {
                         return;
                     }
@@ -48,7 +48,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     var baseTypeKey = FrameworkTypesWithEnding.Keys
                         .FirstOrDefault(ft => baseTypes[baseTypes.Count - SelfAndBaseTypesCount].ToDisplayString().Equals(ft, System.StringComparison.Ordinal));
 
-                    if (baseTypeKey == null)
+                    if (baseTypeKey is null)
                     {
                         return;
                     }

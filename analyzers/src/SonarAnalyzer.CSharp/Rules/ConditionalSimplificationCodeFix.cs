@@ -37,7 +37,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var semanticModel = await context.Document.GetSemanticModelAsync(context.Cancel).ConfigureAwait(false);
             var newNode = Simplify(diagnostic, semanticModel, oldNode);
-            if (newNode != null)
+            if (newNode is not null)
             {
                 context.RegisterCodeFix(
                     Title,
@@ -129,7 +129,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 return SyntaxFactory.ReturnStatement(createdExpression);
             }
             var expression = SimplifyIfExpression(context, statement1 as ExpressionStatementSyntax, statement2 as ExpressionStatementSyntax, condition);
-            return expression == null ? null : SyntaxFactory.ExpressionStatement(expression);
+            return expression is null ? null : SyntaxFactory.ExpressionStatement(expression);
         }
 
         private static ExpressionSyntax SimplifyIfExpression(ComparedContext context, ExpressionStatementSyntax statement1, ExpressionStatementSyntax statement2, ExpressionSyntax condition)
@@ -142,7 +142,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     isCoalescing = false;
                     break;
                 case "??":
-                    if (statement2 == null)
+                    if (statement2 is null)
                     {
                         return CoalesceAssignmentExpression(context, expression1);
                     }

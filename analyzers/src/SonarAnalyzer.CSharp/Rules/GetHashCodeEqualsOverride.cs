@@ -118,7 +118,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 returnStatement = block.Statements.First() as ReturnStatementSyntax;
             }
 
-            return returnStatement?.Expression != null
+            return returnStatement?.Expression is not null
                 && CSharpEquivalenceChecker.AreEquivalent(returnStatement.Expression, SyntaxConstants.TrueLiteralExpression);
         }
     }
