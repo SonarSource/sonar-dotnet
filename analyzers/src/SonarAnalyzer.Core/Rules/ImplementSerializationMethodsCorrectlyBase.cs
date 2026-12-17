@@ -27,11 +27,11 @@ namespace SonarAnalyzer.Core.Rules
         private const string ProblemPublicText = "non-public";
         private readonly DiagnosticDescriptor rule;
 
-        private static readonly ImmutableArray<KnownType> SerializationAttributes =
-            ImmutableArray.Create(KnownType.System_Runtime_Serialization_OnSerializingAttribute,
-                                  KnownType.System_Runtime_Serialization_OnSerializedAttribute,
-                                  KnownType.System_Runtime_Serialization_OnDeserializingAttribute,
-                                  KnownType.System_Runtime_Serialization_OnDeserializedAttribute);
+        private static readonly ImmutableArray<KnownType> SerializationAttributes = ImmutableArray.Create(
+            KnownType.System_Runtime_Serialization_OnSerializingAttribute,
+            KnownType.System_Runtime_Serialization_OnSerializedAttribute,
+            KnownType.System_Runtime_Serialization_OnDeserializingAttribute,
+            KnownType.System_Runtime_Serialization_OnDeserializedAttribute);
 
         protected abstract ILanguageFacade Language { get; }
         protected abstract string MethodStaticMessage { get; }

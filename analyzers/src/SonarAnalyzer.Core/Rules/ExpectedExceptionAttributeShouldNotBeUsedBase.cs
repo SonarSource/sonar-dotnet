@@ -38,7 +38,9 @@ namespace SonarAnalyzer.Core.Rules
                     return;
                 }
 
-                c.RegisterNodeAction(Language.GeneratedCodeRecognizer, cc =>
+                c.RegisterNodeAction(
+                    Language.GeneratedCodeRecognizer,
+                    cc =>
                     {
                         if (FindExpectedExceptionAttribute(cc.Node) is {} attribute
                             && HasMultiLineBody(cc.Node)

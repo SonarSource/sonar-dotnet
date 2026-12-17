@@ -30,16 +30,19 @@ public abstract class LinkedListPropertiesInsteadOfMethodsBase<TSyntaxKind, TInv
     protected LinkedListPropertiesInsteadOfMethodsBase() : base(DiagnosticId) { }
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            var invocation = (TInvocationExpression)c.Node;
-            var methodName = Language.GetName(invocation);
-
-            if (IsFirstOrLast(methodName) && IsRelevantCallAndType(invocation, c.Model))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, Language.Syntax.NodeIdentifier(invocation)?.GetLocation(), methodName);
-            }
-        }, Language.SyntaxKind.InvocationExpression);
+                var invocation = (TInvocationExpression)c.Node;
+                var methodName = Language.GetName(invocation);
+
+                if (IsFirstOrLast(methodName) && IsRelevantCallAndType(invocation, c.Model))
+                {
+                    c.ReportIssue(Rule, Language.Syntax.NodeIdentifier(invocation)?.GetLocation(), methodName);
+                }
+            },
+            Language.SyntaxKind.InvocationExpression);
 
     protected static bool IsRelevantType(SyntaxNode right, SemanticModel model) =>
         model.GetSymbolInfo(right).Symbol is IMethodSymbol method

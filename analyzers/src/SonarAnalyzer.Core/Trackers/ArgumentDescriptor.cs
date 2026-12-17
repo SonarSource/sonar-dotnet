@@ -73,7 +73,8 @@ public class ArgumentDescriptor
                                                       Func<IParameterSymbol, bool> parameterConstraint,
                                                       Func<int, bool> argumentPosition,
                                                       RefKind? refKind) =>
-        MethodInvocation(invokedMemberConstraint,
+        MethodInvocation(
+            invokedMemberConstraint,
             invokedMemberNameConstraint,
             (_, _, _) => true,
             parameterConstraint,
@@ -103,7 +104,8 @@ public class ArgumentDescriptor
                                                            Func<IParameterSymbol, bool> parameterConstraint,
                                                            Func<IReadOnlyCollection<SyntaxNode>, int?, bool> argumentListConstraint,
                                                            RefKind? refKind) =>
-        new(MemberKind.Constructor,
+        new(
+            MemberKind.Constructor,
             invokedMemberConstraint: invokedMethodSymbol,
             invokedMemberNameConstraint,
             invokedMemberNodeConstraint,
@@ -137,7 +139,8 @@ public class ArgumentDescriptor
                                                    Func<SemanticModel, ILanguageFacade, SyntaxNode, bool> invokedIndexerExpressionNodeConstraint,
                                                    Func<IParameterSymbol, bool> parameterConstraint,
                                                    Func<IReadOnlyCollection<SyntaxNode>, int?, bool> argumentListConstraint) =>
-        new(MemberKind.Indexer,
+        new(
+            MemberKind.Indexer,
             invokedMemberConstraint: invokedIndexerPropertyMethod,
             invokedMemberNameConstraint: invokedIndexerExpression,
             invokedMemberNodeConstraint: invokedIndexerExpressionNodeConstraint,
@@ -168,7 +171,8 @@ public class ArgumentDescriptor
                                                        Func<SemanticModel, ILanguageFacade, SyntaxNode, bool> attributeNodeConstraint,
                                                        Func<IParameterSymbol, bool> parameterConstraint,
                                                        Func<IReadOnlyCollection<SyntaxNode>, int?, bool> argumentListConstraint) =>
-        new(MemberKind.Attribute,
+        new(
+            MemberKind.Attribute,
             invokedMemberConstraint: attributeConstructorConstraint,
             invokedMemberNameConstraint: attributeNameConstraint,
             invokedMemberNodeConstraint: attributeNodeConstraint,

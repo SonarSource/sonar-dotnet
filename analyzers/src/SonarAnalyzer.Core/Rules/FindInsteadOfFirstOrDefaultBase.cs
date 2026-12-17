@@ -35,7 +35,9 @@ public abstract class FindInsteadOfFirstOrDefaultBase<TSyntaxKind, TInvocationEx
     protected FindInsteadOfFirstOrDefaultBase() : base(DiagnosticId) { }
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
                 var invocation = (TInvocationExpression)c.Node;
 

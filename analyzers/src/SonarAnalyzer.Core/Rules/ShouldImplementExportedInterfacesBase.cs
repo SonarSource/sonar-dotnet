@@ -43,7 +43,8 @@ namespace SonarAnalyzer.Core.Rules
         protected ShouldImplementExportedInterfacesBase() : base(DiagnosticId) { }
 
         protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer,
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
                 c =>
                 {
                     var attributeSyntax = (TAttributeSyntax)c.Node;

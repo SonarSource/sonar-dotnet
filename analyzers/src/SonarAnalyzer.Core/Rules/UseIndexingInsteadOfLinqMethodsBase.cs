@@ -34,24 +34,26 @@ public abstract class UseIndexingInsteadOfLinqMethodsBase<TSyntaxKind, TInvocati
     protected UseIndexingInsteadOfLinqMethodsBase() : base(DiagnosticId) { }
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            var invocation = (TInvocation)c.Node;
-
-            if (HasValidSignature(invocation, out var methodName, out var indexDescriptor)
-                && Language.Syntax.Operands(invocation) is { Left: { } left, Right: { } right }
-                && IsCorrectType(left, c.Model)
-                && IsCorrectCall(right, c.Model)
-                && !IsInEntityFrameworkExpressionTree(c))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(
-                    Rule,
-                    Language.Syntax.NodeIdentifier(invocation)?.GetLocation(),
-                    indexDescriptor is null ? "Indexing" : $"Indexing at {indexDescriptor}",
-                    methodName);
-            }
-        },
-        Language.SyntaxKind.InvocationExpression);
+                var invocation = (TInvocation)c.Node;
+
+                if (HasValidSignature(invocation, out var methodName, out var indexDescriptor)
+                    && Language.Syntax.Operands(invocation) is { Left: { } left, Right: { } right }
+                    && IsCorrectType(left, c.Model)
+                    && IsCorrectCall(right, c.Model)
+                    && !IsInEntityFrameworkExpressionTree(c))
+                {
+                    c.ReportIssue(
+                        Rule,
+                        Language.Syntax.NodeIdentifier(invocation)?.GetLocation(),
+                        indexDescriptor is null ? "Indexing" : $"Indexing at {indexDescriptor}",
+                        methodName);
+                }
+            },
+            Language.SyntaxKind.InvocationExpression);
 
     private bool HasValidSignature(TInvocation invocation, out string methodName, out string indexDescriptor)
     {

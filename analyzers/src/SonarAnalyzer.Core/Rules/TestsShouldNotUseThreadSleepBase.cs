@@ -30,17 +30,19 @@ public abstract class TestsShouldNotUseThreadSleepBase<TMethodSyntax, TSyntaxKin
     protected TestsShouldNotUseThreadSleepBase() : base(DiagnosticId) { }
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            if (c.Node.ToStringContains(nameof(Thread.Sleep), Language.NameComparison)
-                && c.Model.GetSymbolInfo(c.Node).Symbol is IMethodSymbol method
-                && method.Is(KnownType.System_Threading_Thread, nameof(Thread.Sleep))
-                && IsInTestMethod(c.Node, c.Model))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, c.Node);
-            }
-        },
-        Language.SyntaxKind.InvocationExpression);
+                if (c.Node.ToStringContains(nameof(Thread.Sleep), Language.NameComparison)
+                    && c.Model.GetSymbolInfo(c.Node).Symbol is IMethodSymbol method
+                    && method.Is(KnownType.System_Threading_Thread, nameof(Thread.Sleep))
+                    && IsInTestMethod(c.Node, c.Model))
+                {
+                    c.ReportIssue(Rule, c.Node);
+                }
+            },
+            Language.SyntaxKind.InvocationExpression);
 
     private bool IsInTestMethod(SyntaxNode node, SemanticModel model) =>
         node.Ancestors().OfType<TMethodSyntax>().FirstOrDefault() is { } method

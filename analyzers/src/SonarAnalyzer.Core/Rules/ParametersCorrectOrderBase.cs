@@ -27,7 +27,8 @@ namespace SonarAnalyzer.Core.Rules
         protected ParametersCorrectOrderBase() : base(DiagnosticId) { }
 
         protected sealed override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer,
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
                 c =>
                 {
                     const int MinNumberOfNameableArguments = 2;
@@ -60,7 +61,8 @@ namespace SonarAnalyzer.Core.Rules
                             }
                         }
                     }
-                }, InvocationKinds);
+                },
+                InvocationKinds);
 
         protected virtual Location PrimaryLocation(SyntaxNode node) =>
             Language.Syntax.NodeIdentifier(node)?.GetLocation() ?? node.GetLocation();

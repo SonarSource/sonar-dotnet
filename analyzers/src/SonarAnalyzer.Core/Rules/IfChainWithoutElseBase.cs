@@ -34,7 +34,8 @@ namespace SonarAnalyzer.Core.Rules
         protected IfChainWithoutElseBase() : base(DiagnosticId) { }
 
         protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer,
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
                 c =>
                 {
                     var ifNode = (TIfSyntax)c.Node;

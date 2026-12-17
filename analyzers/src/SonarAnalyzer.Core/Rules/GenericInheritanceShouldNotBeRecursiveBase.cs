@@ -34,7 +34,8 @@ namespace SonarAnalyzer.Core.Rules
         protected GenericInheritanceShouldNotBeRecursiveBase() : base(DiagnosticId) { }
 
         protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer,
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
                 c =>
                 {
                     var declaration = (TDeclaration)c.Node;

@@ -43,17 +43,20 @@ public abstract class UseIFormatProviderForParsingDateAndTimeBase<TSyntaxKind> :
     protected UseIFormatProviderForParsingDateAndTimeBase() : base(DiagnosticId) { }
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            if (Language.Syntax.NodeIdentifier(c.Node) is { IsMissing: false } identifier
-                && Array.Exists(ParseMethodNames, x => identifier.ValueText.Equals(x, Language.NameComparison))
-                && c.Model.GetSymbolInfo(c.Node) is { Symbol: IMethodSymbol methodSymbol }
-                && TemporalTypes.Any(x => x.Matches(methodSymbol.ReceiverType))
-                && NotUsingFormatProvider(methodSymbol, c.Node))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, c.Node);
-            }
-        }, Language.SyntaxKind.InvocationExpression);
+                if (Language.Syntax.NodeIdentifier(c.Node) is { IsMissing: false } identifier
+                    && Array.Exists(ParseMethodNames, x => identifier.ValueText.Equals(x, Language.NameComparison))
+                    && c.Model.GetSymbolInfo(c.Node) is { Symbol: IMethodSymbol methodSymbol }
+                    && TemporalTypes.Any(x => x.Matches(methodSymbol.ReceiverType))
+                    && NotUsingFormatProvider(methodSymbol, c.Node))
+                {
+                    c.ReportIssue(Rule, c.Node);
+                }
+            },
+            Language.SyntaxKind.InvocationExpression);
 
     private bool NotUsingFormatProvider(IMethodSymbol methodSymbol, SyntaxNode node)
     {

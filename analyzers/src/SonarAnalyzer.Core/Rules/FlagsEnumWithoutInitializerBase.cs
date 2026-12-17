@@ -31,7 +31,9 @@ namespace SonarAnalyzer.Core.Rules
         protected FlagsEnumWithoutInitializerBase() : base(DiagnosticId) { }
 
         protected sealed override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
+                c =>
                 {
                     if (c.Node.HasFlagsAttribute(c.Model) && !AreAllRequiredMembersInitialized(c.Node) && Language.Syntax.NodeIdentifier(c.Node) is { } identifier)
                     {

@@ -62,7 +62,8 @@ namespace SonarAnalyzer.Core.Rules
                     }
 
                     c.ReportIssue(Rule, topLevelUnary.CreateLocation(GetOperatorToken(lastUnary)), GetOperatorToken(topLevelUnary).ValueText);
-                }, SyntaxKinds.ToArray());
+                },
+                SyntaxKinds.ToArray());
         }
 
         private bool TopLevelUnaryInChain(TSyntaxNode unary) =>

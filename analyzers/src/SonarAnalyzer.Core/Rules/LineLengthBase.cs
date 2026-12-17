@@ -24,8 +24,7 @@ namespace SonarAnalyzer.Core.Rules
 
         private const int DefaultValueMaximum = 200;
 
-        [RuleParameter("maximumLineLength", PropertyType.Integer, "The maximum authorized line length.",
-            DefaultValueMaximum)]
+        [RuleParameter("maximumLineLength", PropertyType.Integer, "The maximum authorized line length.", DefaultValueMaximum)]
         public int Maximum { get; set; } = DefaultValueMaximum;
 
         protected abstract GeneratedCodeRecognizer GeneratedCodeRecognizer { get; }

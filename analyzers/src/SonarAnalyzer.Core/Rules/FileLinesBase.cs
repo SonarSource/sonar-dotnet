@@ -27,8 +27,7 @@ namespace SonarAnalyzer.Core.Rules
 
         private const int DefaultValueMaximum = 1000;
 
-        [RuleParameter("maximumFileLocThreshold", PropertyType.Integer, "Maximum authorized lines in a file.",
-            DefaultValueMaximum)]
+        [RuleParameter("maximumFileLocThreshold", PropertyType.Integer, "Maximum authorized lines in a file.", DefaultValueMaximum)]
         public int Maximum { get; set; } = DefaultValueMaximum;
 
         protected override void Initialize(SonarParametrizedAnalysisContext context)

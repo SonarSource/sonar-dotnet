@@ -34,20 +34,23 @@ public abstract class SetPropertiesInsteadOfMethodsBase<TSyntaxKind, TInvocation
     protected SetPropertiesInsteadOfMethodsBase() : base(DiagnosticId) { }
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            var invocation = (TInvocation)c.Node;
-            var methodName = Language.GetName(invocation);
-
-            if (HasCorrectName(methodName)
-                && HasCorrectArgumentCount(invocation)
-                && TryGetOperands(invocation, out var typeNode, out var methodNode)
-                && IsCorrectType(typeNode, c.Model)
-                && IsCorrectCall(methodNode, c.Model))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, Language.Syntax.NodeIdentifier(invocation)?.GetLocation(), methodName);
-            }
-        }, Language.SyntaxKind.InvocationExpression);
+                var invocation = (TInvocation)c.Node;
+                var methodName = Language.GetName(invocation);
+
+                if (HasCorrectName(methodName)
+                    && HasCorrectArgumentCount(invocation)
+                    && TryGetOperands(invocation, out var typeNode, out var methodNode)
+                    && IsCorrectType(typeNode, c.Model)
+                    && IsCorrectCall(methodNode, c.Model))
+                {
+                    c.ReportIssue(Rule, Language.Syntax.NodeIdentifier(invocation)?.GetLocation(), methodName);
+                }
+            },
+            Language.SyntaxKind.InvocationExpression);
 
     private bool HasCorrectName(string methodName) =>
         methodName.Equals(nameof(Enumerable.Min), Language.NameComparison)

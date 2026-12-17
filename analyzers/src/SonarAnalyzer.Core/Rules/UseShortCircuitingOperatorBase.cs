@@ -33,7 +33,9 @@ namespace SonarAnalyzer.Core.Rules
         protected UseShortCircuitingOperatorBase() : base(DiagnosticId) { }
 
         protected sealed override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
+                c =>
                 {
                     if (c.Node is TBinaryExpression node
                         && Language.Syntax.BinaryExpressionLeft(node) is { } left

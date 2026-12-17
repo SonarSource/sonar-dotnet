@@ -30,17 +30,19 @@ public abstract class UseTestableTimeProviderBase<TSyntaxKind> : SonarDiagnostic
 
     protected UseTestableTimeProviderBase() : base(DiagnosticId) { }
     protected sealed override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            if (IsDateTimeProviderProperty(Language.Syntax.NodeIdentifier(c.Node).Value.Text)
-                && c.Model.GetSymbolInfo(c.Node).Symbol is IPropertySymbol property
-                && property.IsInType(trackedTypes)
-                && !c.Node.Ancestors().Any(x => Ignore(x, c.Model)))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, c.Node.Parent);
-            }
-        },
-        Language.SyntaxKind.IdentifierName);
+                if (IsDateTimeProviderProperty(Language.Syntax.NodeIdentifier(c.Node).Value.Text)
+                    && c.Model.GetSymbolInfo(c.Node).Symbol is IPropertySymbol property
+                    && property.IsInType(trackedTypes)
+                    && !c.Node.Ancestors().Any(x => Ignore(x, c.Model)))
+                {
+                    c.ReportIssue(Rule, c.Node.Parent);
+                }
+            },
+            Language.SyntaxKind.IdentifierName);
 
     private bool IsDateTimeProviderProperty(string name) =>
         nameof(DateTime.Now).Equals(name, Language.NameComparison)

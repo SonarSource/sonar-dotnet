@@ -37,14 +37,17 @@ public abstract class DoNotUseDateTimeNowBase<TSyntaxKind> : SonarDiagnosticAnal
     protected DoNotUseDateTimeNowBase() : base(DiagnosticId) { }
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            if ((IsDateTimeNowOrToday(c.Node, c.Model) || IsDateTimeOffsetNowDateTime(c.Node, c.Model))
-                && !IsInsideNameOf(c.Node))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
+            {
+                if ((IsDateTimeNowOrToday(c.Node, c.Model) || IsDateTimeOffsetNowDateTime(c.Node, c.Model))
+                    && !IsInsideNameOf(c.Node))
                 {
                     c.ReportIssue(Rule, c.Node);
                 }
-        }, Language.SyntaxKind.SimpleMemberAccessExpression);
+            },
+            Language.SyntaxKind.SimpleMemberAccessExpression);
 
     private bool IsDateTimeNowOrToday(SyntaxNode node, SemanticModel semanticModel) =>
         MatchesAnyProperty(node, semanticModel, DateTimeNow, DateTimeToday);

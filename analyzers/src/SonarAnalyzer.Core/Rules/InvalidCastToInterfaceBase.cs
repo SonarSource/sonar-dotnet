@@ -37,7 +37,9 @@ public abstract class InvalidCastToInterfaceBase<TSyntaxKind> : SonarDiagnosticA
             compilationStartContext =>
             {
                 var interfaceImplementers = BuildTypeMap(compilationStartContext.Compilation.GlobalNamespace.AllNamedTypes);
-                compilationStartContext.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
+                compilationStartContext.RegisterNodeAction(
+                    Language.GeneratedCodeRecognizer,
+                    c =>
                     {
                         var type = Language.Syntax.CastType(c.Node);
                         var interfaceType = c.Model.GetTypeInfo(type).Type as INamedTypeSymbol;

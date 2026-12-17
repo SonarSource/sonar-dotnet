@@ -33,26 +33,29 @@ public abstract class UseLambdaParameterInConcurrentDictionaryBase<TSyntaxKind, 
     protected UseLambdaParameterInConcurrentDictionaryBase() : base(DiagnosticId) { }
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            var invocation = (TInvocationExpression)c.Node;
-
-            if (HasCorrectName(Language.GetName(invocation))
-                && Language.Syntax.Operands(invocation) is { Left: { } left, Right: { } right }
-                && IsCorrectType(left, c.Model)
-                && IsCorrectCall(right, c.Model)
-                && GetArguments(invocation) is { Count: > 1 } arguments
-                && TryGetKeyName(arguments[0], out var keyName))
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                for (var i = 1; i < arguments.Count; i++)
+                var invocation = (TInvocationExpression)c.Node;
+
+                if (HasCorrectName(Language.GetName(invocation))
+                    && Language.Syntax.Operands(invocation) is { Left: { } left, Right: { } right }
+                    && IsCorrectType(left, c.Model)
+                    && IsCorrectCall(right, c.Model)
+                    && GetArguments(invocation) is { Count: > 1 } arguments
+                    && TryGetKeyName(arguments[0], out var keyName))
                 {
-                    if (IsLambdaAndContainsIdentifier(arguments[i], keyName))
+                    for (var i = 1; i < arguments.Count; i++)
                     {
-                        c.ReportIssue(Rule, arguments[i], keyName);
+                        if (IsLambdaAndContainsIdentifier(arguments[i], keyName))
+                        {
+                            c.ReportIssue(Rule, arguments[i], keyName);
+                        }
                     }
                 }
-            }
-        }, Language.SyntaxKind.InvocationExpression);
+            },
+            Language.SyntaxKind.InvocationExpression);
 
     private bool HasCorrectName(string methodName) =>
         methodName.Equals("GetOrAdd", Language.NameComparison)

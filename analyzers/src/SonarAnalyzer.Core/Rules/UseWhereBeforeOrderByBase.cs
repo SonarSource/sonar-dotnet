@@ -29,23 +29,25 @@ public abstract class UseWhereBeforeOrderByBase<TSyntaxKind, TInvocation> : Sona
     protected UseWhereBeforeOrderByBase() : base(DiagnosticId) { }
 
     protected override void Initialize(SonarAnalysisContext context) =>
-        context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            var invocation = (TInvocation)c.Node;
-
-            if (Language.GetName(invocation).Equals("Where", Language.NameComparison)
-                && Language.Syntax.Operands(invocation) is { Left: { } left, Right: { } right }
-                && LeftHasCorrectName(left, out var orderByMethodDescription)
-                && MethodIsLinqExtension(left, c.Model)
-                && MethodIsLinqExtension(right, c.Model)
-                && !IsIndexedLinqWhere(invocation, c.Model)
-                && Language.Syntax.NodeIdentifier(right) is { } rightIdentifier
-                && Language.Syntax.NodeIdentifier(left) is { } leftIdentifier)
+        context.RegisterNodeAction(
+            Language.GeneratedCodeRecognizer,
+            c =>
             {
-                c.ReportIssue(Rule, rightIdentifier.GetLocation(), [leftIdentifier.ToSecondaryLocation(SecondaryMessage, orderByMethodDescription)], orderByMethodDescription);
-            }
-        },
-        Language.SyntaxKind.InvocationExpression);
+                var invocation = (TInvocation)c.Node;
+
+                if (Language.GetName(invocation).Equals("Where", Language.NameComparison)
+                    && Language.Syntax.Operands(invocation) is { Left: { } left, Right: { } right }
+                    && LeftHasCorrectName(left, out var orderByMethodDescription)
+                    && MethodIsLinqExtension(left, c.Model)
+                    && MethodIsLinqExtension(right, c.Model)
+                    && !IsIndexedLinqWhere(invocation, c.Model)
+                    && Language.Syntax.NodeIdentifier(right) is { } rightIdentifier
+                    && Language.Syntax.NodeIdentifier(left) is { } leftIdentifier)
+                {
+                    c.ReportIssue(Rule, rightIdentifier.GetLocation(), [leftIdentifier.ToSecondaryLocation(SecondaryMessage, orderByMethodDescription)], orderByMethodDescription);
+                }
+            },
+            Language.SyntaxKind.InvocationExpression);
 
     private bool LeftHasCorrectName(SyntaxNode left, out string methodName)
     {

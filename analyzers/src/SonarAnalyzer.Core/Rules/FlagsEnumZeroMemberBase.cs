@@ -26,7 +26,9 @@ namespace SonarAnalyzer.Core.Rules
         protected FlagsEnumZeroMemberBase() : base(DiagnosticId) { }
 
         protected sealed override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
+                c =>
                 {
                     if (c.Node.HasFlagsAttribute(c.Model)
                         && ZeroMember(c.Node, c.Model) is { } zeroMember

@@ -31,7 +31,9 @@ namespace SonarAnalyzer.Core.Rules
         protected ParameterNameMatchesOriginalBase() : base(DiagnosticId) { }
 
         protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(Language.GeneratedCodeRecognizer, c =>
+            context.RegisterNodeAction(
+                Language.GeneratedCodeRecognizer,
+                c =>
                 {
                     var methodSyntax = (TMethodDeclarationSyntax)c.Node;
                     if (c.Model.GetDeclaredSymbol(methodSyntax) is IMethodSymbol methodSymbol && methodSymbol.Parameters.Any())
