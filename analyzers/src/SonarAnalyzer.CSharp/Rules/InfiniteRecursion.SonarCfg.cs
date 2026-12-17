@@ -26,7 +26,7 @@ namespace SonarAnalyzer.CSharp.Rules
             public void CheckForNoExitProperty(SonarSyntaxNodeReportingContext c, PropertyDeclarationSyntax property, IPropertySymbol propertySymbol)
             {
                 IControlFlowGraph cfg;
-                if (property.ExpressionBody?.Expression != null)
+                if (property.ExpressionBody?.Expression is not null)
                 {
                     if (CSharpControlFlowGraph.TryGet(property, c.Model, out cfg))
                     {
@@ -40,7 +40,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 }
 
                 var accessors = property.AccessorList?.Accessors.Where(a => a.HasBodyOrExpressionBody);
-                if (accessors != null)
+                if (accessors is not null)
                 {
                     foreach (var accessor in accessors)
                     {

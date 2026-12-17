@@ -28,7 +28,7 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override DiagnosticDescriptor Rule => rule;
 
         protected override int GetArgumentCount(InvocationExpressionSyntax invocation) =>
-            invocation.ArgumentList == null ? 0 : invocation.ArgumentList.Arguments.Count;
+            invocation.ArgumentList is null ? 0 : invocation.ArgumentList.Arguments.Count;
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(

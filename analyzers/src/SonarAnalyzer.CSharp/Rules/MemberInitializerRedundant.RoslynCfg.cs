@@ -88,7 +88,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 };
 
             private static bool InstanceReferencesThis(IOperation instance) =>
-                instance == null || instance.IsAnyKind(OperationKindEx.FlowCaptureReference, OperationKindEx.InstanceReference);
+                instance is null || instance.IsAnyKind(OperationKindEx.FlowCaptureReference, OperationKindEx.InstanceReference);
         }
     }
 }

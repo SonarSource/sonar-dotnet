@@ -55,11 +55,11 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsExceptionToTheRule(LiteralExpressionSyntax literalExpression) =>
             NotConsideredAsMagicNumbers.Contains(literalExpression.Token.ValueText)
-            || literalExpression.FirstAncestorOrSelf<VariableDeclarationSyntax>() != null
-            || literalExpression.FirstAncestorOrSelf<ParameterSyntax>() != null
-            || literalExpression.FirstAncestorOrSelf<EnumMemberDeclarationSyntax>() != null
+            || literalExpression.FirstAncestorOrSelf<VariableDeclarationSyntax>() is not null
+            || literalExpression.FirstAncestorOrSelf<ParameterSyntax>() is not null
+            || literalExpression.FirstAncestorOrSelf<EnumMemberDeclarationSyntax>() is not null
             || literalExpression.FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.ValueText == nameof(object.GetHashCode)
-            || literalExpression.FirstAncestorOrSelf<PragmaWarningDirectiveTriviaSyntax>() != null
+            || literalExpression.FirstAncestorOrSelf<PragmaWarningDirectiveTriviaSyntax>() is not null
             || IsInsideProperty(literalExpression)
             || IsSingleDigitInToleratedComparisons(literalExpression)
             || IsToleratedArgument(literalExpression);
@@ -69,7 +69,7 @@ namespace SonarAnalyzer.CSharp.Rules
         //   - A { get { return MAGIC_NUMBER; } }
         private static bool IsInsideProperty(SyntaxNode node)
         {
-            if (node.FirstAncestorOrSelf<PropertyDeclarationSyntax>() == null)
+            if (node.FirstAncestorOrSelf<PropertyDeclarationSyntax>() is null)
             {
                 return false;
             }

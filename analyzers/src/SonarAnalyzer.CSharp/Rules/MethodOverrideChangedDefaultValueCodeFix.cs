@@ -34,7 +34,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var diagnosticSpan = diagnostic.Location.SourceSpan;
             var syntaxNode = root.FindNode(diagnosticSpan);
             var parameter = syntaxNode?.FirstAncestorOrSelf<ParameterSyntax>();
-            if (parameter == null)
+            if (parameter is null)
             {
                 return;
             }
@@ -59,7 +59,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 var index = methodSymbol.Parameters.IndexOf(parameterSymbol);
                 var overriddenMember = methodSymbol.OverriddenMember ?? methodSymbol.InterfaceMembers().FirstOrDefault();
                 if (index == -1
-                    || overriddenMember == null)
+                    || overriddenMember is null)
                 {
                     return;
                 }
@@ -97,7 +97,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var defaultSyntax = (overriddenParameter.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() as ParameterSyntax)?.Default;
-            if (defaultSyntax != null)
+            if (defaultSyntax is not null)
             {
                 newParameterSyntax = parameter.WithDefault(defaultSyntax.WithoutTrivia().WithAdditionalAnnotations(Formatter.Annotation));
                 return true;

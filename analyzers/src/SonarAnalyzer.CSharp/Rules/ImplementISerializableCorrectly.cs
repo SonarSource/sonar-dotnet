@@ -80,7 +80,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 yield break;
             }
 
-            if (getObjectData == null)
+            if (getObjectData is null)
             {
                 var serializableFields = GetSerializableFieldNames(typeSymbol).ToList();
                 if (serializableFields.Any())
@@ -99,7 +99,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static IEnumerable<SecondaryLocation> CheckGetObjectDataAccessibility(TypeDeclarationSyntax typeDeclaration, INamedTypeSymbol typeSymbol, IMethodSymbol getObjectData)
         {
-            if (getObjectData == null || typeSymbol.IsSealed || IsPublicVirtual(getObjectData) || IsExplicitImplementation(getObjectData))
+            if (getObjectData is null || typeSymbol.IsSealed || IsPublicVirtual(getObjectData) || IsExplicitImplementation(getObjectData))
             {
                 yield break;
             }

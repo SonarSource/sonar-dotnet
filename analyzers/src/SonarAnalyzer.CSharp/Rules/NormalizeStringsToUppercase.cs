@@ -47,7 +47,7 @@ namespace SonarAnalyzer.CSharp.Rules
             // ToLower and ToLowerInvariant are extension methods for string but not for char
             var isExtensionMethod = memberDescriptor.ContainingType == KnownType.System_String;
 
-            return invocation.ArgumentList != null
+            return invocation.ArgumentList is not null
                 && invocation.ArgumentList.Arguments.Count == (isExtensionMethod ? 1 : 2)
                 && invocation.ArgumentList.Arguments[isExtensionMethod ? 0 : 1].Expression.ToString() == "CultureInfo.InvariantCulture";
         }

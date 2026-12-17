@@ -35,13 +35,13 @@ namespace SonarAnalyzer.CSharp.Rules
                     var methodSymbol = c.Model.GetDeclaredSymbol(method);
 
                     if (methodSymbol is not { IsOverride: true }
-                        || methodSymbol.OverriddenMethod == null)
+                        || methodSymbol.OverriddenMethod is null)
                     {
                         return;
                     }
 
                     var lastParameter = method.ParameterList.Parameters.LastOrDefault();
-                    if (lastParameter == null)
+                    if (lastParameter is null)
                     {
                         return;
                     }

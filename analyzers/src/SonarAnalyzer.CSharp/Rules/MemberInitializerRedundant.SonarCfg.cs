@@ -71,7 +71,7 @@ namespace SonarAnalyzer.CSharp.Rules
                         case SyntaxKind.SimpleMemberAccessExpression:
                             {
                                 var memberAccess = RedundancyChecker.PossibleMemberAccessParent(instruction);
-                                if (memberAccess != null && redundancyChecker.TryGetReadWriteFromMemberAccess(memberAccess, out var isRead))
+                                if (memberAccess is not null && redundancyChecker.TryGetReadWriteFromMemberAccess(memberAccess, out var isRead))
                                 {
                                     return isRead;
                                 }

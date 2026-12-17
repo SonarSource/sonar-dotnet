@@ -52,7 +52,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var defaultValueAttribute = attributes.FirstOrDefault(a => a.Symbol.IsInType(KnownType.System_ComponentModel_DefaultValueAttribute));
-                    if (defaultValueAttribute != null)
+                    if (defaultValueAttribute is not null)
                     {
                         c.ReportIssue(Rule, defaultValueAttribute.Node);
                     }

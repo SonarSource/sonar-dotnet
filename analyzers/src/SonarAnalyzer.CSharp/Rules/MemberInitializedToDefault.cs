@@ -41,7 +41,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var propertyDeclaration = (PropertyDeclarationSyntax)context.Node;
 
-            if (propertyDeclaration.Initializer == null
+            if (propertyDeclaration.Initializer is null
                 || !propertyDeclaration.IsAutoProperty)
             {
                 return;
@@ -49,7 +49,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var propertySymbol = context.Model.GetDeclaredSymbol(propertyDeclaration);
 
-            if (propertySymbol != null
+            if (propertySymbol is not null
                 && IsDefaultValueInitializer(propertyDeclaration.Initializer, propertySymbol.Type))
             {
                 context.ReportIssue(Rule, propertyDeclaration.Initializer, propertySymbol.Name);

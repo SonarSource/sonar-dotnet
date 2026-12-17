@@ -50,7 +50,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var methodSymbol = c.Model.GetDeclaredSymbol(methodDeclaration);
-                    if (methodSymbol == null
+                    if (methodSymbol is null
                         || methodSymbol.IsMainMethod()
                         || methodSymbol.InterfaceMembers().Any()
                         || methodSymbol.OverriddenMember is not null

@@ -70,7 +70,7 @@ public sealed class MultilineBlocksWithoutBrace : SonarDiagnosticAnalyzer
     {
         var statement = ifStatement.Statement;
 
-        while (ifStatement is { })
+        while (ifStatement is not null)
         {
             if (ifStatement.Else is null)
             {

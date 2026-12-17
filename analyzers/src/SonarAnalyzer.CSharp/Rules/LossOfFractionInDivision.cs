@@ -113,7 +113,7 @@ namespace SonarAnalyzer.CSharp.Rules
             if (outerTuple is { Parent: AssignmentExpressionSyntax { FlattenedTupleAssignments: { } assignmentMappings } })
             {
                 var divisionResult = assignmentMappings.FirstOrDefault(x => x.Right.Equals(division)).Left;
-                if (divisionResult is { })
+                if (divisionResult is not null)
                 {
                     divisionResultType = semanticModel.GetTypeInfo(divisionResult).Type;
                     return divisionResultType.IsAny(KnownType.NonIntegralNumbersFromInteger);

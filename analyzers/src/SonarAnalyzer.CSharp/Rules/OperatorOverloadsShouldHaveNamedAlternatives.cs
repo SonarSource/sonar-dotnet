@@ -94,14 +94,14 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var operatorDeclaration = (OperatorDeclarationSyntax)c.Node;
                     var operatorSymbol = c.Model.GetDeclaredSymbol(operatorDeclaration);
-                    if (operatorSymbol == null ||
+                    if (operatorSymbol is null ||
                         operatorSymbol.MethodKind != MethodKind.UserDefinedOperator)
                     {
                         return;
                     }
 
                     var operatorName = operatorNames.GetValueOrDefault(operatorSymbol.Name);
-                    if (operatorName != null &&
+                    if (operatorName is not null &&
                         !HasAlternativeMethod(operatorSymbol, out var operatorAlternativeMethodName))
                     {
                         c.ReportIssue(rule, operatorDeclaration.OperatorToken, operatorAlternativeMethodName, operatorName);
@@ -123,7 +123,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool HasAlternativeMethod(IMethodSymbol operatorSymbol, out string operatorAlternativeMethodName)
         {
             operatorAlternativeMethodName = operatorAlternatives.GetValueOrDefault(operatorSymbol.Name);
-            if (operatorAlternativeMethodName == null ||
+            if (operatorAlternativeMethodName is null ||
                 HasMethodWithName(operatorAlternativeMethodName))
             {
                 return true;
@@ -132,7 +132,7 @@ namespace SonarAnalyzer.CSharp.Rules
             // Suggest only the "main" alternatives, the "other" alternatives are to loosen the rule
             var otherOperatorAlternativeMethodName = otherOperatorAlternatives.GetValueOrDefault(operatorSymbol.Name);
 
-            return otherOperatorAlternativeMethodName != null &&
+            return otherOperatorAlternativeMethodName is not null &&
                 HasMethodWithName(otherOperatorAlternativeMethodName);
 
             bool HasMethodWithName(string name) =>

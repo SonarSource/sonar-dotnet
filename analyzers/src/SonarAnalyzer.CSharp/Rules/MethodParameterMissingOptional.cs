@@ -40,13 +40,13 @@ namespace SonarAnalyzer.CSharp.Rules
                     var attributes = AttributeSyntaxSymbolMapping.GetAttributesForParameter(parameter, c.Model).ToList();
 
                     var defaultParameterValueAttribute = attributes.FirstOrDefault(a => a.Symbol.IsInType(KnownType.System_Runtime_InteropServices_DefaultParameterValueAttribute));
-                    if (defaultParameterValueAttribute == null)
+                    if (defaultParameterValueAttribute is null)
                     {
                         return;
                     }
 
                     var optionalAttribute = attributes.FirstOrDefault(a => a.Symbol.IsInType(KnownType.System_Runtime_InteropServices_OptionalAttribute));
-                    if (optionalAttribute == null)
+                    if (optionalAttribute is null)
                     {
                         c.ReportIssue(Rule, defaultParameterValueAttribute.Node);
                     }

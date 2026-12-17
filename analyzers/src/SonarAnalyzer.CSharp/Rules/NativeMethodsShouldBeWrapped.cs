@@ -71,8 +71,8 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var methodSymbol = c.Model.GetDeclaredSymbol(methodDeclaration);
-            if (methodSymbol == null
-                || (methodSymbol.IsExtern && methodDeclaration.ParameterList == null))
+            if (methodSymbol is null
+                || (methodSymbol.IsExtern && methodDeclaration.ParameterList is null))
             {
                 return;
             }

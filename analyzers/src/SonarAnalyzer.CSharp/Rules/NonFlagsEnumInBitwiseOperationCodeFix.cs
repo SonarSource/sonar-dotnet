@@ -44,7 +44,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var flagsAttributeType = semanticModel.Compilation.GetTypeByMetadataName(KnownType.System_FlagsAttribute);
-            if (flagsAttributeType == null)
+            if (flagsAttributeType is null)
             {
                 return;
             }
@@ -52,7 +52,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var currentSolution = context.Document.Project.Solution;
             var documentId = currentSolution.GetDocumentId(enumDeclaration.SyntaxTree);
 
-            if (documentId == null)
+            if (documentId is null)
             {
                 return;
             }

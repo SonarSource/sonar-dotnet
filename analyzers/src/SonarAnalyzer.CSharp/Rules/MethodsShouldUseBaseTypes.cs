@@ -72,7 +72,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 }
 
                 var symbolUsedAs = FindParameterUseAsType(identifierReference, semanticModel);
-                if (symbolUsedAs != null
+                if (symbolUsedAs is not null
                     && !IsNestedGeneric(symbolUsedAs)) // In order to avoid triggering "S4017: Refactor this method to remove the nested type argument."
                 {
                     paramData.AddUsage(symbolUsedAs);
@@ -126,7 +126,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             return conditionalAccessExpression switch
             {
-                MemberBindingExpressionSyntax { Name: { } } binding => HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(binding.Name).Symbol, callSite),
+                MemberBindingExpressionSyntax { Name: not null } binding => HandlePropertyOrField(identifier, semanticModel.GetSymbolInfo(binding.Name).Symbol, callSite),
                 InvocationExpressionSyntax { Expression: MemberBindingExpressionSyntax memberBinding } => HandleInvocation(
                     identifier,
                     semanticModel.GetSymbolInfo(memberBinding).Symbol,
@@ -167,19 +167,19 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static INamedTypeSymbol FindOriginatingSymbol(ISymbol accessedMember, ISymbol usageSite)
         {
-            if (accessedMember == null)
+            if (accessedMember is null)
             {
                 return null;
             }
 
             var originatingInterface = accessedMember.InterfaceMembers().FirstOrDefault()?.ContainingType;
-            if (originatingInterface != null && IsNotInternalOrSameAssembly(originatingInterface) && !originatingInterface.Is(KnownType.System_Runtime_InteropServices_Exception))
+            if (originatingInterface is not null && IsNotInternalOrSameAssembly(originatingInterface) && !originatingInterface.Is(KnownType.System_Runtime_InteropServices_Exception))
             {
                 return originatingInterface;
             }
 
             var originatingType = accessedMember.OverriddenMember?.ContainingType;
-            return originatingType != null && IsNotInternalOrSameAssembly(originatingType)
+            return originatingType is not null && IsNotInternalOrSameAssembly(originatingType)
                 ? originatingType
                 : accessedMember.ContainingType;
 
@@ -278,7 +278,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var currentSymbol = typeSymbol.BaseType;
 
-                    while (currentSymbol != null)
+                    while (currentSymbol is not null)
                     {
                         if (DerivesOrImplementsAll(currentSymbol))
                         {

@@ -31,7 +31,7 @@ namespace SonarAnalyzer.CSharp.Rules
             method.ParameterList?.Parameters ?? Enumerable.Empty<ParameterSyntax>();
 
         protected override bool IsOptional(ParameterSyntax parameter) =>
-            parameter.Default != null && parameter.Default.Value != null;
+            parameter.Default is not null && parameter.Default.Value is not null;
 
         protected override Location GetReportLocation(ParameterSyntax parameter) =>
             parameter.Default.GetLocation();

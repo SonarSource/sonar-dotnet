@@ -52,13 +52,13 @@ namespace SonarAnalyzer.CSharp.Rules
             var memberDeclaration = (TMemberSyntax)analysisContext.Node;
 
             var explicitInterfaceSpecifier = getExplicitInterfaceSpecifier(memberDeclaration);
-            if (explicitInterfaceSpecifier == null)
+            if (explicitInterfaceSpecifier is null)
             {
                 return;
             }
 
             var declaration = (TypeDeclarationSyntax)memberDeclaration.FirstAncestorOrSelf<SyntaxNode>(x => x is TypeDeclarationSyntax);
-            if (declaration == null
+            if (declaration is null
                 || declaration.Identifier.IsMissing
                 || !IsDeclarationTracked(declaration, analysisContext.Model))
             {

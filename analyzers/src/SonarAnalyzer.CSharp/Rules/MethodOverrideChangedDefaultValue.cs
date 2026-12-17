@@ -40,9 +40,13 @@ namespace SonarAnalyzer.CSharp.Rules
                     var method = (MethodDeclarationSyntax)c.Node;
                     var methodSymbol = c.Model.GetDeclaredSymbol(method);
 
+                    if (methodSymbol is null)
+                    {
+                        return;
+                    }
+
                     var overriddenMember = methodSymbol.OverriddenMember ?? methodSymbol.InterfaceMembers().FirstOrDefault();
-                    if (methodSymbol == null
-                        || overriddenMember == null)
+                    if (overriddenMember is null)
                     {
                         return;
                     }

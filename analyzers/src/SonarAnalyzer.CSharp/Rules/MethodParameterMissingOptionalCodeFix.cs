@@ -32,15 +32,15 @@ namespace SonarAnalyzer.CSharp.Rules
             var diagnosticSpan = diagnostic.Location.SourceSpan;
             var attribute = root.FindNode(diagnosticSpan, getInnermostNodeForTie: true) as AttributeSyntax;
             var attributeList = attribute?.Parent as AttributeListSyntax;
-            if (attribute == null
-                || attributeList == null)
+            if (attribute is null
+                || attributeList is null)
             {
                 return;
             }
 
             var semanticModel = await context.Document.GetSemanticModelAsync().ConfigureAwait(false);
             var optionalAttribute = semanticModel?.Compilation.GetTypeByMetadataName(KnownType.System_Runtime_InteropServices_OptionalAttribute);
-            if (optionalAttribute == null)
+            if (optionalAttribute is null)
             {
                 return;
             }

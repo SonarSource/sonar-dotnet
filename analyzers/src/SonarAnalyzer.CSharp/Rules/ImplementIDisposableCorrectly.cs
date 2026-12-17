@@ -79,7 +79,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             public List<SecondaryLocation> GetIssueLocations(TypeDeclarationSyntax typeDeclarationSyntax)
             {
-                if (typeSymbol == null || typeSymbol.IsSealed)
+                if (typeSymbol is null || typeSymbol.IsSealed)
                 {
                     return new List<SecondaryLocation>();
                 }
@@ -87,7 +87,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 if (typeSymbol.BaseType.Implements(KnownType.System_IDisposable))
                 {
                     var iDisposableInterfaceSyntax = baseTypes?.Types.FirstOrDefault(IsOrImplementsIDisposable);
-                    if (iDisposableInterfaceSyntax != null)
+                    if (iDisposableInterfaceSyntax is not null)
                     {
                         AddSecondaryLocation(
                             iDisposableInterfaceSyntax.GetLocation(),
@@ -167,7 +167,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             private void VerifyDispose(MethodDeclarationSyntax disposeMethod, bool isSealedClass)
             {
-                if (disposeMethod == null)
+                if (disposeMethod is null)
                 {
                     return;
                 }
@@ -195,7 +195,7 @@ namespace SonarAnalyzer.CSharp.Rules
                         remediation = "should call 'Dispose(true)', 'GC.SuppressFinalize(this)' and nothing else.";
                     }
 
-                    if (remediation != null)
+                    if (remediation is not null)
                     {
                         AddSecondaryLocation(disposeMethod.Identifier.GetLocation(), $"'{typeSymbol.Name}.Dispose()' {remediation}");
                     }
@@ -204,7 +204,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 // Because of partial classes we cannot always rely on the current semantic model.
                 // See issue: https://github.com/SonarSource/sonar-dotnet/issues/690
                 var disposeMethodSymbol = disposeMethod.SyntaxTree.SemanticModelOrDefault(semanticModel)?.GetDeclaredSymbol(disposeMethod);
-                if (disposeMethodSymbol == null)
+                if (disposeMethodSymbol is null)
                 {
                     return;
                 }
@@ -252,7 +252,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             private static bool HasStatementsCount(BaseMethodDeclarationSyntax methodDeclaration, int expectedStatementsCount) =>
                 methodDeclaration.Body?.Statements.Count == expectedStatementsCount
-                || (methodDeclaration.ExpressionBody() != null && expectedStatementsCount == 1); // Expression body has only one statement
+                || (methodDeclaration.ExpressionBody() is not null && expectedStatementsCount == 1); // Expression body has only one statement
 
             private static IEnumerable<SyntaxNode> FindMethodDeclarations(INamedTypeSymbol typeSymbol, Func<IMethodSymbol, bool> predicate) =>
                 typeSymbol.GetMembers().OfType<IMethodSymbol>().Where(predicate).Select(x => x.ImplementationSyntax);

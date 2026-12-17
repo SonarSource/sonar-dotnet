@@ -151,12 +151,12 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             typeofExpression = binary.Left as TypeOfExpressionSyntax;
             getTypeSide = binary.Right;
-            if (typeofExpression == null)
+            if (typeofExpression is null)
             {
                 typeofExpression = binary.Right as TypeOfExpressionSyntax;
                 getTypeSide = binary.Left;
             }
-            return typeofExpression != null;
+            return typeofExpression is not null;
         }
 
         private static InvocationExpressionSyntax IsInstanceOfTypeCall(InvocationExpressionSyntax invocation, ExpressionSyntax typeInstance, ArgumentSyntax getTypeCallInArgument) =>
