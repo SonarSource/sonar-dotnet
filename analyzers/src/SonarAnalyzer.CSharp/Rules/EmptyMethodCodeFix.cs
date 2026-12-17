@@ -75,8 +75,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var memberAccessRoot = systemNeedsToBeAdded
                 ? (NameSyntax)SyntaxFactory.QualifiedName(
-                        SyntaxFactory.IdentifierName(LiteralSystem),
-                        SyntaxFactory.IdentifierName(LiteralNotSupportedException))
+                    SyntaxFactory.IdentifierName(LiteralSystem),
+                    SyntaxFactory.IdentifierName(LiteralNotSupportedException))
                 : SyntaxFactory.IdentifierName(LiteralNotSupportedException);
 
             context.RegisterCodeFix(

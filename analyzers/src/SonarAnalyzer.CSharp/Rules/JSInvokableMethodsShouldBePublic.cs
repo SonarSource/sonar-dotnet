@@ -29,12 +29,12 @@ public sealed class JSInvokableMethodsShouldBePublic : SonarDiagnosticAnalyzer
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(c =>
-        {
-            if (c.Compilation.GetTypeByMetadataName(KnownType.Microsoft_JSInterop_JSInvokable) is not null)
             {
-                c.RegisterNodeAction(CheckMethod, SyntaxKind.MethodDeclaration);
-            }
-        });
+                if (c.Compilation.GetTypeByMetadataName(KnownType.Microsoft_JSInterop_JSInvokable) is not null)
+                {
+                    c.RegisterNodeAction(CheckMethod, SyntaxKind.MethodDeclaration);
+                }
+            });
 
     private static void CheckMethod(SonarSyntaxNodeReportingContext context)
     {

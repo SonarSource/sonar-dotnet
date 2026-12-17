@@ -36,23 +36,23 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var catchClause = (CatchClauseSyntax)c.Node;
-                if (c.AzureFunctionMethod() is { } entryPoint
-                    && HasLoggerInScope(entryPoint))
                 {
-                    var walker = new LoggerCallWalker(c.Model, c.Cancel);
-                    walker.SafeVisit(catchClause.Block);
-                    // Exception handling in the filter clause preserves log scopes and is therefore recommended
-                    // See https://blog.stephencleary.com/2020/06/a-new-pattern-for-exception-logging.html
-                    walker.SafeVisit(catchClause.Filter?.FilterExpression);
-                    if (!walker.HasValidLoggerCall)
+                    var catchClause = (CatchClauseSyntax)c.Node;
+                    if (c.AzureFunctionMethod() is { } entryPoint
+                        && HasLoggerInScope(entryPoint))
                     {
-                        c.ReportIssue(Rule, catchClause.CatchKeyword.GetLocation(), walker.InvalidLoggerInvocationLocations);
+                        var walker = new LoggerCallWalker(c.Model, c.Cancel);
+                        walker.SafeVisit(catchClause.Block);
+                        // Exception handling in the filter clause preserves log scopes and is therefore recommended
+                        // See https://blog.stephencleary.com/2020/06/a-new-pattern-for-exception-logging.html
+                        walker.SafeVisit(catchClause.Filter?.FilterExpression);
+                        if (!walker.HasValidLoggerCall)
+                        {
+                            c.ReportIssue(Rule, catchClause.CatchKeyword.GetLocation(), walker.InvalidLoggerInvocationLocations);
+                        }
                     }
-                }
-            },
-            SyntaxKind.CatchClause);
+                },
+                SyntaxKind.CatchClause);
 
         private static bool HasLoggerInScope(IMethodSymbol entryPoint) =>
             entryPoint.Parameters.Any(x => x.Type.DerivesOrImplements(KnownType.Microsoft_Extensions_Logging_ILogger))

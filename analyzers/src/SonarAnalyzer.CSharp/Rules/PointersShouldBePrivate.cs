@@ -30,24 +30,24 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var fieldDeclaration = (FieldDeclarationSyntax)c.Node;
-
-                if (fieldDeclaration.Declaration == null)
                 {
-                    return;
-                }
+                    var fieldDeclaration = (FieldDeclarationSyntax)c.Node;
 
-                foreach (var variable in fieldDeclaration.Declaration.Variables)
-                {
-                    if (SymbolIfPointerType(fieldDeclaration.Declaration, variable, c.Model)
-                        is { EffectiveAccessibility: not (Accessibility.Private or Accessibility.Internal), IsReadOnly: false } variableSymbol)
+                    if (fieldDeclaration.Declaration == null)
                     {
-                        c.ReportIssue(Rule, variable, variableSymbol.Name);
+                        return;
                     }
-                }
-            },
-            SyntaxKind.FieldDeclaration);
+
+                    foreach (var variable in fieldDeclaration.Declaration.Variables)
+                    {
+                        if (SymbolIfPointerType(fieldDeclaration.Declaration, variable, c.Model)
+                            is { EffectiveAccessibility: not (Accessibility.Private or Accessibility.Internal), IsReadOnly: false } variableSymbol)
+                        {
+                            c.ReportIssue(Rule, variable, variableSymbol.Name);
+                        }
+                    }
+                },
+                SyntaxKind.FieldDeclaration);
 
         private static IFieldSymbol SymbolIfPointerType(VariableDeclarationSyntax variableDeclaration, VariableDeclaratorSyntax variableDeclarator, SemanticModel semanticModel)
         {

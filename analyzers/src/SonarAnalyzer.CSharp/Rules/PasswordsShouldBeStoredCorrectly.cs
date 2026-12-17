@@ -82,12 +82,12 @@ public sealed class PasswordsShouldBeStoredCorrectly : SonarDiagnosticAnalyzer
         var argumentTracker = CSharpFacade.Instance.Tracker.Argument;
         // Exclude the constructors that have a hashAlgorithm parameter
         var constructorArgument = ArgumentDescriptor.ConstructorInvocation(
-                        ctor => ctor.ContainingType.Is(KnownType.System_Security_Cryptography_Rfc2898DeriveBytes) && ctor.Parameters.Any(x => x.Name == "hashAlgorithm"),
-                        (methodName, comparison) => string.Compare(methodName, "Rfc2898DeriveBytes", comparison) == 0,
-                        null,
-                        x => x.Name == "iterations",
-                        null,
-                        null);
+            ctor => ctor.ContainingType.Is(KnownType.System_Security_Cryptography_Rfc2898DeriveBytes) && ctor.Parameters.Any(x => x.Name == "hashAlgorithm"),
+            (methodName, comparison) => string.Compare(methodName, "Rfc2898DeriveBytes", comparison) == 0,
+            null,
+            x => x.Name == "iterations",
+            null,
+            null);
         var invocationArgument = ArgumentDescriptor.MethodInvocation(KnownType.System_Security_Cryptography_Rfc2898DeriveBytes, "Pbkdf2", "iterations", x => x is 2 or 3);
         Track(
             argumentTracker,

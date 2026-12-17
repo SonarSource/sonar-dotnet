@@ -30,21 +30,21 @@ public sealed class RequireAttributeUsageAttribute : SonarDiagnosticAnalyzer
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterNodeAction(c =>
-        {
-            var classDeclaration = (ClassDeclarationSyntax)c.Node;
-
-            if (c.Model.GetDeclaredSymbol(classDeclaration) is { IsAbstract: false } classSymbol
-                && classSymbol.DerivesFrom(KnownType.System_Attribute)
-                && !classSymbol.HasAttribute(KnownType.System_AttributeUsageAttribute))
             {
-                var additionalText = InheritsAttributeUsage(classSymbol)
-                    ? " to improve readability, even though it inherits it from its base type"
-                    : string.Empty;
+                var classDeclaration = (ClassDeclarationSyntax)c.Node;
 
-                c.ReportIssue(Rule, classDeclaration.Identifier, classSymbol.Name, additionalText);
-            }
-        },
-        SyntaxKind.ClassDeclaration);
+                if (c.Model.GetDeclaredSymbol(classDeclaration) is { IsAbstract: false } classSymbol
+                    && classSymbol.DerivesFrom(KnownType.System_Attribute)
+                    && !classSymbol.HasAttribute(KnownType.System_AttributeUsageAttribute))
+                {
+                    var additionalText = InheritsAttributeUsage(classSymbol)
+                        ? " to improve readability, even though it inherits it from its base type"
+                        : string.Empty;
+
+                    c.ReportIssue(Rule, classDeclaration.Identifier, classSymbol.Name, additionalText);
+                }
+            },
+            SyntaxKind.ClassDeclaration);
 
     private static bool InheritsAttributeUsage(INamedTypeSymbol classSymbol) =>
         classSymbol.SelfAndBaseTypes

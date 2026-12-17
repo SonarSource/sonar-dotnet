@@ -79,16 +79,16 @@ namespace SonarAnalyzer.CSharp.Rules
                         SyntaxKind.PostIncrementExpression);
 
                     cbc.RegisterCodeBlockEndAction(c =>
-                    {
-                        foreach (var fieldWithLocations in locationsForFields)
                         {
-                            var firstPosition = fieldWithLocations.Value.Select(x => x.SourceSpan.Start).Min();
-                            var location = fieldWithLocations.Value.First(x => x.SourceSpan.Start == firstPosition);
-                            var message = GetDiagnosticMessageArgument(c.CodeBlock, c.OwningSymbol, fieldWithLocations.Key);
-                            var secondaryLocations = fieldWithLocations.Key.DeclaringSyntaxReferences.Select(x => x.GetSyntax().ToSecondaryLocation());
-                            c.ReportIssue(Rule, location, secondaryLocations, message);
-                        }
-                    });
+                            foreach (var fieldWithLocations in locationsForFields)
+                            {
+                                var firstPosition = fieldWithLocations.Value.Select(x => x.SourceSpan.Start).Min();
+                                var location = fieldWithLocations.Value.First(x => x.SourceSpan.Start == firstPosition);
+                                var message = GetDiagnosticMessageArgument(c.CodeBlock, c.OwningSymbol, fieldWithLocations.Key);
+                                var secondaryLocations = fieldWithLocations.Key.DeclaringSyntaxReferences.Select(x => x.GetSyntax().ToSecondaryLocation());
+                                c.ReportIssue(Rule, location, secondaryLocations, message);
+                            }
+                        });
                 });
 
         private static void CollectLocationOfStaticField(SemanticModel semanticModel, MultiValueDictionary<IFieldSymbol, Location> locationsForFields, ExpressionSyntax expression)

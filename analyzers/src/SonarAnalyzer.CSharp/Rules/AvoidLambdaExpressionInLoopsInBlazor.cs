@@ -31,26 +31,26 @@ public sealed class AvoidLambdaExpressionInLoopsInBlazor : SonarDiagnosticAnalyz
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(cc =>
-        {
-            // If we are not in a Blazor project, we don't need to register for lambda expressions.
-            if (cc.Compilation.GetTypeByMetadataName(KnownType.Microsoft_AspNetCore_Components_Rendering_RenderTreeBuilder) is null)
             {
-                return;
-            }
-
-            cc.RegisterNodeAction(c =>
+                // If we are not in a Blazor project, we don't need to register for lambda expressions.
+                if (cc.Compilation.GetTypeByMetadataName(KnownType.Microsoft_AspNetCore_Components_Rendering_RenderTreeBuilder) is null)
                 {
-                    var node = (LambdaExpressionSyntax)c.Node;
+                    return;
+                }
 
-                    if (IsWithinLoopBody(node)
-                        && IsWithinRenderTreeBuilderInvocation(node, c.Model))
+                cc.RegisterNodeAction(c =>
                     {
-                        c.ReportIssue(Rule, node);
-                    }
-                },
-                SyntaxKind.SimpleLambdaExpression,
-                SyntaxKind.ParenthesizedLambdaExpression);
-        });
+                        var node = (LambdaExpressionSyntax)c.Node;
+
+                        if (IsWithinLoopBody(node)
+                            && IsWithinRenderTreeBuilderInvocation(node, c.Model))
+                        {
+                            c.ReportIssue(Rule, node);
+                        }
+                    },
+                    SyntaxKind.SimpleLambdaExpression,
+                    SyntaxKind.ParenthesizedLambdaExpression);
+            });
 
     private static bool IsWithinRenderTreeBuilderInvocation(SyntaxNode node, SemanticModel semanticModel) =>
         node.AncestorsAndSelf().Any(x => x is InvocationExpressionSyntax invocation

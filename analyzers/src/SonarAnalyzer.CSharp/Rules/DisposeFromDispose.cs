@@ -32,22 +32,22 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var invocation = (InvocationExpressionSyntax)c.Node;
-                var languageVersion = c.Compilation.LanguageVersion;
-                if (InvocationTargetAndName(invocation, out var fieldCandidate, out var name)
-                    && c.Model.GetSymbolInfo(fieldCandidate).Symbol is IFieldSymbol invocationTarget
-                    && invocationTarget.IsNonStaticNonPublicDisposableField(languageVersion)
-                    && IsDisposeMethodCalled(invocation, c.Model, languageVersion)
-                    && IsDisposableClassOrStruct(invocationTarget.ContainingType, languageVersion)
-                    && !IsCalledInsideDispose(invocation, c.Model)
-                    && FieldDeclaredInType(c.Model, invocation, invocationTarget)
-                    && !FieldDisposedInDispose(c.Model, invocationTarget))
                 {
-                    c.ReportIssue(Rule, name);
-                }
-            },
-            SyntaxKind.InvocationExpression);
+                    var invocation = (InvocationExpressionSyntax)c.Node;
+                    var languageVersion = c.Compilation.LanguageVersion;
+                    if (InvocationTargetAndName(invocation, out var fieldCandidate, out var name)
+                        && c.Model.GetSymbolInfo(fieldCandidate).Symbol is IFieldSymbol invocationTarget
+                        && invocationTarget.IsNonStaticNonPublicDisposableField(languageVersion)
+                        && IsDisposeMethodCalled(invocation, c.Model, languageVersion)
+                        && IsDisposableClassOrStruct(invocationTarget.ContainingType, languageVersion)
+                        && !IsCalledInsideDispose(invocation, c.Model)
+                        && FieldDeclaredInType(c.Model, invocation, invocationTarget)
+                        && !FieldDisposedInDispose(c.Model, invocationTarget))
+                    {
+                        c.ReportIssue(Rule, name);
+                    }
+                },
+                SyntaxKind.InvocationExpression);
 
         private static bool FieldDisposedInDispose(SemanticModel model, IFieldSymbol invocationTarget) =>
             invocationTarget.ContainingSymbol is ITypeSymbol container

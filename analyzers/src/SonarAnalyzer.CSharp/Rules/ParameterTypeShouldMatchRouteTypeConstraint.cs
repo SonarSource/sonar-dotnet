@@ -53,22 +53,22 @@ public sealed class ParameterTypeShouldMatchRouteTypeConstraint : SonarDiagnosti
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(cc =>
-        {
-            // If we are not in a Blazor project, we don't need to go further.
-            if (cc.Compilation.GetTypeByMetadataName(KnownType.Microsoft_AspNetCore_Components_RouteAttribute) is null)
             {
-                return;
-            }
-
-            cc.RegisterSymbolAction(c =>
+                // If we are not in a Blazor project, we don't need to go further.
+                if (cc.Compilation.GetTypeByMetadataName(KnownType.Microsoft_AspNetCore_Components_RouteAttribute) is null)
                 {
-                    foreach (var property in GetPropertyTypeMismatches((INamedTypeSymbol)c.Symbol, c.Compilation))
+                    return;
+                }
+
+                cc.RegisterSymbolAction(c =>
                     {
-                        c.ReportIssue(Rule, property.Type.GetLocation(), property.ToSecondaryLocations(), property.ToPrimaryMessage());
-                    }
-                },
-                SymbolKind.NamedType);
-        });
+                        foreach (var property in GetPropertyTypeMismatches((INamedTypeSymbol)c.Symbol, c.Compilation))
+                        {
+                            c.ReportIssue(Rule, property.Type.GetLocation(), property.ToSecondaryLocations(), property.ToPrimaryMessage());
+                        }
+                    },
+                    SymbolKind.NamedType);
+            });
 
     private static IReadOnlyList<PropertyTypeMismatch> GetPropertyTypeMismatches(INamedTypeSymbol classSymbol, Compilation compilation)
     {

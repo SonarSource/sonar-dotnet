@@ -44,12 +44,12 @@ public sealed class LoggersShouldBeNamedForEnclosingType : SonarDiagnosticAnalyz
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(cc =>
-        {
-            if (cc.Compilation.ReferencesAny(SupportedFrameworks))
             {
-                cc.RegisterNodeAction(Process, SyntaxKind.InvocationExpression);
-            }
-        });
+                if (cc.Compilation.ReferencesAny(SupportedFrameworks))
+                {
+                    cc.RegisterNodeAction(Process, SyntaxKind.InvocationExpression);
+                }
+            });
 
     private static void Process(SonarSyntaxNodeReportingContext context)
     {

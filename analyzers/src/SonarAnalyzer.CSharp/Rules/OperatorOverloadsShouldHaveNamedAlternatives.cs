@@ -91,23 +91,23 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                var operatorDeclaration = (OperatorDeclarationSyntax)c.Node;
-                var operatorSymbol = c.Model.GetDeclaredSymbol(operatorDeclaration);
-                if (operatorSymbol == null ||
-                    operatorSymbol.MethodKind != MethodKind.UserDefinedOperator)
                 {
-                    return;
-                }
+                    var operatorDeclaration = (OperatorDeclarationSyntax)c.Node;
+                    var operatorSymbol = c.Model.GetDeclaredSymbol(operatorDeclaration);
+                    if (operatorSymbol == null ||
+                        operatorSymbol.MethodKind != MethodKind.UserDefinedOperator)
+                    {
+                        return;
+                    }
 
-                var operatorName = operatorNames.GetValueOrDefault(operatorSymbol.Name);
-                if (operatorName != null &&
-                    !HasAlternativeMethod(operatorSymbol, out var operatorAlternativeMethodName))
-                {
-                    c.ReportIssue(rule, operatorDeclaration.OperatorToken, operatorAlternativeMethodName, operatorName);
-                }
-            },
-            SyntaxKind.OperatorDeclaration);
+                    var operatorName = operatorNames.GetValueOrDefault(operatorSymbol.Name);
+                    if (operatorName != null &&
+                        !HasAlternativeMethod(operatorSymbol, out var operatorAlternativeMethodName))
+                    {
+                        c.ReportIssue(rule, operatorDeclaration.OperatorToken, operatorAlternativeMethodName, operatorName);
+                    }
+                },
+                SyntaxKind.OperatorDeclaration);
         }
 
         /// <summary>

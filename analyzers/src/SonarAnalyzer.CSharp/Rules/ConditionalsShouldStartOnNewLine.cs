@@ -30,16 +30,16 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                var ifKeyword = ((IfStatementSyntax)c.Node).IfKeyword;
-
-                if (TryGetPreviousTokenInSameLine(ifKeyword, out var previousTokenInSameLine)
-                    && previousTokenInSameLine.IsKind(SyntaxKind.CloseBraceToken))
                 {
-                    c.ReportIssue(rule, ifKeyword, [previousTokenInSameLine.ToSecondaryLocation()]);
-                }
-            },
-            SyntaxKind.IfStatement);
+                    var ifKeyword = ((IfStatementSyntax)c.Node).IfKeyword;
+
+                    if (TryGetPreviousTokenInSameLine(ifKeyword, out var previousTokenInSameLine)
+                        && previousTokenInSameLine.IsKind(SyntaxKind.CloseBraceToken))
+                    {
+                        c.ReportIssue(rule, ifKeyword, [previousTokenInSameLine.ToSecondaryLocation()]);
+                    }
+                },
+                SyntaxKind.IfStatement);
         }
 
         private static bool TryGetPreviousTokenInSameLine(SyntaxToken token, out SyntaxToken previousToken)

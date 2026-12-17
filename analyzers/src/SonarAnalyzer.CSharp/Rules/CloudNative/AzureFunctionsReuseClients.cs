@@ -27,7 +27,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(Rule);
 
-        protected override ImmutableArray<KnownType> ReusableClients => ImmutableArray.Create(
+        protected override ImmutableArray<KnownType> ReusableClients =>
+            ImmutableArray.Create(
                 KnownType.System_Net_Http_HttpClient,
                 // ComosDb (DocumentClient is superseded by CosmosClient)
                 KnownType.Microsoft_Azure_Documents_Client_DocumentClient,

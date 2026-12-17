@@ -30,18 +30,18 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                var classDeclaration = c.Node as ClassDeclarationSyntax;
-                var classSymbol = c.Model.GetDeclaredSymbol(classDeclaration);
-
-                if (!classDeclaration.Identifier.IsMissing
-                    && classSymbol.DerivesFrom(KnownType.System_Exception)
-                    && !HasStandardConstructors(classSymbol))
                 {
-                    c.ReportIssue(rule, classDeclaration.Identifier);
-                }
-            },
-            SyntaxKind.ClassDeclaration);
+                    var classDeclaration = c.Node as ClassDeclarationSyntax;
+                    var classSymbol = c.Model.GetDeclaredSymbol(classDeclaration);
+
+                    if (!classDeclaration.Identifier.IsMissing
+                        && classSymbol.DerivesFrom(KnownType.System_Exception)
+                        && !HasStandardConstructors(classSymbol))
+                    {
+                        c.ReportIssue(rule, classDeclaration.Identifier);
+                    }
+                },
+                SyntaxKind.ClassDeclaration);
         }
 
         private static bool HasStandardConstructors(INamedTypeSymbol classSymbol)

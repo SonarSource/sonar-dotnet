@@ -66,13 +66,13 @@ namespace SonarAnalyzer.CSharp.Rules
                 SyntaxKind.DestructorDeclaration);
 
             context.RegisterNodeAction(c =>
-            {
-                if (((LocalFunctionStatementSyntaxWrapper)c.Node).Modifiers.Any(SyntaxKind.StaticKeyword))
                 {
-                    CheckComplexity<SyntaxNode>(c, d => ((LocalFunctionStatementSyntaxWrapper)d).Identifier.GetLocation(), "static local function");
-                }
-            },
-            SyntaxKindEx.LocalFunctionStatement);
+                    if (((LocalFunctionStatementSyntaxWrapper)c.Node).Modifiers.Any(SyntaxKind.StaticKeyword))
+                    {
+                        CheckComplexity<SyntaxNode>(c, d => ((LocalFunctionStatementSyntaxWrapper)d).Identifier.GetLocation(), "static local function");
+                    }
+                },
+                SyntaxKindEx.LocalFunctionStatement);
 
             context.RegisterNodeAction(
                 c => CheckComplexity<AccessorDeclarationSyntax>(c, a => a.Keyword.GetLocation(), "accessor"),

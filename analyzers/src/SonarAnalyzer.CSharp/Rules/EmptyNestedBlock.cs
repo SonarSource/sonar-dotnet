@@ -34,8 +34,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override SyntaxKind[] SyntaxKinds { get; } =
         [
-                SyntaxKind.Block,
-                SyntaxKind.SwitchStatement
+            SyntaxKind.Block,
+            SyntaxKind.SwitchStatement
         ];
 
         protected override IEnumerable<SyntaxNode> EmptyBlocks(SyntaxNode node) =>

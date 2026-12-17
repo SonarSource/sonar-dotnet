@@ -51,10 +51,10 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool AnyArgumentIsValueType(ArgumentListSyntax argumentList, SemanticModel semanticModel)
         {
             return argumentList.Arguments.Any(x =>
-            {
-                var type = semanticModel.GetTypeInfo(x.Expression).Type;
-                return type != null && type.IsValueType;
-            });
+                {
+                    var type = semanticModel.GetTypeInfo(x.Expression).Type;
+                    return type != null && type.IsValueType;
+                });
         }
     }
 }

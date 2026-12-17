@@ -31,28 +31,28 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                ReportDiagnostics(c, c.Node, ((BaseMethodDeclarationSyntax)c.Node).Modifiers);
-            },
-            SyntaxKind.MethodDeclaration,
-            SyntaxKind.ConstructorDeclaration);
+                {
+                    ReportDiagnostics(c, c.Node, ((BaseMethodDeclarationSyntax)c.Node).Modifiers);
+                },
+                SyntaxKind.MethodDeclaration,
+                SyntaxKind.ConstructorDeclaration);
 
             context.RegisterNodeAction(c =>
-            {
-                ReportDiagnostics(c, c.Node, ((BasePropertyDeclarationSyntax)c.Node).Modifiers);
-            },
-            SyntaxKind.PropertyDeclaration,
-            SyntaxKind.IndexerDeclaration,
-            SyntaxKind.EventDeclaration);
+                {
+                    ReportDiagnostics(c, c.Node, ((BasePropertyDeclarationSyntax)c.Node).Modifiers);
+                },
+                SyntaxKind.PropertyDeclaration,
+                SyntaxKind.IndexerDeclaration,
+                SyntaxKind.EventDeclaration);
 
             context.RegisterNodeAction(c =>
-            {
-                var fieldDeclaration = (BaseFieldDeclarationSyntax)c.Node;
+                {
+                    var fieldDeclaration = (BaseFieldDeclarationSyntax)c.Node;
 
-                ReportDiagnostics(c, fieldDeclaration.Declaration.Variables.FirstOrDefault(), fieldDeclaration.Modifiers);
-            },
-            SyntaxKind.FieldDeclaration,
-            SyntaxKind.EventFieldDeclaration);
+                    ReportDiagnostics(c, fieldDeclaration.Declaration.Variables.FirstOrDefault(), fieldDeclaration.Modifiers);
+                },
+                SyntaxKind.FieldDeclaration,
+                SyntaxKind.EventFieldDeclaration);
         }
 
         private static void ReportDiagnostics(SonarSyntaxNodeReportingContext context, SyntaxNode declaration, IEnumerable<SyntaxToken> modifiers)

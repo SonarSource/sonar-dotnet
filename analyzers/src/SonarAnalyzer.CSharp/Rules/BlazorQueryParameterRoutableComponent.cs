@@ -49,12 +49,12 @@ public sealed class BlazorQueryParameterRoutableComponent : SonarDiagnosticAnaly
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(c =>
-        {
-            if (c.Compilation.GetTypeByMetadataName(KnownType.Microsoft_AspNetCore_Components_RouteAttribute) is not null)
             {
-                c.RegisterSymbolAction(CheckQueryProperties, SymbolKind.Property);
-            }
-        });
+                if (c.Compilation.GetTypeByMetadataName(KnownType.Microsoft_AspNetCore_Components_RouteAttribute) is not null)
+                {
+                    c.RegisterSymbolAction(CheckQueryProperties, SymbolKind.Property);
+                }
+            });
 
     private static void CheckQueryProperties(SonarSymbolReportingContext c)
     {

@@ -33,18 +33,18 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var declaration = (TypeDeclarationSyntax)c.Node;
-                if (!c.IsRedundantPositionalRecordContext()
-                    && ((ITypeSymbol)c.ContainingSymbol).Implements(KnownType.System_IDisposable)
-                    && HasNativeHandleFields(declaration, c.Model)
-                    && !HasFinalizer(declaration))
                 {
-                    c.ReportIssue(Rule, declaration.Identifier);
-                }
-            },
-            SyntaxKind.ClassDeclaration,
-            SyntaxKindEx.RecordDeclaration);
+                    var declaration = (TypeDeclarationSyntax)c.Node;
+                    if (!c.IsRedundantPositionalRecordContext()
+                        && ((ITypeSymbol)c.ContainingSymbol).Implements(KnownType.System_IDisposable)
+                        && HasNativeHandleFields(declaration, c.Model)
+                        && !HasFinalizer(declaration))
+                    {
+                        c.ReportIssue(Rule, declaration.Identifier);
+                    }
+                },
+                SyntaxKind.ClassDeclaration,
+                SyntaxKindEx.RecordDeclaration);
 
         private static bool HasNativeHandleFields(TypeDeclarationSyntax classDeclaration, SemanticModel semanticModel) =>
             classDeclaration.Members

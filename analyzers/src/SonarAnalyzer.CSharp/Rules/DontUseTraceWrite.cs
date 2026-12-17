@@ -26,7 +26,8 @@ public sealed class DontUseTraceWrite : DoNotCallMethodsBase<SyntaxKind, Invocat
 
     protected override string MessageFormat => "Avoid using {0}, use instead methods that specify the trace event type.";
 
-    protected override IEnumerable<MemberDescriptor> CheckedMethods => [
+    protected override IEnumerable<MemberDescriptor> CheckedMethods =>
+    [
         new(KnownType.System_Diagnostics_Trace, "Write"),
         new(KnownType.System_Diagnostics_Trace, "WriteLine")
     ];

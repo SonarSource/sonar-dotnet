@@ -56,19 +56,19 @@ public sealed class LoggerFieldsShouldBePrivateStaticReadonly : SonarDiagnosticA
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(cc =>
-        {
-            if (cc.Compilation.ReferencesAny(LoggingFrameworks))
             {
-                cc.RegisterNodeAction(c =>
+                if (cc.Compilation.ReferencesAny(LoggingFrameworks))
                 {
-                    foreach (var invalid in InvalidFields((FieldDeclarationSyntax)c.Node, c.Model))
-                    {
-                        c.ReportIssue(Rule, invalid, invalid.ValueText);
-                    }
-                },
-                SyntaxKind.FieldDeclaration);
-            }
-        });
+                    cc.RegisterNodeAction(c =>
+                        {
+                            foreach (var invalid in InvalidFields((FieldDeclarationSyntax)c.Node, c.Model))
+                            {
+                                c.ReportIssue(Rule, invalid, invalid.ValueText);
+                            }
+                        },
+                        SyntaxKind.FieldDeclaration);
+                }
+            });
 
     private static IEnumerable<SyntaxToken> InvalidFields(BaseFieldDeclarationSyntax field, SemanticModel model)
     {

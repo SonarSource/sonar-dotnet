@@ -31,18 +31,18 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                var method = (MethodDeclarationSyntax)c.Node;
-                CheckMethodParameters(c, method.Identifier, method.ParameterList);
-            },
-            SyntaxKind.MethodDeclaration);
+                {
+                    var method = (MethodDeclarationSyntax)c.Node;
+                    CheckMethodParameters(c, method.Identifier, method.ParameterList);
+                },
+                SyntaxKind.MethodDeclaration);
 
             context.RegisterNodeAction(c =>
-            {
-                var localFunction = (LocalFunctionStatementSyntaxWrapper)c.Node;
-                CheckMethodParameters(c, localFunction.Identifier, localFunction.ParameterList);
-            },
-            SyntaxKindEx.LocalFunctionStatement);
+                {
+                    var localFunction = (LocalFunctionStatementSyntaxWrapper)c.Node;
+                    CheckMethodParameters(c, localFunction.Identifier, localFunction.ParameterList);
+                },
+                SyntaxKindEx.LocalFunctionStatement);
         }
 
         private static void CheckMethodParameters(SonarSyntaxNodeReportingContext context, SyntaxToken identifier, ParameterListSyntax parameterList)

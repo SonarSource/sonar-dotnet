@@ -33,27 +33,27 @@ public sealed class MessageTemplatesShouldBeCorrect : SonarDiagnosticAnalyzer
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(cc =>
-        {
-            if (cc.Compilation.ReferencesAny(KnownAssembly.MicrosoftExtensionsLoggingAbstractions, KnownAssembly.Serilog, KnownAssembly.NLog))
             {
-                cc.RegisterNodeAction(c =>
+                if (cc.Compilation.ReferencesAny(KnownAssembly.MicrosoftExtensionsLoggingAbstractions, KnownAssembly.Serilog, KnownAssembly.NLog))
                 {
-                    var invocation = (InvocationExpressionSyntax)c.Node;
-                    if (MessageTemplateExtractor.TemplateArgument(invocation, c.Model) is { } argument
-                        && argument.Expression.IsKind(SyntaxKind.StringLiteralExpression)
-                        && TemplateValidator.ContainsErrors(argument.Expression.ToString(), out var errors))
-                    {
-                        var templateStart = argument.Expression.GetLocation().SourceSpan.Start;
-                        foreach (var error in errors)
+                    cc.RegisterNodeAction(c =>
                         {
-                            var location = Location.Create(c.Tree, new(templateStart + error.Start, error.Length));
-                            c.ReportIssue(Rule, location, error.Message);
-                        }
-                    }
-                },
-                SyntaxKind.InvocationExpression);
-            }
-        });
+                            var invocation = (InvocationExpressionSyntax)c.Node;
+                            if (MessageTemplateExtractor.TemplateArgument(invocation, c.Model) is { } argument
+                                && argument.Expression.IsKind(SyntaxKind.StringLiteralExpression)
+                                && TemplateValidator.ContainsErrors(argument.Expression.ToString(), out var errors))
+                            {
+                                var templateStart = argument.Expression.GetLocation().SourceSpan.Start;
+                                foreach (var error in errors)
+                                {
+                                    var location = Location.Create(c.Tree, new(templateStart + error.Start, error.Length));
+                                    c.ReportIssue(Rule, location, error.Message);
+                                }
+                            }
+                        },
+                        SyntaxKind.InvocationExpression);
+                }
+            });
 
     private static class TemplateValidator
     {
