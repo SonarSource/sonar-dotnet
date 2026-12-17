@@ -253,7 +253,12 @@ public partial class UnusedPrivateMemberTest
         symbol.Should().NotBeNull();
         var removableInternalTypes = new HashSet<ISymbol>(SymbolEqualityComparer.Default) { symbol };
 
-        var fullyVisited = SonarAnalyzer.CSharp.Rules.UnusedPrivateMember.VisitInternalTypeUsages(compilation, removableInternalTypes, isRazorAnalysisEnabled: false, out var usageCollector);
+        // The test thread's stack size depends on the environment, so walk on a thread with a small fixed stack to exhaust it on every OS.
+        var (fullyVisited, usageCollector) = FixedStackThread.Run(() =>
+            {
+                var visited = SonarAnalyzer.CSharp.Rules.UnusedPrivateMember.VisitInternalTypeUsages(compilation, removableInternalTypes, isRazorAnalysisEnabled: false, out var collector);
+                return (visited, collector);
+            });
 
         fullyVisited.Should().Be(expectedFullyVisited);
         if (expectedFullyVisited)
