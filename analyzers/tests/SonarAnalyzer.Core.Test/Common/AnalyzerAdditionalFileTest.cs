@@ -27,7 +27,7 @@ public class AnalyzerAdditionalFileTest
     {
         var path = TestFiles.WriteFile(TestContext, "AdditionalFile.txt", "some sample content");
         var additionalFile = new AnalyzerAdditionalFile(path);
-        var content = additionalFile.GetText();
+        var content = additionalFile.GetText(TestContext.CancellationToken);
         content.ToString().Should().Be("some sample content");
     }
 }

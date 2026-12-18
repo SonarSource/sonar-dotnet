@@ -23,6 +23,8 @@ namespace SonarAnalyzer.Core.Test.ShimLayer.Generated;
 [TestClass]
 public class ISymbolShimExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow(true)]
     [DataRow(false)]
@@ -58,9 +60,9 @@ public class ISymbolShimExtensionsTest
 
         T GetSymbol<T>(string name) where T : ISymbol
         {
-            var node = tree.GetRoot().DescendantTokens().Single(x => x.ValueText == name).Parent;
+            var node = tree.GetRoot(TestContext.CancellationToken).DescendantTokens().Single(x => x.ValueText == name).Parent;
             node.Should().NotBeNull();
-            return model.GetDeclaredSymbol(node).Should().BeAssignableTo<T>().Which;
+            return model.GetDeclaredSymbol(node, TestContext.CancellationToken).Should().BeAssignableTo<T>().Which;
         }
     }
 
@@ -81,7 +83,7 @@ public class ISymbolShimExtensionsTest
                 }
             }
             """);
-        var invocation = tree.GetRoot().DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().First();
+        var invocation = tree.GetRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>().First();
         var symbol = model.GetSymbolInfo(invocation).Symbol.Should().BeAssignableTo<IMethodSymbol>().Subject;
 
         var expected = nullable ? NullableAnnotation.Annotated : NullableAnnotation.NotAnnotated;
@@ -102,7 +104,7 @@ public class ISymbolShimExtensionsTest
                 T{{nullableAnnotation}} field;
             }
             """);
-        var fieldDeclaration = tree.GetRoot().DescendantNodesAndSelf().OfType<FieldDeclarationSyntax>().First();
+        var fieldDeclaration = tree.GetRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<FieldDeclarationSyntax>().First();
         var symbol = model.GetDeclaredSymbol(fieldDeclaration.Declaration.Variables[0]).Should().BeAssignableTo<IFieldSymbol>().Which.Type.Should().BeAssignableTo<ITypeParameterSymbol>().Subject;
 
         var expected = nullable ? NullableAnnotation.Annotated : NullableAnnotation.NotAnnotated;

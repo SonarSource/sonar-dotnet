@@ -47,11 +47,13 @@ public class ITypeSymbolExtensionsTest
     private SyntaxNode root;
     private SemanticModel model;
 
+    public TestContext TestContext { get; set; }
+
     [TestInitialize]
     public void Compile()
     {
         var snippet = new SnippetCompiler(TestInput);
-        root = snippet.Tree.GetRoot();
+        root = snippet.Tree.GetRoot(TestContext.CancellationToken);
         model = snippet.Model;
         baseClassDeclaration = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(x => x.Identifier.ValueText == "Base");
         derivedClassDeclaration1 = root.DescendantNodes().OfType<ClassDeclarationSyntax>().First(x => x.Identifier.ValueText == "Derived1");
@@ -72,8 +74,8 @@ public class ITypeSymbolExtensionsTest
         var baseType = new KnownType("NS.Base");
         var interfaceType = new KnownType("NS.IInterface");
 
-        var derived1Type = model.GetDeclaredSymbol(derivedClassDeclaration1) as INamedTypeSymbol;
-        var derived2Type = model.GetDeclaredSymbol(derivedClassDeclaration2) as INamedTypeSymbol;
+        var derived1Type = model.GetDeclaredSymbol(derivedClassDeclaration1, TestContext.CancellationToken) as INamedTypeSymbol;
+        var derived2Type = model.GetDeclaredSymbol(derivedClassDeclaration2, TestContext.CancellationToken) as INamedTypeSymbol;
 
         derived2Type.DerivesOrImplements(interfaceType).Should().BeTrue();
         derived1Type.DerivesOrImplements(interfaceType).Should().BeFalse();
@@ -88,7 +90,7 @@ public class ITypeSymbolExtensionsTest
         var baseKnownType = new KnownType("NS.Base");
         var baseKnownTypes = ImmutableArray.Create(baseKnownType);
 
-        var baseType = model.GetDeclaredSymbol(baseClassDeclaration) as INamedTypeSymbol;
+        var baseType = model.GetDeclaredSymbol(baseClassDeclaration, TestContext.CancellationToken) as INamedTypeSymbol;
 
         baseType.Is(baseKnownType).Should().BeTrue();
         baseType.IsAny(baseKnownTypes).Should().BeTrue();
@@ -98,7 +100,7 @@ public class ITypeSymbolExtensionsTest
     public void Type_GetSymbolType_Alias()
     {
         var aliasUsing = root.DescendantNodesAndSelf().OfType<UsingDirectiveSyntax>().FirstOrDefault(x => x.Alias is not null);
-        var symbol = model.GetDeclaredSymbol(aliasUsing);
+        var symbol = model.GetDeclaredSymbol(aliasUsing, TestContext.CancellationToken);
         var type = symbol.SymbolType;
         symbol.ToString().Should().Be("PropertyBag");
         type.ToString().Should().Be("System.Collections.Generic.Dictionary<string, object>");
@@ -306,8 +308,8 @@ public class ITypeSymbolExtensionsTest
                 }
             }
             """);
-        var parameter = tree.GetRoot().DescendantNodes().OfType<ParameterSyntax>().First();
-        var parameterSymbol = (IParameterSymbol)model.GetDeclaredSymbol(parameter);
+        var parameter = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ParameterSyntax>().First();
+        var parameterSymbol = (IParameterSymbol)model.GetDeclaredSymbol(parameter, TestContext.CancellationToken);
         parameterSymbol.Type.IsStruct.Should().BeFalse(); // parameter must be a struct, but even the compiler doesn't recognizes this
     }
 

@@ -24,12 +24,14 @@ namespace SonarAnalyzer.Core.AnalysisContext.Test;
 [TestClass]
 public class SonarCodeFixContextTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public async Task SonarCodeFixContext_Properties_ReturnRoslynCodeFixContextProperties()
     {
         var document = CreateProject().FindDocument("MyFile.cs");
-        var tree = await document.GetSyntaxTreeAsync();
-        var literal = tree.GetRoot().DescendantNodesAndSelf().OfType<LiteralExpressionSyntax>().Single();
+        var tree = await document.GetSyntaxTreeAsync(TestContext.CancellationToken);
+        var literal = tree.GetRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<LiteralExpressionSyntax>().Single();
         var cancel = new CancellationToken(true);
         var diagnostic = Diagnostic.Create(new DiagnosticDescriptor("1", "title", "format", "category", DiagnosticSeverity.Hidden, false), literal.GetLocation());
         var sonarCodefix = new SonarCodeFixContext(new CodeFixContext(document, diagnostic, (_, _) => { }, cancel));

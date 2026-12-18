@@ -23,13 +23,15 @@ namespace SonarAnalyzer.Core.AnalysisContext.Test;
 [TestClass]
 public class SonarSymbolReportingContextTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void Properties_ArePropagated()
     {
         var cancel = new CancellationToken(true);
         var (tree, model) = TestCompiler.CompileCS("public class Sample { }");
         var options = AnalysisScaffolding.CreateOptions();
-        var symbol = model.GetDeclaredSymbol(tree.Single<ClassDeclarationSyntax>());
+        var symbol = model.GetDeclaredSymbol(tree.Single<ClassDeclarationSyntax>(), TestContext.CancellationToken);
         var context = new SymbolAnalysisContext(symbol, model.Compilation, options, _ => { }, _ => true, cancel);
         var sut = new SonarSymbolReportingContext(AnalysisScaffolding.CreateSonarAnalysisContext(), context);
 

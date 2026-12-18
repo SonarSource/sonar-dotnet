@@ -20,9 +20,11 @@ namespace SonarAnalyzer.CSharp.Core.Test.Syntax.Utilities;
 [TestClass]
 public class SafeCSharpSyntaxWalkerTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void GivenSyntaxNodeWithReasonableDepth_SafeVisit_ReturnsTrue() =>
-        new Walker().SafeVisit(SyntaxFactory.ParseSyntaxTree("void Method() { }").GetRoot()).Should().BeTrue();
+        new Walker().SafeVisit(SyntaxFactory.ParseSyntaxTree("void Method() { }", cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken)).Should().BeTrue();
 
     [TestMethod]
     public void GivenVisitThrowsInsufficientExecutionStack_SafeVisit_ReturnsFalse() =>

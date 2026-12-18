@@ -22,6 +22,8 @@ namespace SonarAnalyzer.CSharp.Core.Test.Syntax.Extensions;
 [TestClass]
 public class AwaitExpressionSyntaxExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow("[|await t|];", "t")]
     [DataRow("[|await t.ConfigureAwait(false)|];", "t")]
@@ -49,7 +51,7 @@ public class AwaitExpressionSyntaxExtensionsTest
         code = code.Replace("[|", string.Empty);
         var end = code.IndexOf("|]");
         code = code.Replace("|]", string.Empty);
-        var root = CSharpSyntaxTree.ParseText(code).GetRoot();
+        var root = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
         var node = root.FindNode(TextSpan.FromBounds(start, end)) as AwaitExpressionSyntax;
         var actual = node.ExpressionWithoutConfigureAwait;
         actual.ToString().Should().Be(expected);

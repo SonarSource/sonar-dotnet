@@ -20,6 +20,8 @@ namespace SonarAnalyzer.CSharp.Core.Test.Syntax.Extensions;
 [TestClass]
 public class TupleExpressionSyntaxExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow("(1, 2)", "1,2")]
     [DataRow("(1, (2, 3))", "1,2,3")]
@@ -28,8 +30,8 @@ public class TupleExpressionSyntaxExtensionsTest
     [DataRow("(1, (2, 3, (4, 5, 6), 7), 8, M())", "1,2,3,4,5,6,7,8,M()")]
     public void TupleExpressionSyntaxExtensions_FlatteningTests(string tuple, string expectedArguments)
     {
-        var syntaxTree = CSharpSyntaxTree.ParseText(WrapInMethod(tuple));
-        var tupleExpression = (TupleExpressionSyntaxWrapper)syntaxTree.GetRoot().DescendantNodesAndSelf().First(x => TupleExpressionSyntaxWrapper.IsInstance(x));
+        var tree = CSharpSyntaxTree.ParseText(WrapInMethod(tuple), cancellationToken: TestContext.CancellationToken);
+        var tupleExpression = (TupleExpressionSyntaxWrapper)tree.GetRoot(TestContext.CancellationToken).DescendantNodesAndSelf().First(TupleExpressionSyntaxWrapper.IsInstance);
         var allArguments = tupleExpression.AllArguments;
         var allArgumentsAsString = string.Join(",", allArguments.Select(x => x.ToString()));
         allArgumentsAsString.Should().Be(expectedArguments);

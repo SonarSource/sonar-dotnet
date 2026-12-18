@@ -34,7 +34,7 @@ public class SyntaxNodeExtensionsCSharpTest
                     arg.ToString();
             }
             """;
-        var toString = CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<MemberAccessExpressionSyntax>().Single();
+        var toString = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MemberAccessExpressionSyntax>().Single();
         toString.NameIs("ToString").Should().BeTrue();
         toString.NameIs("TOSTRING").Should().BeFalse();
         toString.NameIs("tostring").Should().BeFalse();
@@ -118,13 +118,13 @@ public class SyntaxNodeExtensionsCSharpTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var literal = tree.GetRoot().DescendantNodes().OfType<LiteralExpressionSyntax>().Single();
+        var literal = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<LiteralExpressionSyntax>().Single();
         var newLiteral = literal.ChangeSyntaxElement(literal.WithToken(SyntaxFactory.Literal(-42)), model, out var newModel);
         newLiteral.Should().NotBeNull();
         newModel.Should().NotBeNull();
         newLiteral.Token.ValueText.Should().Be("-42");
-        model.GetConstantValue(literal).Value.Should().Be(42);
-        newModel.GetConstantValue(newLiteral).Value.Should().Be(-42);
+        model.GetConstantValue(literal, TestContext.CancellationToken).Value.Should().Be(42);
+        newModel.GetConstantValue(newLiteral, TestContext.CancellationToken).Value.Should().Be(-42);
     }
 
     [TestMethod]
@@ -194,7 +194,7 @@ public class SyntaxNodeExtensionsCSharpTest
     public void ChangeSyntaxElement_FailsForUnsupportedSyntaxKind()
     {
         var (tree, model) = TestCompiler.CompileCS("""namespace N { }""");
-        var namespaceDeclaration = tree.GetRoot().DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single();
+        var namespaceDeclaration = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single();
         var newNamespaceDeclaration = namespaceDeclaration.ChangeSyntaxElement(namespaceDeclaration.WithName(SyntaxFactory.IdentifierName("M")), model, out var newModel);
         newNamespaceDeclaration.Should().BeNull();
         newModel.Should().BeNull();

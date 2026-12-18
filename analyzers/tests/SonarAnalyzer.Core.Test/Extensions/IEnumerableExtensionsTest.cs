@@ -25,6 +25,8 @@ namespace SonarAnalyzer.Core.Test.Extensions;
 [TestClass]
 public class IEnumerableExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void TestAreEqual_01()
     {
@@ -244,9 +246,9 @@ public class IEnumerableExtensionsTest
         var code = "public class C {}";
         List<Location> locations =
         [
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(0, 6)),
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(7, 12)),
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(13, 14))
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(0, 6)),
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(7, 12)),
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(13, 14))
         ];
 
         var secondaryLocations = locations.ToSecondary(null);
@@ -264,9 +266,9 @@ public class IEnumerableExtensionsTest
         var code = "public class C {}";
         List<Location> locations =
         [
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(0, 6)),
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(7, 12)),
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(13, 14))
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(0, 6)),
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(7, 12)),
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(13, 14))
         ];
 
         var secondaryLocations = locations.ToSecondary("Message", messageArgs);
@@ -284,9 +286,9 @@ public class IEnumerableExtensionsTest
         var code = "public class C {}";
         List<Location> locations =
         [
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(0, 6)),
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(7, 12)),
-            Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(13, 14))
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(0, 6)),
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(7, 12)),
+            Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(13, 14))
         ];
 
         var secondaryLocations = locations.ToSecondary(format, messageArgs);

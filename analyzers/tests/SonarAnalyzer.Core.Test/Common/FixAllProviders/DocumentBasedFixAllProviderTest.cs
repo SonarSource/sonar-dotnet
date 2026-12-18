@@ -23,6 +23,8 @@ namespace SonarAnalyzer.Core.Test.Common.FixAllProviders;
 [TestClass]
 public class DocumentBasedFixAllProviderTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow(FixAllScope.Document, "Fix all 'SDummy' in 'MyFile1.cs'")]
     [DataRow(FixAllScope.Project, "Fix all 'SDummy' in 'project0'")]
@@ -62,16 +64,16 @@ public class DocumentBasedFixAllProviderTest
         var document1After = executedOperation.OfType<ApplyChangesOperation>().Single().ChangedSolution.GetDocument(document1Before.Id);
         var document2After = executedOperation.OfType<ApplyChangesOperation>().Single().ChangedSolution.GetDocument(document2Before.Id);
 
-        var document1BeforeRoot = await document1Before.GetSyntaxRootAsync();
+        var document1BeforeRoot = await document1Before.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document1BeforeContent = document1BeforeRoot.GetText().ToString();
-        var document1AfterRoot = await document1After.GetSyntaxRootAsync();
+        var document1AfterRoot = await document1After.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document1AfterContent = document1AfterRoot.GetText().ToString();
 
         document1BeforeContent.Should().NotBe(document1AfterContent);
 
-        var document2BeforeRoot = await document2Before.GetSyntaxRootAsync();
+        var document2BeforeRoot = await document2Before.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document2BeforeContent = document2BeforeRoot.GetText().ToString();
-        var document2AfterRoot = await document2After.GetSyntaxRootAsync();
+        var document2AfterRoot = await document2After.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document2AfterContent = document2AfterRoot.GetText().ToString();
 
         document2BeforeContent.Should().Be(document2AfterContent);
@@ -95,16 +97,16 @@ public class DocumentBasedFixAllProviderTest
         var document1After = executedOperation.OfType<ApplyChangesOperation>().Single().ChangedSolution.GetDocument(document1Before.Id);
         var document2After = executedOperation.OfType<ApplyChangesOperation>().Single().ChangedSolution.GetDocument(document2Before.Id);
 
-        var document1BeforeRoot = await document1Before.GetSyntaxRootAsync();
+        var document1BeforeRoot = await document1Before.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document1BeforeContent = document1BeforeRoot.GetText().ToString();
-        var document1AfterRoot = await document1After.GetSyntaxRootAsync();
+        var document1AfterRoot = await document1After.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document1AfterContent = document1AfterRoot.GetText().ToString();
 
         document1BeforeContent.Should().NotBe(document1AfterContent);
 
-        var document2BeforeRoot = await document2Before.GetSyntaxRootAsync();
+        var document2BeforeRoot = await document2Before.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document2BeforeContent = document2BeforeRoot.GetText().ToString();
-        var document2AfterRoot = await document2After.GetSyntaxRootAsync();
+        var document2AfterRoot = await document2After.GetSyntaxRootAsync(TestContext.CancellationToken);
         var document2AfterContent = document2AfterRoot.GetText().ToString();
 
         document2BeforeContent.Should().NotBe(document2AfterContent);

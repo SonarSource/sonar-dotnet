@@ -23,6 +23,8 @@ namespace SonarAnalyzer.CSharp.Core.Test.Syntax.Extensions;
 [TestClass]
 public class ArgumentSyntaxExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow("($$a, b) = (42, 42);")]
     [DataRow("(a, $$b) = (42, 42);")]
@@ -63,7 +65,7 @@ public class ArgumentSyntaxExtensionsTest
                 }
             }
             """;
-        var arguments = CSharpSyntaxTree.ParseText(code).GetRoot().DescendantNodes().OfType<ArgumentSyntax>().ToArray();
+        var arguments = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ArgumentSyntax>().ToArray();
 
         arguments.Should().HaveCount(12);
         foreach (var argument in arguments)

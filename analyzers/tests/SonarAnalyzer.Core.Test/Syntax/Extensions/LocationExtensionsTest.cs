@@ -23,6 +23,8 @@ namespace SonarAnalyzer.Core.Syntax.Extensions.Test;
 [TestClass]
 public class LocationExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void EnsureMappedLocation_NonGeneratedLocation_ShouldBeSame()
     {
@@ -40,7 +42,7 @@ public class LocationExtensionsTest
                 }
             }
             """;
-        var location = Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(50, 75));
+        var location = Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(50, 75));
 
         var result = location.EnsureMappedLocation();
 
@@ -75,7 +77,7 @@ public class LocationExtensionsTest
                 }
             }
             """;
-        var location = Location.Create(CSharpSyntaxTree.ParseText(code).WithFilePath("Program.razor.g.cs"), new TextSpan(code.IndexOf("\"Hello, World!\""), 15));
+        var location = Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken).WithFilePath("Program.razor.g.cs"), new TextSpan(code.IndexOf("\"Hello, World!\""), 15));
 
         var result = location.EnsureMappedLocation();
 
@@ -91,7 +93,7 @@ public class LocationExtensionsTest
     public void ToSecondary_NullMessage()
     {
         var code = "public class C {}";
-        var location = Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(13, 14));
+        var location = Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(13, 14));
 
         var secondaryLocation = location.ToSecondary(null);
 
@@ -106,7 +108,7 @@ public class LocationExtensionsTest
     public void ToSecondary_MessageArgs(string[] messageArgs)
     {
         var code = "public class C {}";
-        var location = Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(13, 14));
+        var location = Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(13, 14));
 
         var secondaryLocation = location.ToSecondary("Message", messageArgs);
 
@@ -121,7 +123,7 @@ public class LocationExtensionsTest
     public void ToSecondary_MessageFormat(string format, params string[] messageArgs)
     {
         var code = "public class C {}";
-        var location = Location.Create(CSharpSyntaxTree.ParseText(code), TextSpan.FromBounds(13, 14));
+        var location = Location.Create(CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken), TextSpan.FromBounds(13, 14));
 
         var secondaryLocation = location.ToSecondary(format, messageArgs);
 

@@ -23,6 +23,8 @@ namespace SonarAnalyzer.Core.AnalysisContext.Test;
 [TestClass]
 public class SonarSemanticModelReportingContextTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void Properties_ArePropagated()
     {
@@ -43,7 +45,7 @@ public class SonarSemanticModelReportingContextTest
     public void RegistrationIsExecuted_SonarAnalysisContext_CS() =>
         new VerifierBuilder().AddAnalyzer(() => new TestAnalyzerCS((context, g) =>
             context.RegisterSemanticModelAction(g, c =>
-                c.ReportIssue(TestAnalyzer.Rule, c.Tree.GetRoot().GetFirstToken()))))
+                c.ReportIssue(TestAnalyzer.Rule, c.Tree.GetRoot(TestContext.CancellationToken).GetFirstToken()))))
         .AddSnippet("""
         using System; // Noncompliant
         """)
@@ -75,7 +77,7 @@ public class SonarSemanticModelReportingContextTest
     public void RegistrationIsExecuted_SonarAnalysisContext_VB() =>
         new VerifierBuilder().AddAnalyzer(() => new TestAnalyzerVB((context, g) =>
             context.RegisterSemanticModelAction(g, c =>
-                c.ReportIssue(TestAnalyzer.Rule, c.Tree.GetRoot().GetFirstToken()))))
+                c.ReportIssue(TestAnalyzer.Rule, c.Tree.GetRoot(TestContext.CancellationToken).GetFirstToken()))))
         .AddSnippet("""
         Imports System ' Noncompliant
         """)
@@ -91,7 +93,7 @@ public class SonarSemanticModelReportingContextTest
             context.RegisterCompilationStartAction(start =>
                 start.RegisterSemanticModelActionInAllFiles(c =>
                 {
-                    if (c.Tree.GetRoot().GetFirstToken() is { RawKind: not (int)CS.SyntaxKind.None } token)
+                    if (c.Tree.GetRoot(TestContext.CancellationToken).GetFirstToken() is { RawKind: not (int)CS.SyntaxKind.None } token)
                     {
                         c.ReportIssue(TestAnalyzer.Rule, token);
                     }
@@ -139,7 +141,7 @@ public class SonarSemanticModelReportingContextTest
             context.RegisterCompilationStartAction(start =>
                 start.RegisterSemanticModelActionInAllFiles(c =>
                 {
-                    if (c.Tree.GetRoot().GetFirstToken() is { RawKind: not (int)VB.SyntaxKind.None } token)
+                    if (c.Tree.GetRoot(TestContext.CancellationToken).GetFirstToken() is { RawKind: not (int)VB.SyntaxKind.None } token)
                     {
                         c.ReportIssue(TestAnalyzer.Rule, token);
                     }

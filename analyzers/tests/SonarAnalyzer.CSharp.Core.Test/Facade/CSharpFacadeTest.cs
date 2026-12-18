@@ -20,6 +20,8 @@ namespace SonarAnalyzer.CSharp.Core.Facade.Test;
 [TestClass]
 public class CSharpFacadeTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void MethodParameterLookup_ForInvocation()
     {
@@ -32,9 +34,9 @@ public class CSharpFacadeTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var root = tree.GetRoot();
+        var root = tree.GetRoot(TestContext.CancellationToken);
         var invocation = root.DescendantNodes().OfType<InvocationExpressionSyntax>().First();
-        var method = model.GetDeclaredSymbol(root.DescendantNodes().OfType<MethodDeclarationSyntax>().First());
+        var method = model.GetDeclaredSymbol(root.DescendantNodes().OfType<MethodDeclarationSyntax>().First(), TestContext.CancellationToken);
         var actual = sut.MethodParameterLookup(invocation, method);
         actual.Should().NotBeNull().And.BeOfType<CSharpMethodParameterLookup>();
     }
@@ -50,7 +52,7 @@ public class CSharpFacadeTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var lookup = CSharpFacade.Instance.MethodParameterLookup(tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>().First(), model);
+        var lookup = CSharpFacade.Instance.MethodParameterLookup(tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<InvocationExpressionSyntax>().First(), model);
         lookup.Should().NotBeNull().And.BeOfType<CSharpMethodParameterLookup>();
     }
 
@@ -68,9 +70,9 @@ public class CSharpFacadeTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var root = tree.GetRoot();
+        var root = tree.GetRoot(TestContext.CancellationToken);
         var creation = root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().First();
-        var constructor = model.GetDeclaredSymbol(root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().First());
+        var constructor = model.GetDeclaredSymbol(root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().First(), TestContext.CancellationToken);
         var actual = sut.MethodParameterLookup(creation, constructor);
         actual.Should().NotBeNull().And.BeOfType<CSharpMethodParameterLookup>();
     }
@@ -89,9 +91,9 @@ public class CSharpFacadeTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var root = tree.GetRoot();
+        var root = tree.GetRoot(TestContext.CancellationToken);
         var creation = root.DescendantNodes().First(x => x.IsKind(SyntaxKindEx.ImplicitObjectCreationExpression));
-        var constructor = model.GetDeclaredSymbol(root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().First());
+        var constructor = model.GetDeclaredSymbol(root.DescendantNodes().OfType<ConstructorDeclarationSyntax>().First(), TestContext.CancellationToken);
         var actual = sut.MethodParameterLookup(creation, constructor);
         actual.Should().NotBeNull().And.BeOfType<CSharpMethodParameterLookup>();
     }
@@ -108,9 +110,9 @@ public class CSharpFacadeTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var root = tree.GetRoot();
+        var root = tree.GetRoot(TestContext.CancellationToken);
         var argumentList = root.DescendantNodes().OfType<ArgumentListSyntax>().First();
-        var method = model.GetDeclaredSymbol(root.DescendantNodes().OfType<MethodDeclarationSyntax>().First());
+        var method = model.GetDeclaredSymbol(root.DescendantNodes().OfType<MethodDeclarationSyntax>().First(), TestContext.CancellationToken);
         var actual = () => sut.MethodParameterLookup(argumentList, method);
         actual.Should().Throw<InvalidOperationException>();
     }
@@ -127,9 +129,9 @@ public class CSharpFacadeTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var root = tree.GetRoot();
+        var root = tree.GetRoot(TestContext.CancellationToken);
         var methodDeclaration = root.DescendantNodes().OfType<MethodDeclarationSyntax>().First();
-        var method = model.GetDeclaredSymbol(methodDeclaration);
+        var method = model.GetDeclaredSymbol(methodDeclaration, TestContext.CancellationToken);
         var actual = () => sut.MethodParameterLookup(methodDeclaration, method); // MethodDeclarationSyntax passed instead of invocation
         actual.Should().Throw<InvalidOperationException>().Which.Message.Should().StartWith("The node of kind MethodDeclaration does not have an ArgumentList.");
     }
@@ -146,8 +148,8 @@ public class CSharpFacadeTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var root = tree.GetRoot();
-        var method = model.GetDeclaredSymbol(root.DescendantNodes().OfType<MethodDeclarationSyntax>().First());
+        var root = tree.GetRoot(TestContext.CancellationToken);
+        var method = model.GetDeclaredSymbol(root.DescendantNodes().OfType<MethodDeclarationSyntax>().First(), TestContext.CancellationToken);
         var actual = sut.MethodParameterLookup(null, method);
         actual.Should().BeNull();
     }

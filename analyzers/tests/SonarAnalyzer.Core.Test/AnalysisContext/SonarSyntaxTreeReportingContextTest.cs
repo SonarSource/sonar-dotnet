@@ -20,6 +20,10 @@ namespace SonarAnalyzer.Core.AnalysisContext.Test;
 [TestClass]
 public class SonarSyntaxTreeReportingContextTest
 {
+    private static readonly string[] CustomProperty = ["custom property"];
+
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void Properties_ArePropagated()
     {
@@ -45,12 +49,12 @@ public class SonarSyntaxTreeReportingContextTest
         var sut = new SonarSyntaxTreeReportingContext(AnalysisScaffolding.CreateSonarAnalysisContext(), context, model.Compilation);
         var rule = AnalysisScaffolding.CreateDescriptor("Sxxxx", DiagnosticDescriptorFactory.MainSourceScopeTag);
 
-        sut.ReportIssue(rule, tree.GetRoot(), [new SecondaryLocation(tree.GetRoot().GetLocation(), null)]);
+        sut.ReportIssue(rule, tree.GetRoot(TestContext.CancellationToken), [new SecondaryLocation(tree.GetRoot(TestContext.CancellationToken).GetLocation(), null)]);
         lastDiagnostic.Should().NotBeNull();
         lastDiagnostic.Id.Should().Be("Sxxxx");
         lastDiagnostic.AdditionalLocations.Should().ContainSingle("This secondary location is in compilation");
 
-        sut.ReportIssue(rule, tree.GetRoot(), [new SecondaryLocation(secondaryTree.GetRoot().GetLocation(), null)]);
+        sut.ReportIssue(rule, tree.GetRoot(TestContext.CancellationToken), [new SecondaryLocation(secondaryTree.GetRoot(TestContext.CancellationToken).GetLocation(), null)]);
         lastDiagnostic.Should().NotBeNull();
         lastDiagnostic.Id.Should().Be("Sxxxx");
         lastDiagnostic.AdditionalLocations.Should().BeEmpty("This secondary location is outside the compilation");
@@ -77,9 +81,9 @@ public class SonarSyntaxTreeReportingContextTest
         var context = new SyntaxTreeAnalysisContext(tree, AnalysisScaffolding.CreateOptions(), x => lastDiagnostic = x, _ => true, default);
         var sut = new SonarSyntaxTreeReportingContext(AnalysisScaffolding.CreateSonarAnalysisContext(), context, model.Compilation);
         var rule = AnalysisScaffolding.CreateDescriptor("Sxxxx", DiagnosticDescriptorFactory.MainSourceScopeTag);
-        var secondaryLocation = new SecondaryLocation(tree.GetRoot().GetLocation(), "secondary");
+        var secondaryLocation = new SecondaryLocation(tree.GetRoot(TestContext.CancellationToken).GetLocation(), "secondary");
 
-        sut.ReportIssue(rule, tree.GetRoot().GetLocation(), [secondaryLocation], properties: new[] { "custom property"}.ToImmutableDictionary(x => x));
+        sut.ReportIssue(rule, tree.GetRoot(TestContext.CancellationToken).GetLocation(), [secondaryLocation], properties: CustomProperty.ToImmutableDictionary(x => x));
         lastDiagnostic.Should().NotBeNull();
         lastDiagnostic.Id.Should().Be("Sxxxx");
         lastDiagnostic.Properties.Should().HaveCount(2)

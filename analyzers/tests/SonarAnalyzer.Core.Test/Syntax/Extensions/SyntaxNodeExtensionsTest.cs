@@ -23,6 +23,8 @@ namespace SonarAnalyzer.Core.Syntax.Extensions.Test;
 [TestClass]
 public class SyntaxNodeExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void LineNumberToReport()
     {
@@ -32,7 +34,7 @@ public class SyntaxNodeExtensionsTest
              class Sample { }
          }
          """;
-        var method = CSharpSyntaxTree.ParseText(code).Single<ClassDeclarationSyntax>();
+        var method = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken).Single<ClassDeclarationSyntax>();
         method.LineNumberToReport.Should().Be(3);
         method.GetLocation().GetLineSpan().StartLinePosition.LineNumberToReport.Should().Be(3);
     }

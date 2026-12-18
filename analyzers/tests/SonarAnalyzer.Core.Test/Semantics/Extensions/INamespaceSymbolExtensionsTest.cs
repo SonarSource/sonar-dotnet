@@ -22,6 +22,8 @@ namespace SonarAnalyzer.Core.Test.Semantics.Extensions;
 [TestClass]
 public class INamespaceSymbolExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow("System", "System")]
     [DataRow("System.Collections.Generic", "System.Collections.Generic")]
@@ -34,8 +36,8 @@ public class INamespaceSymbolExtensionsTest
             using {code};
             """;
         var (tree, model) = TestCompiler.CompileCS(snippet);
-        var name = tree.GetRoot().DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
-        var symbol = model.GetSymbolInfo(name).Symbol;
+        var name = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
+        var symbol = model.GetSymbolInfo(name, TestContext.CancellationToken).Symbol;
         var ns = symbol.Should().BeAssignableTo<INamespaceSymbol>().Subject;
         ns.Is(test).Should().BeTrue();
     }
@@ -49,8 +51,8 @@ public class INamespaceSymbolExtensionsTest
             using System;
             """;
         var (tree, model) = TestCompiler.CompileCS(snippet);
-        var name = tree.GetRoot().DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
-        var symbol = model.GetSymbolInfo(name).Symbol;
+        var name = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
+        var symbol = model.GetSymbolInfo(name, TestContext.CancellationToken).Symbol;
         var ns = symbol.Should().BeAssignableTo<INamespaceSymbol>().Subject;
         var globalNs = ns.ContainingNamespace;
         globalNs.IsGlobalNamespace.Should().BeTrue();
@@ -75,8 +77,8 @@ public class INamespaceSymbolExtensionsTest
             using {code};
             """;
         var (tree, model) = TestCompiler.CompileCS(snippet);
-        var name = tree.GetRoot().DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
-        var symbol = model.GetSymbolInfo(name).Symbol;
+        var name = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
+        var symbol = model.GetSymbolInfo(name, TestContext.CancellationToken).Symbol;
         var ns = symbol.Should().BeAssignableTo<INamespaceSymbol>().Subject;
         ns.Is(test).Should().BeFalse();
     }
@@ -88,8 +90,8 @@ public class INamespaceSymbolExtensionsTest
             using System;
             """;
         var (tree, model) = TestCompiler.CompileCS(snippet);
-        var name = tree.GetRoot().DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
-        var symbol = model.GetSymbolInfo(name).Symbol;
+        var name = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<UsingDirectiveSyntax>().Single().Name;
+        var symbol = model.GetSymbolInfo(name, TestContext.CancellationToken).Symbol;
         var ns = symbol.Should().BeAssignableTo<INamespaceSymbol>().Subject;
         var action = () => ns.Is(null);
         action.Should().Throw<ArgumentNullException>().WithMessage("*name*");

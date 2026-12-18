@@ -24,6 +24,8 @@ namespace SonarAnalyzer.Core.Test.Extensions;
 [TestClass]
 public class ControlFlowGraphExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void FindLocalFunctionCfgInScope_ThrowForUnexpectedSymbol()
     {
@@ -35,7 +37,7 @@ public class ControlFlowGraphExtensionsTest
             """;
         var (tree, semanticModel) = TestCompiler.CompileCS(code);
         var method = tree.Single<MethodDeclarationSyntax>();
-        var symbol = semanticModel.GetDeclaredSymbol(method) as IMethodSymbol;
+        var symbol = semanticModel.GetDeclaredSymbol(method, TestContext.CancellationToken) as IMethodSymbol;
         var cfg = ControlFlowGraph.Create(method, semanticModel, default);
 
         Action a = () => cfg.FindLocalFunctionCfgInScope(symbol, default);

@@ -22,12 +22,14 @@ namespace SonarAnalyzer.Core.AnalysisContext.Test;
 [TestClass]
 public class SonarSyntaxNodeReportingContextTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void Properties_ArePropagated()
     {
         var cancel = new CancellationToken(true);
         var (tree, model) = TestCompiler.CompileCS("// Nothing to see here");
-        var node = tree.GetRoot();
+        var node = tree.GetRoot(TestContext.CancellationToken);
         var options = AnalysisScaffolding.CreateOptions();
         var containingSymbol = Substitute.For<ISymbol>();
         var context = new SyntaxNodeAnalysisContext(node, containingSymbol, model, options, _ => { }, _ => true, cancel);
@@ -51,10 +53,10 @@ public class SonarSyntaxNodeReportingContextTest
     {
         var analysisContext = AnalysisScaffolding.CreateSonarAnalysisContext();
         var (tree, model) = TestCompiler.CompileCS("// Nothing to see here");
-        var nodeFromCorrectCompilation = tree.GetRoot();
-        var nodeFromAnotherCompilation = TestCompiler.CompileCS("// This is another Compilation with another Tree").Tree.GetRoot();
+        var nodeFromCorrectCompilation = tree.GetRoot(TestContext.CancellationToken);
+        var nodeFromAnotherCompilation = TestCompiler.CompileCS("// This is another Compilation with another Tree").Tree.GetRoot(TestContext.CancellationToken);
         var rule = AnalysisScaffolding.CreateDescriptorMain();
-        var node = tree.GetRoot();
+        var node = tree.GetRoot(TestContext.CancellationToken);
         var wasReported = false;
         var context = new SyntaxNodeAnalysisContext(node, model, AnalysisScaffolding.CreateOptions(), _ => wasReported = true, _ => true, default);
         var sut = new SonarSyntaxNodeReportingContext(analysisContext, context);

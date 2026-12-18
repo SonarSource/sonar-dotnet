@@ -20,6 +20,8 @@ namespace SonarAnalyzer.CSharp.Core.Test.Syntax.Extensions;
 [TestClass]
 public class VariableDesignationSyntaxWrapperTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow("var (a, b) = (1, 2);", "a,b")]
     [DataRow("var (a, _) = (1, 2);", "a")]
@@ -28,8 +30,8 @@ public class VariableDesignationSyntaxWrapperTest
     [DataRow("_ = (1, 2) switch { var (a, b) => true };", "a,b")]
     public void VariableDesignationSyntaxWrapper_DifferentDesignations(string designation, string expectedVariables)
     {
-        var syntaxTree = CSharpSyntaxTree.ParseText(WrapInMethod(designation));
-        var variableDesignation = (VariableDesignationSyntaxWrapper)syntaxTree.GetRoot().DescendantNodesAndSelf().First(VariableDesignationSyntaxWrapper.IsInstance);
+        var tree = CSharpSyntaxTree.ParseText(WrapInMethod(designation), cancellationToken: TestContext.CancellationToken);
+        var variableDesignation = (VariableDesignationSyntaxWrapper)tree.GetRoot(TestContext.CancellationToken).DescendantNodesAndSelf().First(VariableDesignationSyntaxWrapper.IsInstance);
         var allVariables = variableDesignation.AllVariables;
         var allVariablesAsString = string.Join(",", allVariables.Select(x => x.WrappedInstance.ToString()));
         allVariablesAsString.Should().Be(expectedVariables);

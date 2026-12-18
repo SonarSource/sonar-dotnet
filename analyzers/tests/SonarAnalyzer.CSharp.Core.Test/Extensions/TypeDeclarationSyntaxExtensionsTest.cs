@@ -20,6 +20,8 @@ namespace SonarAnalyzer.CSharp.Core.Test.Extensions;
 [TestClass]
 public class TypeDeclarationSyntaxExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void GetMethodDeclarations_EmptyClass_ReturnsEmpty()
     {
@@ -98,7 +100,7 @@ public class TypeDeclarationSyntaxExtensionsTest
     public void ParameterList_ReturnsList(string type)
     {
         var tree = TestCompiler.CompileCS($$"""{{type}} Test(int i) { }""").Tree;
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var parameterList = typeDeclaration.ParameterList;
         parameterList.Should().NotBeNull();
         var entry = parameterList.Parameters.Should().ContainSingle().Which;
@@ -110,7 +112,7 @@ public class TypeDeclarationSyntaxExtensionsTest
     public void ParameterList_Interface()
     {
         var tree = TestCompiler.CompileCS("interface Test { }").Tree;
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var parameterList = typeDeclaration.ParameterList;
         parameterList.Should().BeNull();
     }
@@ -133,9 +135,9 @@ public class TypeDeclarationSyntaxExtensionsTest
     [DataRow(LanguageVersion.CSharp12)]
     public void PrimaryConstructor_NoPrimaryConstructor(LanguageVersion languageVersion)
     {
-        var tree = CSharpSyntaxTree.ParseText("public class Test { }", new CSharpParseOptions(languageVersion));
+        var tree = CSharpSyntaxTree.ParseText("public class Test { }", new CSharpParseOptions(languageVersion), cancellationToken: TestContext.CancellationToken);
         var compilation = CSharpCompilation.Create(assemblyName: null, syntaxTrees: [tree]);
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         typeDeclaration.PrimaryConstructor(compilation.GetSemanticModel(tree)).Should().BeNull();
     }
 
@@ -146,9 +148,9 @@ public class TypeDeclarationSyntaxExtensionsTest
     [DataRow(LanguageVersion.CSharp12)]
     public void PrimaryConstructor_PrimaryConstructorRecord(LanguageVersion languageVersion)
     {
-        var tree = CSharpSyntaxTree.ParseText("public record Test(int i) { }", new CSharpParseOptions(languageVersion));
+        var tree = CSharpSyntaxTree.ParseText("public record Test(int i) { }", new CSharpParseOptions(languageVersion), cancellationToken: TestContext.CancellationToken);
         var compilation = CSharpCompilation.Create(assemblyName: null, syntaxTrees: [tree]);
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var methodSymbol = typeDeclaration.PrimaryConstructor(compilation.GetSemanticModel(tree));
         methodSymbol.Should().NotBeNull();
         methodSymbol.MethodKind.Should().Be(MethodKind.Constructor);
@@ -169,7 +171,7 @@ public class TypeDeclarationSyntaxExtensionsTest
     public void PrimaryConstructor_PrimaryConstructorOnClass(string type)
     {
         var (tree, model) = TestCompiler.CompileCS($$"""{{type}} Test(int i) { }""");
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var methodSymbol = typeDeclaration.PrimaryConstructor(model);
         methodSymbol.Should().NotBeNull();
         methodSymbol.MethodKind.Should().Be(MethodKind.Constructor);
@@ -182,7 +184,7 @@ public class TypeDeclarationSyntaxExtensionsTest
     public void PrimaryConstructor_EmptyPrimaryConstructor()
     {
         var (tree, model) = TestCompiler.CompileCS("public class Test() { }");
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var methodSymbol = typeDeclaration.PrimaryConstructor(model);
         methodSymbol.Should().NotBeNull();
         methodSymbol.MethodKind.Should().Be(MethodKind.Constructor);
@@ -198,7 +200,7 @@ public class TypeDeclarationSyntaxExtensionsTest
                 public Test(int i) : this() { }
             }
             """);
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var methodSymbol = typeDeclaration.PrimaryConstructor(model);
         methodSymbol.Should().NotBeNull();
         methodSymbol.MethodKind.Should().Be(MethodKind.Constructor);
@@ -214,7 +216,7 @@ public class TypeDeclarationSyntaxExtensionsTest
                 static Test() { }
             }
             """);
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var methodSymbol = typeDeclaration.PrimaryConstructor(model);
         methodSymbol.Should().NotBeNull();
         methodSymbol.MethodKind.Should().Be(MethodKind.Constructor);
@@ -229,7 +231,7 @@ public class TypeDeclarationSyntaxExtensionsTest
     public void PrimaryConstructor_ArglistPrimaryConstructor(string parameterList, int expectedNumberOfParameters)
     {
         var (tree, model) = TestCompiler.CompileCS($$"""public class Test({{parameterList}}) { }""");
-        var typeDeclaration = tree.GetCompilationUnitRoot().DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
+        var typeDeclaration = tree.GetCompilationUnitRoot(TestContext.CancellationToken).DescendantNodesAndSelf().OfType<TypeDeclarationSyntax>().Single();
         var methodSymbol = typeDeclaration.PrimaryConstructor(model);
         methodSymbol.Should().NotBeNull();
         methodSymbol.MethodKind.Should().Be(MethodKind.Constructor);
