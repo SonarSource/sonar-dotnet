@@ -617,6 +617,289 @@ namespace CSharp15
             }
         }
 
+        void ContinueOuterFromTryFinallyThatAssigns(int[][] grid)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                int other;
+                try
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;      // FN NET-4914
+                        continue outer;
+                    }
+                }
+                finally
+                {
+                    other = 2;
+                }
+                Use(flag);
+                Use(other);
+            }
+        }
+
+        // Documents the current behavior for dead stores before a jump out of a try/finally (NET-4914). The cases marked as FN should be reported.
+
+        async Task ContinueOuterFromAwaitForeach(int[][] grid, IAsyncEnumerable<int> items)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                await foreach (var item in items)
+                {
+                    if (item < 0)
+                    {
+                        flag = 42;      // FN NET-4914
+                        continue outer;
+                    }
+                }
+                Use(flag);
+            }
+        }
+
+        void ReturnFromForeach(List<int> items)
+        {
+            var flag = 0;
+            foreach (var item in items)
+            {
+                if (item < 0)
+                {
+                    flag = 42;          // FN NET-4914
+                    return;
+                }
+            }
+            Use(flag);
+        }
+
+        void ContinueOuterFromUsing(int[][] grid)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                using (var resource = new Resource())
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;      // FN NET-4914
+                        continue outer;
+                    }
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromUsingDeclaration(int[][] grid)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                using var resource = new Resource();
+                if (i == 1)
+                {
+                    flag = 42;          // Noncompliant
+                    continue outer;
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromLock(int[][] grid, object gate)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                lock (gate)
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;      // FN NET-4914
+                        continue outer;
+                    }
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromTryFinallyThatReads(int[][] grid)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                var other = 1;
+                try
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;      // FN NET-4914
+                        continue outer;
+                    }
+                }
+                finally
+                {
+                    Use(other);
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromTryFinallyThatReadsTheStoredVariable(int[][] grid)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                try
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;      // Compliant, the finally reads it
+                        continue outer;
+                    }
+                }
+                finally
+                {
+                    Use(flag);
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromTryFinallyThatOverwritesTheStoredVariable(int[][] grid)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                try
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;      // Noncompliant
+                        continue outer;
+                    }
+                }
+                finally
+                {
+                    flag = 1;
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromTryCatchFinally(int[][] grid)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                try
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;      // FN NET-4914
+                        continue outer;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+                finally
+                {
+                    Use(i);
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromForeachInTryFinallyThatReads(int[][] grid, List<int> items)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                var other = 1;
+                try
+                {
+                    foreach (var item in items)
+                    {
+                        if (item < 0)
+                        {
+                            flag = 42;  // FN NET-4914
+                            continue outer;
+                        }
+                    }
+                }
+                finally
+                {
+                    Use(other);
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromForeachInTryFinallyThatAssigns(int[][] grid, List<int> items)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                int other;
+                try
+                {
+                    foreach (var item in items)
+                    {
+                        if (item < 0)
+                        {
+                            flag = 42;  // FN NET-4914
+                            continue outer;
+                        }
+                    }
+                }
+                finally
+                {
+                    other = 2;
+                }
+                Use(flag);
+                Use(other);
+            }
+        }
+
+        void ContinueOuterFromTryFinallyInForeach(int[][] grid, List<int> items)
+        {
+            outer: for (var i = 0; i < grid.Length; i++)
+            {
+                var flag = 0;
+                var other = 1;
+                foreach (var item in items)
+                {
+                    try
+                    {
+                        if (item < 0)
+                        {
+                            flag = 42;  // FN NET-4914
+                            continue outer;
+                        }
+                    }
+                    finally
+                    {
+                        Use(other);
+                    }
+                }
+                Use(flag);
+            }
+        }
+
+        void ContinueOuterFromFor(int[] items)
+        {
+            outer: for (var i = 0; i < 10; i++)
+            {
+                var flag = 0;
+                for (var b = 0; b < 10; b++)
+                {
+                    flag = 42;      // Noncompliant
+                    continue outer;
+                }
+                Use(flag);
+            }
+        }
+
         void GotoOutOfFor(int[][] grid, int[] items)
         {
             for (var i = 0; i < grid.Length; i++)
@@ -732,6 +1015,11 @@ namespace CSharp15
 
         static int ReturnAnInt() => 42;
         static void Use(object o) { }
+
+        sealed class Resource : IDisposable
+        {
+            public void Dispose() { }
+        }
     }
 
     public class Box

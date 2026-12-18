@@ -2234,4 +2234,131 @@ public partial class RoslynLiveVariableAnalysisTest
         context.Validate("Method(value + 1);", LiveIn("value"));
         context.ValidateExit();
     }
+
+    [TestMethod]
+    public void ImplicitFinally_ForEach_ContinueOuter_VariableUsedAfterTheForEach()
+    {
+        const string code = """
+            outer: for (var i = 0; i < 3; i++)
+            {
+                var flag = 0;
+                foreach (var item in args)
+                {
+                    if (item == null)
+                    {
+                        flag = 42;
+                        continue outer;
+                    }
+                }
+                Method(flag);
+            }
+            """;
+        var context = CreateContextCS(code, null, "string[] args");
+        context.Validate("flag = 42;", LiveIn("i", "args"), LiveOut("i", "args", "flag"));    // NET-4914: This should be LiveOut("i", "args") instead. flag is used after the foreach, not after the continue
+        context.Validate("Method(flag);", LiveIn("flag", "i", "args"), LiveOut("i", "args"));
+    }
+
+    [TestMethod]
+    public void ImplicitFinally_ForEach_ContinueOuter_VariableUsedAtTheContinueTarget_LiveAtTheContinue()
+    {
+        const string code = """
+            var last = 0;
+            outer: for (var i = 0; i < 3; i++)
+            {
+                Method(last);
+                foreach (var item in args)
+                {
+                    if (item == null)
+                    {
+                        last = 1;
+                        continue outer;
+                    }
+                }
+                last = 0;
+            }
+            """;
+        var context = CreateContextCS(code, null, "string[] args");
+        context.Validate("last = 1;", LiveIn("i", "args"), LiveOut("i", "args", "last"));
+        context.Validate("last = 0;", LiveIn("i", "args"), LiveOut("i", "args", "last"));
+    }
+
+    [TestMethod]
+    public void ImplicitFinally_ForEach_BreakOuter_VariableUsedAfterTheForEach()
+    {
+        const string code = """
+            var flag = 0;
+            outer: for (var i = 0; i < 3; i++)
+            {
+                foreach (var item in args)
+                {
+                    if (item == null)
+                    {
+                        flag = 42;
+                        break outer;
+                    }
+                }
+                Method(flag);
+            }
+            flag = 7;
+            Method(flag);
+            """;
+        var context = CreateContextCS(code, null, "string[] args");
+        context.Validate("flag = 42;", LiveIn("i", "args"), LiveOut("i", "args", "flag"));    // NET-4914: This should have no variables alive instead. Leaves the loops, flag is overwritten before being used
+        context.Validate("flag = 7;");
+    }
+
+    [TestMethod]
+    public void ExplicitFinally_ReadsOnly_ContinueOuter_VariableUsedAfterTheTry()
+    {
+        const string code = """
+            outer: for (var i = 0; i < 3; i++)
+            {
+                var flag = 0;
+                var other = 1;
+                try
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;
+                        continue outer;
+                    }
+                }
+                finally
+                {
+                    Method(other);
+                }
+                Method(flag);
+            }
+            """;
+        var context = CreateContextCS(code);
+        context.Validate("flag = 42;", LiveIn("i", "other"), LiveOut("i", "other", "flag"));    // NET-4914: This should be LiveOut("i", "other") instead
+    }
+
+    [TestMethod]
+    public void ExplicitFinally_Assigns_ContinueOuter_VariableUsedAfterTheTry()
+    {
+        const string code = """
+            outer: for (var i = 0; i < 3; i++)
+            {
+                var flag = 0;
+                var other = 1;
+                try
+                {
+                    if (i == 1)
+                    {
+                        flag = 42;
+                        continue outer;
+                    }
+                }
+                finally
+                {
+                    other = 2;
+                }
+                Method(flag);
+                Method(other);
+            }
+            """;
+        var context = CreateContextCS(code);
+        context.Validate("flag = 42;", LiveIn("i"), LiveOut("i", "flag"));    // Conservative: the finally assigns, so all the exits of the try are still connected through it
+    }
 }
