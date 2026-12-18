@@ -30,7 +30,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var diagnosticSpan = diagnostic.Location.SourceSpan;
             var attribute = root.FindNode(diagnosticSpan) as AttributeSyntax;
 
-            if (attribute?.ArgumentList == null
+            if (attribute?.ArgumentList is null
                 || attribute.ArgumentList.Arguments.Count != 1)
             {
                 return;
@@ -39,7 +39,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var semanticModel = await context.Document.GetSemanticModelAsync().ConfigureAwait(false);
 
             var defaultParameterValueAttributeType = semanticModel?.Compilation.GetTypeByMetadataName(KnownType.System_Runtime_InteropServices_DefaultParameterValueAttribute);
-            if (defaultParameterValueAttributeType == null)
+            if (defaultParameterValueAttributeType is null)
             {
                 return;
             }

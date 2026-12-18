@@ -38,7 +38,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     .OfType<TryStatementSyntax>()
                     .FirstOrDefault(t => SameCatches(t.Catches) && SameFinally(t));
 
-                if (mergeableTry != null)
+                if (mergeableTry is not null)
                 {
                     c.ReportIssue(rule, tryStatement, messageArgs: mergeableTry.LineNumberToReport.ToString());
                 }
@@ -48,8 +48,8 @@ namespace SonarAnalyzer.CSharp.Rules
                     && tryStatement.Catches.All(x => other.Any(o => o.IsEquivalentTo(x)));
 
                 bool SameFinally(TryStatementSyntax other) =>
-                    (tryStatement.Finally == null && other.Finally == null)
-                    || (tryStatement.Finally != null && other.Finally != null && tryStatement.Finally.IsEquivalentTo(other.Finally));
+                    (tryStatement.Finally is null && other.Finally is null)
+                    || (tryStatement.Finally is not null && other.Finally is not null && tryStatement.Finally.IsEquivalentTo(other.Finally));
 
             },
             SyntaxKind.TryStatement);

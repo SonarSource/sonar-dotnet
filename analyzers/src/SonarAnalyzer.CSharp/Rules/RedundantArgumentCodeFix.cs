@@ -32,7 +32,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var diagnostic = context.Diagnostics.First();
             var invocation = GetInvocation(root, diagnostic.Location.SourceSpan);
-            if (invocation == null)
+            if (invocation is null)
             {
                 return;
             }
@@ -42,7 +42,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var argumentMappings = methodParameterLookup.GetAllArgumentParameterMappings().ToList();
 
             var methodSymbol = methodParameterLookup.MethodSymbol;
-            if (methodSymbol == null)
+            if (methodSymbol is null)
             {
                 return;
             }
@@ -68,7 +68,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 }
                 else
                 {
-                    if (argument.NameColon == null)
+                    if (argument.NameColon is null)
                     {
                         canBeRemovedWithoutNamed = false;
                     }
@@ -148,7 +148,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var firstParamsArgument = firstParamsMapping.Node;
             var paramsParameter = firstParamsMapping.Symbol;
 
-            if (firstParamsArgument.NameColon != null)
+            if (firstParamsArgument.NameColon is not null)
             {
                 return argumentList.AddArguments(firstParamsArgument);
             }

@@ -37,8 +37,8 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var castInvocation = syntaxNode as InvocationExpressionSyntax;
             var memberAccess = syntaxNode as MemberAccessExpressionSyntax;
-            if (castInvocation != null
-                || memberAccess != null)
+            if (castInvocation is not null
+                || memberAccess is not null)
             {
                 context.RegisterCodeFix(
                     Title,
@@ -70,9 +70,9 @@ namespace SonarAnalyzer.CSharp.Rules
         private static SyntaxNode RemoveCall(SyntaxNode root,
             InvocationExpressionSyntax castInvocation, MemberAccessExpressionSyntax memberAccess)
         {
-            return castInvocation != null
-                ? RemoveExtensionMethodCall(root, castInvocation)
-                : RemoveStaticMemberCall(root, memberAccess);
+            return castInvocation is null
+                ? RemoveStaticMemberCall(root, memberAccess)
+                : RemoveExtensionMethodCall(root, castInvocation);
         }
 
         private static SyntaxNode RemoveStaticMemberCall(SyntaxNode root,

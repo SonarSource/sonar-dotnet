@@ -43,7 +43,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 && !declaration.HasBodyOrExpressionBody
                 && !declaration.Modifiers.Any(HasAccessModifier)
                 && context.Model.GetDeclaredSymbol(declaration) is { } methodSymbol
-                && methodSymbol.PartialImplementationPart == null)
+                && methodSymbol.PartialImplementationPart is null)
             {
                 context.ReportIssue(Rule, partialKeyword, "this", string.Empty);
             }
@@ -55,7 +55,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             if (invocation.Parent is StatementSyntax statement
                 && context.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol methodSymbol
-                && methodSymbol.PartialImplementationPart == null
+                && methodSymbol.PartialImplementationPart is null
                 && PartialMethodsWithoutAccessModifier(methodSymbol).Any())
             {
                 context.ReportIssue(Rule, statement, "the", MessageAdditional);
@@ -70,8 +70,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 .OfType<MethodDeclarationSyntax>()
                 .Where(x => x.Modifiers.Any(SyntaxKind.PartialKeyword)
                             && !x.Modifiers.Any(HasAccessModifier)
-                            && x.Body == null
-                            && x.ExpressionBody == null);
+                            && x.Body is null
+                            && x.ExpressionBody is null);
 
         private static bool HasAccessModifier(SyntaxToken token) =>
             token.IsAnyKind(SyntaxKind.PublicKeyword, SyntaxKind.InternalKeyword, SyntaxKind.ProtectedKeyword, SyntaxKind.PrivateKeyword);

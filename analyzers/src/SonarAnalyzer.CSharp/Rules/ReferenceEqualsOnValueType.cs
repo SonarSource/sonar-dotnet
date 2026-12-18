@@ -53,7 +53,7 @@ namespace SonarAnalyzer.CSharp.Rules
             return argumentList.Arguments.Any(x =>
                 {
                     var type = semanticModel.GetTypeInfo(x.Expression).Type;
-                    return type != null && type.IsValueType;
+                    return type is not null && type.IsValueType;
                 });
         }
     }

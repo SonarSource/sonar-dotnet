@@ -39,7 +39,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var constructorSyntax = (ConstructorDeclarationSyntax)c.Node;
             var reportLocation = constructorSyntax?.Identifier.GetLocation();
-            if (reportLocation == null)
+            if (reportLocation is null)
             {
                 return;
             }

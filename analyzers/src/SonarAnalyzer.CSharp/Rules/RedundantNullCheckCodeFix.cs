@@ -62,7 +62,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var binaryExpression = mustBeReplaced.Parent.FirstAncestorOrSelf<BinaryExpressionSyntax>();
                     var newRoot = root;
-                    if (binaryExpression != null)
+                    if (binaryExpression is not null)
                     {
                         newRoot = ReplaceNode(root, binaryExpression, binaryExpression.Left, binaryExpression.Right, mustBeReplaced);
                     }
@@ -77,7 +77,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var binaryExpression = mustBeReplaced.Parent.FirstAncestorOrSelf<SyntaxNode>(n => BinaryPatternSyntaxWrapper.IsInstance(n));
                     var newRoot = root;
-                    if (binaryExpression != null)
+                    if (binaryExpression is not null)
                     {
                         var binaryPatternNode = (BinaryPatternSyntaxWrapper)binaryExpression;
                         newRoot = ReplaceNode(root, binaryExpression, binaryPatternNode.Left.WrappedInstance, binaryPatternNode.Right.WrappedInstance, mustBeReplaced);

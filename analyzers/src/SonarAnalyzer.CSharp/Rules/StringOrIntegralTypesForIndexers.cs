@@ -44,7 +44,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 var parameter = indexerDeclaration.ParameterList.Parameters.First();
 
                 var parameterSymbol = c.Model.GetDeclaredSymbol(parameter);
-                if (parameterSymbol.Type == null
+                if (parameterSymbol.Type is null
                     || parameterSymbol.Type.TypeKind == TypeKind.Dynamic
                     || parameterSymbol.Type.IsAny(AllowedIndexerTypes)
                     || parameterSymbol.IsParams

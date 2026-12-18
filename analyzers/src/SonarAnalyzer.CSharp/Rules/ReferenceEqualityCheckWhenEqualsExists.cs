@@ -104,7 +104,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 candidateEqualsMethods.UnionWith(currentType
                     .GetMembers(EqualsName)
                     .OfType<IMethodSymbol>()
-                    .Where(x => x.IsOverride && x.OverriddenMethod != null));
+                    .Where(x => x.IsOverride && x.OverriddenMethod is not null));
             }
 
             return candidateEqualsMethods;
@@ -113,7 +113,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static bool IsInEqualsOverride(IMethodSymbol method)
         {
             var currentMethod = method;
-            while (currentMethod != null)
+            while (currentMethod is not null)
             {
                 if (currentMethod.Name == EqualsName
                     && currentMethod.IsInType(KnownType.System_Object))

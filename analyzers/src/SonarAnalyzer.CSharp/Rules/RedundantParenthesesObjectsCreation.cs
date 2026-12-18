@@ -46,8 +46,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var objectCreation = (ObjectCreationExpressionSyntax)c.Node;
                     var argumentList = objectCreation.ArgumentList;
-                    if (argumentList != null
-                        && objectCreation.Initializer != null
+                    if (argumentList is not null
+                        && objectCreation.Initializer is not null
                         && !argumentList.Arguments.Any())
                     {
                         c.ReportIssue(rule, argumentList);

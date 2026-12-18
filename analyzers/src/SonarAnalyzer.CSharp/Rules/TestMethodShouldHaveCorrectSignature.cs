@@ -99,7 +99,7 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 var validator = GetValidator(methodSymbol);
                 var message = validator(c.Node, methodSymbol);
-                if (message != null)
+                if (message is not null)
                 {
                     c.ReportIssue(Rule, methodSymbol.Locations.First(), message);
                 }

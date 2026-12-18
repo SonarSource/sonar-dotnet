@@ -141,7 +141,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var newExpression = objectCreation.ArgumentList?.Arguments.FirstOrDefault()?.Expression;
-            if (newExpression == null)
+            if (newExpression is null)
             {
                 return;
             }

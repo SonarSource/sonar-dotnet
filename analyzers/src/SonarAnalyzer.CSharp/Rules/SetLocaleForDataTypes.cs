@@ -61,7 +61,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     ? c.Model.GetSymbolInfo(variableSyntax).Symbol
                     : c.Model.GetDeclaredSymbol(variableSyntax);
 
-                if (variableSymbol != null && !symbolsWhereTypeIsCreated.ContainsKey(variableSymbol))
+                if (variableSymbol is not null && !symbolsWhereTypeIsCreated.ContainsKey(variableSymbol))
                 {
                     symbolsWhereTypeIsCreated.Add(variableSymbol, c.Node);
                 }

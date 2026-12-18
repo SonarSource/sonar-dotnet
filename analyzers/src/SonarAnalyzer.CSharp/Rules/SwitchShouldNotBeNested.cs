@@ -32,7 +32,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 c =>
                 {
                     var switchStatement = (SwitchStatementSyntax)c.Node;
-                    if (switchStatement.Parent?.FirstAncestorOrSelf<SwitchStatementSyntax>() != null)
+                    if (switchStatement.Parent?.FirstAncestorOrSelf<SwitchStatementSyntax>() is not null)
                     {
                         c.ReportIssue(rule, switchStatement.SwitchKeyword);
                     }

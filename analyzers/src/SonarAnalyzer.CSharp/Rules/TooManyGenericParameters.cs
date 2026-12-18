@@ -43,7 +43,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     var typeDeclaration = (TypeDeclarationSyntax)c.Node;
 
                     if (c.IsRedundantPositionalRecordContext()
-                        || typeDeclaration.TypeParameterList == null
+                        || typeDeclaration.TypeParameterList is null
                         || typeDeclaration.TypeParameterList.Parameters.Count <= MaxNumberOfGenericParametersInClass)
                     {
                         return;
@@ -57,7 +57,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 c =>
                 {
                     var methodDeclaration = MethodDeclarationFactory.Create(c.Node);
-                    if (methodDeclaration.TypeParameterList == null
+                    if (methodDeclaration.TypeParameterList is null
                         || methodDeclaration.TypeParameterList.Parameters.Count <= MaxNumberOfGenericParametersInMethod)
                     {
                         return;

@@ -33,7 +33,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var fieldDeclaration = (FieldDeclarationSyntax)c.Node;
 
-                    if (fieldDeclaration.Declaration == null)
+                    if (fieldDeclaration.Declaration is null)
                     {
                         return;
                     }

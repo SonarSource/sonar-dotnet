@@ -92,7 +92,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var currentMethodSignature = HandledFormatMethods
                 .Where(x => methodSymbol.ContainingType.Is(x.ContainingType))
                 .FirstOrDefault(x => x.Name == methodSymbol.Name);
-            if (currentMethodSignature == null)
+            if (currentMethodSignature is null)
             {
                 return;
             }
@@ -102,7 +102,7 @@ namespace SonarAnalyzer.CSharp.Rules
             var failure = formatStringExpression.IsNullLiteral()
                 ? new ValidationFailureWithAdditionalData(ValidationFailure.NullFormatString)
                 : TryParseAndValidate(formatStringExpression.FindStringConstant(analysisContext.Model), invocation.ArgumentList, formatArgumentIndex, analysisContext.Model);
-            if (failure == null || CanIgnoreFailure(failure, currentMethodSignature.Name, invocation.ArgumentList.Arguments.Count))
+            if (failure is null || CanIgnoreFailure(failure, currentMethodSignature.Name, invocation.ArgumentList.Arguments.Count))
             {
                 return;
             }
@@ -131,7 +131,7 @@ namespace SonarAnalyzer.CSharp.Rules
         }
 
         private static ValidationFailureWithAdditionalData TryParseAndValidate(string formatStringText, ArgumentListSyntax argumentList, int formatArgumentIndex, SemanticModel semanticModel) =>
-            formatStringText == null
+            formatStringText is null
                 ? null
                 : ExtractFormatItems(formatStringText, out var formatStringItems) ?? TryValidateFormatString(formatStringItems, argumentList, formatArgumentIndex, semanticModel);
 
@@ -163,7 +163,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     continue;
                 }
 
-                if (previousChar == '{' && !char.IsDigit(currentChar) && currentFormatItemBuilder != null)
+                if (previousChar == '{' && !char.IsDigit(currentChar) && currentFormatItemBuilder is not null)
                 {
                     return new ValidationFailureWithAdditionalData(ValidationFailure.InvalidCharacterAfterOpenCurlyBrace);
                 }
@@ -175,7 +175,7 @@ namespace SonarAnalyzer.CSharp.Rules
                         ? curlyBraceCount + 1
                         : curlyBraceCount - 1;
 
-                    if (currentFormatItemBuilder != null)
+                    if (currentFormatItemBuilder is not null)
                     {
                         if (TryParseItem(currentFormatItemBuilder.ToString(), out var formatStringItem) is { } failure)
                         {
@@ -320,7 +320,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             public override string ToString() =>
-                AdditionalData == null ? Failure.Message : string.Concat(Failure.Message, AdditionalData.ToSentence(quoteWords: true), ".");
+                AdditionalData is null ? Failure.Message : string.Concat(Failure.Message, AdditionalData.ToSentence(quoteWords: true), ".");
         }
 
         private sealed class FormatStringItem
@@ -352,14 +352,14 @@ namespace SonarAnalyzer.CSharp.Rules
             {
                 var type = semanticModel.GetTypeInfo(expression).Type;
                 var arraySize = -1;
-                if (type != null && type.Is(TypeKind.Array))
+                if (type is not null && type.Is(TypeKind.Array))
                 {
                     if (expression is ImplicitArrayCreationExpressionSyntax implicitArray)
                     {
                         arraySize = implicitArray.Initializer.Expressions.Count;
                     }
 
-                    if (expression is ArrayCreationExpressionSyntax array && array.Initializer != null)
+                    if (expression is ArrayCreationExpressionSyntax array && array.Initializer is not null)
                     {
                         arraySize = array.Initializer.Expressions.Count;
                     }

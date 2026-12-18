@@ -168,7 +168,7 @@ namespace SonarAnalyzer.CSharp.Rules
             container.DescendantNodes().Any(x => UnsafeConstructKinds.Contains(x.Kind()));
 
         private static bool IsUnsafe(ITypeSymbol type) =>
-            type != null
+            type is not null
             && (type.TypeKind == TypeKind.Pointer
                 || (type.TypeKind == TypeKind.Array && IsUnsafe(((IArrayTypeSymbol)type).ElementType)));
 

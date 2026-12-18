@@ -49,13 +49,13 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var typeSyntax = (sideB as TypeOfExpressionSyntax)?.Type;
-            if (typeSyntax == null)
+            if (typeSyntax is null)
             {
                 return;
             }
 
             var typeSymbol = context.Model.GetTypeInfo(typeSyntax).Type;
-            if (typeSymbol != null
+            if (typeSymbol is not null
                 && typeSymbol.OriginalDefinition.Is(KnownType.System_Nullable_T))
             {
                 context.ReportIssue(rule, location);

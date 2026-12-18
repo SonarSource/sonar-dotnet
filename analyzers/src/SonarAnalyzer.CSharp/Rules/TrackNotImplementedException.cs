@@ -33,7 +33,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 c =>
                 {
                     var throwStatement = (ThrowStatementSyntax)c.Node;
-                    if (throwStatement.Expression == null)
+                    if (throwStatement.Expression is null)
                     {
                         return;
                     }

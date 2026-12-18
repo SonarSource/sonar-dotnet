@@ -41,7 +41,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     var optionalAttribute = AttributeSyntaxSymbolMapping.GetAttributesForParameter(parameter, c.Model)
                         .FirstOrDefault(a => a.Symbol.IsInType(KnownType.System_Runtime_InteropServices_OptionalAttribute));
 
-                    if (optionalAttribute != null)
+                    if (optionalAttribute is not null)
                     {
                         var refKind = parameter.Modifiers.Any(SyntaxKind.OutKeyword) ? "out" : "ref";
                         c.ReportIssue(Rule, optionalAttribute.Node, refKind);

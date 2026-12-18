@@ -42,7 +42,7 @@ namespace SonarAnalyzer.CSharp.Rules
                         c =>
                         {
                             var invocation = (InvocationExpressionSyntax)c.Node;
-                            if (invocation.ArgumentList == null)
+                            if (invocation.ArgumentList is null)
                             {
                                 return;
                             }
@@ -51,7 +51,7 @@ namespace SonarAnalyzer.CSharp.Rules
                                 .Select(a => a.Expression)
                                 .FirstOrDefault(IsThisExpression);
 
-                            if (thisExpression != null
+                            if (thisExpression is not null
                                 && !IsClassMember(invocation.Expression)
                                 && c.Model.GetSymbolInfo(invocation.Expression).Symbol is IMethodSymbol)
                             {
@@ -82,7 +82,7 @@ namespace SonarAnalyzer.CSharp.Rules
             || (expression is MemberAccessExpressionSyntax memberAccess && IsThisExpression(memberAccess.Expression));
 
         private static bool IsThisExpression(ExpressionSyntax expression) =>
-            expression != null
+            expression is not null
             && expression.WithoutEnclosingParentheses.IsKind(SyntaxKind.ThisExpression);
 
         private static bool IsInstanceConstructor(SyntaxNode node)

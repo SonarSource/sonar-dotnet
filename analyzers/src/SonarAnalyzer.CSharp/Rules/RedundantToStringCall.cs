@@ -164,13 +164,13 @@ namespace SonarAnalyzer.CSharp.Rules
             subExpressionType = null;
 
             var subExpression = (invocation.Expression as MemberAccessExpressionSyntax)?.Expression;
-            if (subExpression == null)
+            if (subExpression is null)
             {
                 return false;
             }
 
             subExpressionType = semanticModel.GetTypeInfo(subExpression).Type;
-            return subExpressionType != null;
+            return subExpressionType is not null;
         }
 
         private static bool DoesCollidingAdditionExist(ITypeSymbol subExpressionType, int stringParameterIndex)
@@ -187,14 +187,14 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsStringFormatCall(IMethodSymbol stringFormatSymbol)
         {
-            return stringFormatSymbol != null
+            return stringFormatSymbol is not null
                 && stringFormatSymbol.Name == "Format"
-                && (stringFormatSymbol.ContainingType == null || stringFormatSymbol.IsInType(KnownType.System_String));
+                && (stringFormatSymbol.ContainingType is null || stringFormatSymbol.IsInType(KnownType.System_String));
         }
 
         private static bool IsOperationAddOnString(IMethodSymbol operation)
         {
-            return operation != null
+            return operation is not null
                 && operation.Name == additionOperatorName
                 && operation.IsInType(KnownType.System_String);
         }
@@ -228,7 +228,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
         private static bool IsParameterlessToString(IMethodSymbol methodSymbol)
         {
-            return methodSymbol != null
+            return methodSymbol is not null
                 && methodSymbol.Name == "ToString"
                 && !methodSymbol.Parameters.Any();
         }

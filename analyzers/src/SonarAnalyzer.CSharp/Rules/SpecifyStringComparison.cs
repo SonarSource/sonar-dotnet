@@ -37,7 +37,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var invocation = (InvocationExpressionSyntax)c.Node;
 
-                    if (invocation.Expression != null
+                    if (invocation.Expression is not null
                         && IsInvalidCall(invocation.Expression, c.Model)
                         && SonarAnalyzer.CSharp.Syntax.Extensions.InvocationExpressionSyntaxExtensions.HasOverloadWithType(invocation, c.Model, stringComparisonType))
                     {

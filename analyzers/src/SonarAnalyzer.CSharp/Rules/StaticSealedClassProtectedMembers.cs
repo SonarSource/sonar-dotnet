@@ -58,7 +58,7 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void ReportDiagnostics(SonarSyntaxNodeReportingContext context, SyntaxNode declaration, IEnumerable<SyntaxToken> modifiers)
         {
             var symbol = context.Model.GetDeclaredSymbol(declaration);
-            if (symbol == null || symbol.IsOverride || !symbol.ContainingType.IsSealed)
+            if (symbol is null || symbol.IsOverride || !symbol.ContainingType.IsSealed)
             {
                 return;
             }

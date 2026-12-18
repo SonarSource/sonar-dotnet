@@ -64,7 +64,7 @@ namespace SonarAnalyzer.CSharp.Rules
         {
             var syntax = (TSyntax)context.Node;
             var typeSymbol = getTypeSymbol(context.Model, syntax);
-            if (typeSymbol == null)
+            if (typeSymbol is null)
             {
                 return;
             }

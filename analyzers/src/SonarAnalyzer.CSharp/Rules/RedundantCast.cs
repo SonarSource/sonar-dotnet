@@ -119,7 +119,7 @@ public sealed class RedundantCast : SonarDiagnosticAnalyzer
                 }
 
                 var elementType = GetElementType(invocation, methodSymbol, context.Model);
-                if (elementType != null && elementType.Equals(castType) && elementType.NullableAnnotation == castType.NullableAnnotation)
+                if (elementType is not null && elementType.Equals(castType) && elementType.NullableAnnotation == castType.NullableAnnotation)
                 {
                     var methodCalledAsStatic = methodSymbol.MethodKind == MethodKind.Ordinary;
                     ReportIssue(context, invocation, returnType, GetReportLocation(invocation, methodCalledAsStatic));
