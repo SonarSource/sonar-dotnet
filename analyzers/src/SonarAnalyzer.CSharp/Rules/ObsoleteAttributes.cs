@@ -24,7 +24,7 @@ public sealed class ObsoleteAttributes : ObsoleteAttributesBase<SyntaxKind>
 
     protected override SyntaxNode GetExplanationExpression(SyntaxNode node) =>
         node is AttributeSyntax { ArgumentList.Arguments: { Count: >= 1 } arguments }
-            && arguments[0] is { Expression: { } expression }
-                ? expression
-                : null;
+        && arguments[0] is { Expression: { } expression }
+            ? expression
+            : null;
 }

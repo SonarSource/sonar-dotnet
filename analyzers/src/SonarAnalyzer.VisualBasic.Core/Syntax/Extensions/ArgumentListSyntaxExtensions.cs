@@ -33,8 +33,8 @@ public static class ArgumentListSyntaxExtensions
         /// </summary>
         public ImmutableArray<SyntaxNode> ArgumentValuesForParameter(SemanticModel model, string parameterName) =>
             argumentList is not null
-                && new VisualBasicMethodParameterLookup(argumentList, model).TryGetSyntax(parameterName, out var expressions)
-                    ? expressions
-                    : ImmutableArray<SyntaxNode>.Empty;
+            && new VisualBasicMethodParameterLookup(argumentList, model).TryGetSyntax(parameterName, out var expressions)
+                ? expressions
+                : ImmutableArray<SyntaxNode>.Empty;
     }
 }

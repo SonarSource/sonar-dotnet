@@ -59,7 +59,7 @@ public abstract class UseUnixEpochBase<TSyntaxKind, TLiteralExpression, TMemberA
                     var literalsArguments = arguments.OfType<TLiteralExpression>();
 
                     if (literalsArguments.Any(x => IsValueEqualTo(x, EpochYear)
-                        && literalsArguments.Count(x => IsValueEqualTo(x, EpochMonth)) == 2)
+                                                    && literalsArguments.Count(x => IsValueEqualTo(x, EpochMonth)) == 2)
                         && CheckAndGetTypeName(cc.Node, cc.Model) is { } name
                         && IsEpochCtor(cc.Node, cc.Model))
                     {

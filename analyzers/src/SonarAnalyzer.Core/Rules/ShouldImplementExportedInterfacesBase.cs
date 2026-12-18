@@ -98,8 +98,8 @@ namespace SonarAnalyzer.Core.Rules
             }
 
             var argumentSyntax = GetArgumentFromNamedArgument(arguments)
-                                 ?? GetArgumentFromSingleArgumentAttribute(arguments)
-                                 ?? GetArgumentFromDoubleArgumentAttribute(arguments, semanticModel);
+                ?? GetArgumentFromSingleArgumentAttribute(arguments)
+                ?? GetArgumentFromDoubleArgumentAttribute(arguments, semanticModel);
 
             var typeOfOrGetTypeExpression = Language.Syntax.NodeExpression(argumentSyntax);
             var exportedTypeSyntax = GetTypeOfOrGetTypeExpression(typeOfOrGetTypeExpression);

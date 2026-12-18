@@ -151,6 +151,6 @@ public abstract class MutableFieldsShouldNotBe : SonarDiagnosticAnalyzer
         }
 
         return !typeSymbol.DerivesOrImplementsAny(MutableBaseTypes)
-               || typeSymbol.DerivesOrImplementsAny(ImmutableBaseTypes);
+            || typeSymbol.DerivesOrImplementsAny(ImmutableBaseTypes);
     }
 }

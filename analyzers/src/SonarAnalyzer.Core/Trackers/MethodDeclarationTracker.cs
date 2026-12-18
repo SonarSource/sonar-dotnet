@@ -68,7 +68,7 @@ public abstract class MethodDeclarationTracker<TSyntaxKind> : TrackerBase<TSynta
 
     public Condition IsMainMethod() =>
         context => context.MethodSymbol.IsMainMethod()
-                   || context.MethodSymbol.IsTopLevelMain;
+                    || context.MethodSymbol.IsTopLevelMain;
 
     internal Condition AnyParameterIsOfType(params KnownType[] types)
     {

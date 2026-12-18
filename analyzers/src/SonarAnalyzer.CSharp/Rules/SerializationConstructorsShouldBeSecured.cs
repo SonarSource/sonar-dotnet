@@ -81,7 +81,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             bool IsCASAttribute(AttributeData data) =>
                 data?.AttributeClass.DerivesFrom(KnownType.System_Security_Permissions_CodeAccessSecurityAttribute)
-                    ?? false;
+                ?? false;
         }
 
         private sealed class AttributeComparer : IEqualityComparer<AttributeData>

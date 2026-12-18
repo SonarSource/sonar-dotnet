@@ -79,8 +79,8 @@ namespace SonarAnalyzer.CSharp.Rules
             methodSymbol.ReturnType is ITypeParameterSymbol typeParameter
                 ? typeParameter.SelfAndTransitiveConstraintTypes.Any(IsAsyncType)
                 : (methodSymbol.ReturnType as INamedTypeSymbol)?.ConstructedFrom is { } returnSymbol
-                  && !returnSymbol.Is(KnownType.Void)
-                  && IsAsyncType(returnSymbol);
+                    && !returnSymbol.Is(KnownType.Void)
+                    && IsAsyncType(returnSymbol);
 
         private static bool IsAsyncType(ITypeSymbol typeSymbol) =>
             typeSymbol.DerivesFromAny(AsyncReturnTypes)

@@ -59,8 +59,8 @@ namespace SonarAnalyzer.CSharp.Rules
             else
             {
                 return IsPointerStructure(variableDeclaration)
-                       && ((IFieldSymbol)semanticModel.GetDeclaredSymbol(variableDeclarator)) is { } variableSymbol
-                       && variableSymbol.Type.IsAny(KnownType.PointerTypes)
+                    && ((IFieldSymbol)semanticModel.GetDeclaredSymbol(variableDeclarator)) is { } variableSymbol
+                    && variableSymbol.Type.IsAny(KnownType.PointerTypes)
                     ? variableSymbol
                     : null;
             }
@@ -70,8 +70,8 @@ namespace SonarAnalyzer.CSharp.Rules
             variableDeclaration.Type is IdentifierNameSyntax identifierName
                 ? IsNameOfPointerStruct(identifierName.Identifier.ValueText)
                 : variableDeclaration.Type is QualifiedNameSyntax qualifiedName
-                  && qualifiedName.Right is IdentifierNameSyntax identifierNameSyntax
-                  && IsNameOfPointerStruct(identifierNameSyntax.Identifier.ValueText);
+                    && qualifiedName.Right is IdentifierNameSyntax identifierNameSyntax
+                    && IsNameOfPointerStruct(identifierNameSyntax.Identifier.ValueText);
 
         private static bool IsNameOfPointerStruct(string typeName) =>
             typeName.Equals("IntPtr") || typeName.Equals("UIntPtr");

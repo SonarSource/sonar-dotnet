@@ -52,13 +52,13 @@ namespace SonarAnalyzer.CSharp.Rules
                     when castExpressionSyntax.Parent?.Kind() is SyntaxKind.ReturnStatement or SyntaxKind.ArrowExpressionClause:
                 case ArgumentSyntax argumentInAssignment
                     when argumentInAssignment.FindAssignmentComplement() is { } assignmentTarget
-                         && CSharpEquivalenceChecker.AreEquivalent(assignmentTarget, increment.Operand):
+                && CSharpEquivalenceChecker.AreEquivalent(assignmentTarget, increment.Operand):
                 case ArgumentSyntax argumentInReturn
                     when argumentInReturn.OutermostTuple is { WrappedInstance.Parent: ReturnStatementSyntax or ArrowExpressionClauseSyntax }:
                 case AssignmentExpressionSyntax assignment
                     when assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
-                         && assignment.Right == increment
-                         && CSharpEquivalenceChecker.AreEquivalent(assignment.Left, increment.Operand):
+                && assignment.Right == increment
+                && CSharpEquivalenceChecker.AreEquivalent(assignment.Left, increment.Operand):
 
                     var operatorText = increment.OperatorToken.IsKind(SyntaxKind.PlusPlusToken)
                         ? "increment"

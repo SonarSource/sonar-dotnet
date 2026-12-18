@@ -79,8 +79,8 @@ public sealed class RedundantConditionalAroundAssignment : SonarDiagnosticAnalyz
             var constantPattern = condition.DescendantNodesAndSelf().FirstOrDefault(x => x.IsKind(SyntaxKindEx.ConstantPattern));
             var expression = switchArm.Expression;
             if ((constantPattern is not null
-                && !(condition.IsKind(SyntaxKindEx.NotPattern) && (switchArm.WhenClause.WrappedInstance is not null || switchExpression.Arms.Count != 1))
-                && CSharpEquivalenceChecker.AreEquivalent(expression, ((ConstantPatternSyntaxWrapper)constantPattern).Expression) && !hasDiscard)
+                    && !(condition.IsKind(SyntaxKindEx.NotPattern) && (switchArm.WhenClause.WrappedInstance is not null || switchExpression.Arms.Count != 1))
+                    && CSharpEquivalenceChecker.AreEquivalent(expression, ((ConstantPatternSyntaxWrapper)constantPattern).Expression) && !hasDiscard)
                 || (condition.IsKind(SyntaxKindEx.DiscardPattern) && switchExpression.Arms.Count == 1))
             {
                 c.ReportIssue(Rule, condition);

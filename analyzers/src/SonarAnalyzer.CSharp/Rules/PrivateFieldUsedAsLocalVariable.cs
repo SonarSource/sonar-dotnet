@@ -234,7 +234,7 @@ public sealed class PrivateFieldUsedAsLocalVariable : SonarDiagnosticAnalyzer
             }
 
             return IsLeftSideOfAssignment(fieldReference.Node)
-                   || IsOutArgument(fieldReference.Node);
+                || IsOutArgument(fieldReference.Node);
 
             bool IsOutArgument(SyntaxNode node) =>
                 node.Parent is ArgumentSyntax argument

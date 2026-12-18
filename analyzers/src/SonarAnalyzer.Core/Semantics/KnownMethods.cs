@@ -56,12 +56,12 @@ public static class KnownMethods
 
     public static bool IsObjectEquals(this IMethodSymbol methodSymbol) =>
         methodSymbol is not null
-            && methodSymbol.MethodKind == MethodKind.Ordinary
-            && methodSymbol.Name == nameof(Equals)
-            && (methodSymbol.IsOverride || methodSymbol.IsInType(KnownType.System_Object))
-            && methodSymbol.Parameters.Length == 1
-            && methodSymbol.Parameters[0].Type.Is(KnownType.System_Object)
-            && methodSymbol.ReturnType.Is(KnownType.System_Boolean);
+        && methodSymbol.MethodKind == MethodKind.Ordinary
+        && methodSymbol.Name == nameof(Equals)
+        && (methodSymbol.IsOverride || methodSymbol.IsInType(KnownType.System_Object))
+        && methodSymbol.Parameters.Length == 1
+        && methodSymbol.Parameters[0].Type.Is(KnownType.System_Object)
+        && methodSymbol.ReturnType.Is(KnownType.System_Boolean);
 
     public static bool IsStaticObjectEquals(this IMethodSymbol methodSymbol)
     {

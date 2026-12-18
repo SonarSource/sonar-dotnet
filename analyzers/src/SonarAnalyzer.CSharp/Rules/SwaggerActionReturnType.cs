@@ -82,11 +82,11 @@ public sealed class SwaggerActionReturnType : SonarDiagnosticAnalyzer
     {
         var responseInvocations = FindSuccessResponses(methodDeclaration, nodeContext.Model);
         return responseInvocations.Length == 0
-               || nodeContext.Model.GetDeclaredSymbol(methodDeclaration, nodeContext.Cancel) is not { IsControllerActionMethod: true } method
-               || !method.ReturnType.DerivesOrImplementsAny(ControllerActionReturnTypes)
-               || method.AttributesWithInherited.Any(x => x.AttributeClass.DerivesFrom(KnownType.Microsoft_AspNetCore_Mvc_ApiConventionMethodAttribute)
-                                                               || HasApiExplorerSettingsWithIgnoreApiTrue(x)
-                                                               || HasProducesAttributesWithReturnType(x))
+            || nodeContext.Model.GetDeclaredSymbol(methodDeclaration, nodeContext.Cancel) is not { IsControllerActionMethod: true } method
+            || !method.ReturnType.DerivesOrImplementsAny(ControllerActionReturnTypes)
+            || method.AttributesWithInherited.Any(x => x.AttributeClass.DerivesFrom(KnownType.Microsoft_AspNetCore_Mvc_ApiConventionMethodAttribute)
+                                                            || HasApiExplorerSettingsWithIgnoreApiTrue(x)
+                                                            || HasProducesAttributesWithReturnType(x))
                    ? null
                    : new InvalidMethodResult(method, responseInvocations);
     }

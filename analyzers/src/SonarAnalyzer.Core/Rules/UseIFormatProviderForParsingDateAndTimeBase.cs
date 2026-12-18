@@ -63,6 +63,6 @@ public abstract class UseIFormatProviderForParsingDateAndTimeBase<TSyntaxKind> :
         var parameterLookup = Language.MethodParameterLookup(node, methodSymbol);
         return (!parameterLookup.TryGetSyntax("provider", out var parameter)
                 && !parameterLookup.TryGetSyntax("formatProvider", out parameter))
-               || Language.Syntax.IsNullLiteral(parameter[0]);
+            || Language.Syntax.IsNullLiteral(parameter[0]);
     }
 }

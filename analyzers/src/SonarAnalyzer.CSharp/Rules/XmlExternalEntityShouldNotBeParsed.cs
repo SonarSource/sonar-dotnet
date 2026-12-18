@@ -54,7 +54,7 @@ namespace SonarAnalyzer.CSharp.Rules
                             var constructorIsSafe = ConstructorIsSafe(netFrameworkVersion);
                             var trackers = TrackerFactory.Create();
                             if (trackers.XmlDocumentTracker.ShouldBeReported(objectCreation, c.Model, constructorIsSafe)
-                               || trackers.XmlTextReaderTracker.ShouldBeReported(objectCreation, c.Model, constructorIsSafe))
+                                || trackers.XmlTextReaderTracker.ShouldBeReported(objectCreation, c.Model, constructorIsSafe))
                             {
                                 c.ReportIssue(Rule, objectCreation.Expression);
                             }
@@ -71,7 +71,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
                             var trackers = TrackerFactory.Create();
                             if (trackers.XmlDocumentTracker.ShouldBeReported(assignment, c.Model)
-                               || trackers.XmlTextReaderTracker.ShouldBeReported(assignment, c.Model))
+                                || trackers.XmlTextReaderTracker.ShouldBeReported(assignment, c.Model))
                             {
                                 c.ReportIssue(Rule, assignment);
                             }

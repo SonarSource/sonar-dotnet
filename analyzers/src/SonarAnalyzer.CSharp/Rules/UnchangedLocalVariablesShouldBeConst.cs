@@ -97,13 +97,13 @@ public sealed class UnchangedLocalVariablesShouldBeConst : SonarDiagnosticAnalyz
 
     private static bool IsInitializedWithCompatibleConstant(VariableDeclaratorSyntax variableDeclarator, SemanticModel model, DeclarationType declarationType) =>
         variableDeclarator is { Initializer.Value: { } initializer }
-            && model.GetConstantValue(initializer) switch
-            {
-                { HasValue: false } => false,
-                { Value: string } => declarationType == DeclarationType.String,
-                { Value: ValueType } => declarationType == DeclarationType.Value,
-                _ => declarationType is DeclarationType.Reference or DeclarationType.String,
-            };
+        && model.GetConstantValue(initializer) switch
+        {
+            { HasValue: false } => false,
+            { Value: string } => declarationType == DeclarationType.String,
+            { Value: ValueType } => declarationType == DeclarationType.Value,
+            _ => declarationType is DeclarationType.Reference or DeclarationType.String,
+        };
 
     private static bool HasMutableUsagesInMethod(SemanticModel model, VariableDeclaratorSyntax variable)
     {
@@ -127,10 +127,10 @@ public sealed class UnchangedLocalVariablesShouldBeConst : SonarDiagnosticAnalyz
 
         static bool IsMethodLike(SyntaxNode arg) =>
             arg is BaseMethodDeclarationSyntax
-                or AccessorDeclarationSyntax
-                or LambdaExpressionSyntax
-                or AnonymousFunctionExpressionSyntax
-                or GlobalStatementSyntax
+                    or AccessorDeclarationSyntax
+                    or LambdaExpressionSyntax
+                    or AnonymousFunctionExpressionSyntax
+                    or GlobalStatementSyntax
             || LocalFunctionStatementSyntaxWrapper.IsInstance(arg);
     }
 
@@ -166,7 +166,7 @@ public sealed class UnchangedLocalVariablesShouldBeConst : SonarDiagnosticAnalyz
 
     private static bool ContainsInterpolation(VariableDeclaratorSyntax declaratorSyntax) =>
         declaratorSyntax is { Initializer.Value: { } initializer }
-            && initializer.DescendantNodesAndSelf().Any(x => x.IsKind(SyntaxKind.Interpolation));
+        && initializer.DescendantNodesAndSelf().Any(x => x.IsKind(SyntaxKind.Interpolation));
 
     private static void Report(SonarSyntaxNodeReportingContext c, VariableDeclaratorSyntax declaratorSyntax) =>
         c.ReportIssue(

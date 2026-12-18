@@ -44,9 +44,9 @@ namespace SonarAnalyzer.Core.Rules
                         && IsBool(right, c.Model))
                     {
                         var extractText = c.Model.GetConstantValue(right) is { HasValue: true }
-                            || c.Model.GetSymbolInfo(right).Symbol is ILocalSymbol or IFieldSymbol or IPropertySymbol or IParameterSymbol
-                                ? string.Empty
-                                : " and extract the right operand to a variable if it should always be evaluated";
+                                            || c.Model.GetSymbolInfo(right).Symbol is ILocalSymbol or IFieldSymbol or IPropertySymbol or IParameterSymbol
+                                                ? string.Empty
+                                                : " and extract the right operand to a variable if it should always be evaluated";
                         c.ReportIssue(SupportedDiagnostics[0], GetOperator(node), GetCurrentOpName(node), GetSuggestedOpName(node), extractText);
                     }
                 },

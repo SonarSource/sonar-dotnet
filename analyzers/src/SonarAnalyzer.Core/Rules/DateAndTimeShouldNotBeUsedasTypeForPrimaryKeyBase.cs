@@ -62,7 +62,7 @@ public abstract class DateAndTimeShouldNotBeUsedasTypeForPrimaryKeyBase<TSyntaxK
 
     protected virtual bool IsTemporalType(string propertyTypeName) =>
         Array.Exists(TemporalTypes, x => propertyTypeName.Equals(x.TypeName, Language.NameComparison)
-                                         || propertyTypeName.Equals(x.FullName, Language.NameComparison));
+                                            || propertyTypeName.Equals(x.FullName, Language.NameComparison));
 
     protected bool MatchesAttributeName(string attributeName, string[] candidates) =>
         Array.Exists(candidates, x => attributeName.Equals(x, Language.NameComparison));

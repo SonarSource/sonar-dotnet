@@ -151,8 +151,8 @@ public class ArgumentDescriptor
     public static ArgumentDescriptor AttributeArgument(KnownType attributeType, string constructorParameterName, int argumentPosition) =>
         AttributeArgument(
             x => x is { MethodKind: MethodKind.Constructor, ContainingType: { Name: { } name } type }
-                && attributeType.Matches(type)
-                && AttributeClassNameConstraint(attributeType.TypeName, name, StringComparison.Ordinal),
+                    && attributeType.Matches(type)
+                    && AttributeClassNameConstraint(attributeType.TypeName, name, StringComparison.Ordinal),
             (x, c) => AttributeClassNameConstraint(attributeType.TypeName, x, c),
             (_, _, _) => true,
             x => x.Name == constructorParameterName,
@@ -183,8 +183,8 @@ public class ArgumentDescriptor
     public static ArgumentDescriptor AttributeProperty(KnownType attributeType, string propertyName) =>
         AttributeArgument(
             attributeConstructorConstraint: x => x is { MethodKind: MethodKind.PropertySet, AssociatedSymbol: { Name: { } name, ContainingType: { } type } }
-                && name == propertyName
-                && attributeType.Matches(type),
+                                                    && name == propertyName
+                                                    && attributeType.Matches(type),
             attributeNameConstraint: (s, c) => AttributeClassNameConstraint(attributeType.TypeName, s, c),
             (_, _, _) => true,
             parameterConstraint: _ => true,

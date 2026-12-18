@@ -36,7 +36,7 @@ namespace SonarAnalyzer.CSharp.Rules
                    var invocation = (InvocationExpressionSyntax)c.Node;
 
                    if (invocation.Expression.ToStringContainsEitherOr(nameof(Type.IsInstanceOfType), nameof(Type.GetType))
-                       && c.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol methodSymbol)
+                    && c.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol methodSymbol)
                    {
                        CheckGetTypeCallOnType(c, invocation, methodSymbol);
                        CheckIsInstanceOfTypeCallWithTypeArgument(c, invocation, methodSymbol);

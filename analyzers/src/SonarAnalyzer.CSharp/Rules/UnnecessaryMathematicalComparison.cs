@@ -35,9 +35,9 @@ namespace SonarAnalyzer.CSharp.Rules
         private static void CheckComparisonOutOfRange(SonarSyntaxNodeReportingContext context)
         {
             if (TryGetConstantValue(context.Model, (BinaryExpressionSyntax)context.Node, out var constant, out var other)
-               && context.Model.GetTypeInfo(other).Type is { } typeSymbolOfOther
-               && TryGetRange(typeSymbolOfOther) is { } range
-               && range.IsOutOfRange(constant))
+                && context.Model.GetTypeInfo(other).Type is { } typeSymbolOfOther
+                && TryGetRange(typeSymbolOfOther) is { } range
+                && range.IsOutOfRange(constant))
             {
                 var typeName = typeSymbolOfOther.ToMinimalDisplayString(context.Model, other.GetLocation().SourceSpan.Start);
                 context.ReportIssue(MathComparisonRule, other.Parent, typeName);

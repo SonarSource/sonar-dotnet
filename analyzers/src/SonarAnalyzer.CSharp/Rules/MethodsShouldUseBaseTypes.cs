@@ -94,8 +94,8 @@ namespace SonarAnalyzer.CSharp.Rules
             var type = parameterSymbol.Type;
 
             return !type.DerivesFrom(KnownType.System_Array)
-                   && !type.IsValueType
-                   && !type.Is(KnownType.System_String);
+                && !type.IsValueType
+                && !type.Is(KnownType.System_String);
         }
 
         private static SyntaxNode GetFirstNonParenthesizedParent(SyntaxNode node) =>
@@ -300,7 +300,7 @@ namespace SonarAnalyzer.CSharp.Rules
             private bool DerivesOrImplementsAll(ITypeSymbol type)
             {
                 return usedAs.Keys.All(type.DerivesOrImplements)
-                       && IsConsistentAccessibility(type.EffectiveAccessibility);
+                    && IsConsistentAccessibility(type.EffectiveAccessibility);
 
                 bool IsConsistentAccessibility(Accessibility baseTypeAccessibility) =>
                     methodAccessibility switch

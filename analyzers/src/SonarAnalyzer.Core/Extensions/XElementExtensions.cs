@@ -25,7 +25,7 @@ public static class XElementExtensions
     {
         public XAttribute GetAttributeIfBoolValueIs(string attributeName, bool value) =>
             element.Attribute(attributeName) is { } attribute
-                && attribute.Value.Equals(value.ToString(), StringComparison.OrdinalIgnoreCase)
+            && attribute.Value.Equals(value.ToString(), StringComparison.OrdinalIgnoreCase)
                 ? attribute
                 : null;
 
