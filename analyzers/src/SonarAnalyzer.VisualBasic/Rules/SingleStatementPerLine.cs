@@ -34,22 +34,22 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         private static bool StatementIsBlock(StatementSyntax st) =>
             st is NamespaceBlockSyntax
-            or TypeBlockSyntax
-            or EnumBlockSyntax
-            or MethodBlockBaseSyntax
-            or PropertyBlockSyntax
-            or EventBlockSyntax
-            or DoLoopBlockSyntax
-            or WhileBlockSyntax
-            or ForOrForEachBlockSyntax
-            or MultiLineIfBlockSyntax
-            or ElseStatementSyntax
-            or SyncLockBlockSyntax
-            or TryBlockSyntax
-            or UsingBlockSyntax
-            or WithBlockSyntax
-            or MethodBaseSyntax
-            or InheritsOrImplementsStatementSyntax
-            or SelectBlockSyntax;
+                    or TypeBlockSyntax
+                    or EnumBlockSyntax
+                    or MethodBlockBaseSyntax
+                    or PropertyBlockSyntax
+                    or EventBlockSyntax
+                    or DoLoopBlockSyntax
+                    or WhileBlockSyntax
+                    or ForOrForEachBlockSyntax
+                    or MultiLineIfBlockSyntax
+                    or ElseStatementSyntax
+                    or SyncLockBlockSyntax
+                    or TryBlockSyntax
+                    or UsingBlockSyntax
+                    or WithBlockSyntax
+                    or MethodBaseSyntax
+                    or InheritsOrImplementsStatementSyntax
+                    or SelectBlockSyntax;
     }
 }

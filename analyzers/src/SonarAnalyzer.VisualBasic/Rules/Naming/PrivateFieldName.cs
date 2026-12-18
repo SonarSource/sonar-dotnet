@@ -31,6 +31,6 @@ public sealed class PrivateFieldName : FieldNameChecker
     public override string Pattern { get; set; } = NamingPatterns.CamelCasingPatternWithOptionalPrefixes;
 
     protected override bool IsCandidateSymbol(IFieldSymbol symbol) => symbol.DeclaredAccessibility == Accessibility.Private
-        && !symbol.IsConst
-        && !(symbol.IsShared() && symbol.IsReadOnly);
+                                                                        && !symbol.IsConst
+                                                                        && !(symbol.IsShared() && symbol.IsReadOnly);
 }

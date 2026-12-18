@@ -31,15 +31,15 @@ public class VisualBasicElementAccessTracker : ElementAccessTracker<SyntaxKind>
 
     public override Condition ArgumentAtIndexEquals(int index, string value) =>
         context => ((InvocationExpressionSyntax)context.Node).ArgumentList is { } argumentList
-                   && index < argumentList.Arguments.Count
-                   && argumentList.Arguments[index].GetExpression().FindStringConstant(context.Model) == value;
+                    && index < argumentList.Arguments.Count
+                    && argumentList.Arguments[index].GetExpression().FindStringConstant(context.Model) == value;
 
     public override Condition MatchSetter() =>
         context => ((ExpressionSyntax)context.Node).IsLeftSideOfAssignment;
 
     public override Condition MatchProperty(MemberDescriptor member) =>
         context => ((InvocationExpressionSyntax)context.Node).Expression is MemberAccessExpressionSyntax memberAccess
-                   && memberAccess.IsKind(SyntaxKind.SimpleMemberAccessExpression)
-                   && context.Model.GetTypeInfo(memberAccess.Expression) is TypeInfo enclosingClassType
-                   && member.IsMatch(memberAccess.Name.Identifier.ValueText, enclosingClassType.Type, Language.NameComparison);
+                    && memberAccess.IsKind(SyntaxKind.SimpleMemberAccessExpression)
+                    && context.Model.GetTypeInfo(memberAccess.Expression) is TypeInfo enclosingClassType
+                    && member.IsMatch(memberAccess.Name.Identifier.ValueText, enclosingClassType.Type, Language.NameComparison);
 }

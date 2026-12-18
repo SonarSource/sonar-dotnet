@@ -47,8 +47,8 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override SyntaxNode GetNullCheckVariable(SyntaxNode node)
         {
             if (RemoveParentheses(node) is BinaryExpressionSyntax binaryExpression
-               && binaryExpression.IsKind(SyntaxKind.IsExpression)
-               && GetRightNode(binaryExpression).IsKind(SyntaxKind.NothingLiteralExpression))
+                && binaryExpression.IsKind(SyntaxKind.IsExpression)
+                && GetRightNode(binaryExpression).IsKind(SyntaxKind.NothingLiteralExpression))
             {
                 return GetLeftNode(binaryExpression);
             }
@@ -59,8 +59,8 @@ namespace SonarAnalyzer.VisualBasic.Rules
         {
             var innerExpression = RemoveParentheses(node);
             if (innerExpression is BinaryExpressionSyntax binaryExpression
-               && binaryExpression.IsKind(SyntaxKind.IsNotExpression)
-               && GetRightNode(binaryExpression).IsKind(SyntaxKind.NothingLiteralExpression))
+                && binaryExpression.IsKind(SyntaxKind.IsNotExpression)
+                && GetRightNode(binaryExpression).IsKind(SyntaxKind.NothingLiteralExpression))
             {
                 return GetLeftNode(binaryExpression);
             }

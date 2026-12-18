@@ -145,7 +145,7 @@ public static class SyntaxNodeExtensionsVisualBasic
         // Effectively, if we're on the RHS of the ? we have to walk up the RHS spine first until we hit the first
         // conditional access.
         while (node is InvocationExpressionSyntax or MemberAccessExpressionSyntax or XmlMemberAccessExpressionSyntax
-               && node.Parent is not ConditionalAccessExpressionSyntax)
+            && node.Parent is not ConditionalAccessExpressionSyntax)
         {
             node = node.Parent;
         }

@@ -24,8 +24,8 @@ public sealed class ExcludeFromCodeCoverageAttributesNeedJustification : Exclude
 
     protected override SyntaxNode GetJustificationExpression(SyntaxNode node) =>
         node is AttributeSyntax { ArgumentList.Arguments: { Count: 1 } arguments }
-            && arguments[0] is SimpleArgumentSyntax { Expression: { } } argument
-            && Language.NameComparer.Equals(argument.GetName(), JustificationPropertyName)
-                ? argument.Expression
-                : null;
+        && arguments[0] is SimpleArgumentSyntax { Expression: { } } argument
+        && Language.NameComparer.Equals(argument.GetName(), JustificationPropertyName)
+            ? argument.Expression
+            : null;
 }
