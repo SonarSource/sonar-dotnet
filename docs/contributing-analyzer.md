@@ -76,53 +76,6 @@ In the test files [special annotations](verifier-syntax.md) are used to describe
     //           ^^^^^^^^
 ```
 
-### Integration Tests
-
-#### Types of tests
-
-For most projects, there are JSON files in the [expected](../analyzers/its/expected) folder with expected issues. One JSON file per rule.
-
-For the [ManuallyAddedNoncompliantIssues](../analyzers/its/sources/ManuallyAddedNoncompliantIssues) project, we verify for each file the issues for one specific rule - like we do for Unit Tests. The first occurrence must specify the rule ID (`// Noncompliant (S9999)`), and the next occurrences can only have `// Noncompliant`. If multiple rules are raising issues in that file, they will be ignored. The framework can only verify one rule per file. Look at some files inside the **ManuallyAddedNoncompliantIssues** project.
-
-The same applies for **ManuallyAddedNoncompliantIssuesVB**.
-
-For details on how the parsing works, read the [regression-test.ps1](../analyzers/its/regression-test.ps1) script.
-
-#### Running the tests
-To run the ITs you will need to follow this pattern:
-
-1. Make sure the project is built: Integration tests don't build the analyzer, but use the results of the latest build (debug or release)
-1. Open the `Developer Command Prompt for VS2022` from the start menu
-1. Go to `PATH_TO_CLONED_REPOSITORY/analyzers/its`
-1. Run `powershell`
-1. Run `.\regression-test.ps1`
-
-Notes: 
-
-1. You can run a single rule using the `-ruleId` parameter (e.g. `.\regression-test.ps1 -ruleId S1234`)
-1. You can run a single project using the `-project` parameter (e.g. `.\regression-test.ps1 -project Nancy`)
-
-If the script ends with `SUCCESS: No differences were found!` (or exit code 0), this means the changes you have made haven't impacted any rule.
-
-If the script ends with `ERROR: There are differences between the actual and the expected issues.` (or exit code 1),
-the changes you have made have impacted one or many issues raised by the rules.
-
-Note: if you are facing compilation errors on Windows 10 due to unknown characters, disable `beta use unicode utf-8 for worldwide language support` from your `Region Settings`.
-
-#### Updating the references
-Local runs of `private/analyzers/its/regression-test.ps1` write ruling results to `private/analyzers/its/actual` without changing the expected files. After an unfiltered run, from `private/analyzers/its`, update the expectations with:
-
-```powershell
-..\..\..\analyzers\packaging\binaries\ITs.JsonParser\ITs.JsonParser.exe --sync-actual
-```
-
-Only sync after a completed, unfiltered run: filtered runs (`-project` or `-ruleId`) produce partial results and syncing them would remove unrelated expectations. Review the changes with `git diff -- private/its/ruling/src/test/resources/expected` before committing. The shared ruling actions only update projects that still have issues in the results: when a project loses all its issues, its old expectations stay and CI remains red. No further automatic update follows a bot commit, so run the ITs and `--sync-actual` locally to finish the update.
-
-_Note: Integration tests build the code to analyze. If you have an antivirus program on your computer, this may fail with some error messages about an executable file that cannot be open for writing. If this happens, look at the antivirus logs for confirmation, and contact IT team to add an rule to your antivirus program..._
-
-#### Manual differences review
-After syncing, use `git diff -- private/its/ruling/src/test/resources/expected` to inspect added, removed, and changed issues.
-
 ### Debug an analysis started from the command line / Java ITs
 
 If you want to debug the analysis of a project, you can add a [`Debugger.Launch()`](https://docs.microsoft.com/en-us/dotnet/api/system.diagnostics.debugger.launch) breakpoint in the class you want to debug. Rebuild `SonarAnalyzer.sln` and link the analyzer debug binaries to the project you want to debug the analysis for.
