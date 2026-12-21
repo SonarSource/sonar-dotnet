@@ -150,6 +150,6 @@ public class ConditionalStructureSameImplementationTest
             }
             """,
             "SomeRazorFile.razor")
-        .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
-        .Verify();
+            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
+            .Verify();
 }

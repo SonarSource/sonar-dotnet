@@ -31,10 +31,10 @@ public class MemberInitializedToDefaultTest
     [TestMethod]
     public void MemberInitializedToDefault_CodeFix() =>
         builder
-        .WithCodeFix<MemberInitializedToDefaultCodeFix>()
-        .AddPaths("MemberInitializedToDefault.cs")
-        .WithCodeFixedPaths("MemberInitializedToDefault.Fixed.cs")
-        .VerifyCodeFix();
+            .WithCodeFix<MemberInitializedToDefaultCodeFix>()
+            .AddPaths("MemberInitializedToDefault.cs")
+            .WithCodeFixedPaths("MemberInitializedToDefault.Fixed.cs")
+            .VerifyCodeFix();
 
     [TestMethod]
     public void MemberInitializedToDefault_CSharp8() =>
@@ -55,9 +55,9 @@ public class MemberInitializedToDefaultTest
     [TestMethod]
     public void MemberInitializedToDefault_CSharp11_CodeFix() =>
         builder
-        .WithCodeFix<MemberInitializedToDefaultCodeFix>()
-        .AddPaths("MemberInitializedToDefault.CSharp11.cs")
-        .WithCodeFixedPaths("MemberInitializedToDefault.CSharp11.Fixed.cs")
-        .WithOptions(LanguageOptions.FromCSharp11)
-        .VerifyCodeFix();
+            .WithCodeFix<MemberInitializedToDefaultCodeFix>()
+            .AddPaths("MemberInitializedToDefault.CSharp11.cs")
+            .WithCodeFixedPaths("MemberInitializedToDefault.CSharp11.Fixed.cs")
+            .WithOptions(LanguageOptions.FromCSharp11)
+            .VerifyCodeFix();
 }

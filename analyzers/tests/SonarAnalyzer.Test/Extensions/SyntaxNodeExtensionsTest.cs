@@ -652,12 +652,12 @@ public class SyntaxNodeExtensionsTest
         var tree = CSharpSyntaxTree.ParseText(code);
         var argument = tree.GetRoot().FindNode(new TextSpan(nodePosition, 0));
         argument = argument.AncestorsAndSelf()
-            .FirstOrDefault(x => x?.Kind() is
-                SyntaxKind.Argument or
-                SyntaxKind.DiscardDesignation or
-                SyntaxKind.SingleVariableDesignation or
-                SyntaxKind.ParenthesizedVariableDesignation or
-                SyntaxKind.TupleExpression)
+                    .FirstOrDefault(x => x?.Kind() is
+                        SyntaxKind.Argument or
+                        SyntaxKind.DiscardDesignation or
+                        SyntaxKind.SingleVariableDesignation or
+                        SyntaxKind.ParenthesizedVariableDesignation or
+                        SyntaxKind.TupleExpression)
             ?? argument;
         tree.GetDiagnostics().Should().BeEmpty();
         var target = SyntaxNodeExtensionsCSharp.FindAssignmentComplement(argument);

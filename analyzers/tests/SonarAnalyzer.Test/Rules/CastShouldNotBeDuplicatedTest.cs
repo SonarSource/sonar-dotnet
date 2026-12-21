@@ -42,16 +42,16 @@ public class CastShouldNotBeDuplicatedTest
     [TestMethod]
     public void CastShouldNotBeDuplicated_MvcView() =>
         Builder
-        .AddSnippet("""
-            public class Base {}
-            public class Derived: Base
-            {
-                public int Prop { get; set; }
-            }
-            """)
-        .AddPaths("CastShouldNotBeDuplicated.cshtml")
-        .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
-        .VerifyNoIssues();
+            .AddSnippet("""
+                public class Base {}
+                public class Derived: Base
+                {
+                    public int Prop { get; set; }
+                }
+                """)
+            .AddPaths("CastShouldNotBeDuplicated.cshtml")
+            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
+            .VerifyNoIssues();
 
 #endif
 

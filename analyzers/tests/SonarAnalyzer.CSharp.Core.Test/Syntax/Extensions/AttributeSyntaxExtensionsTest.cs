@@ -57,7 +57,7 @@ public class AttributeSyntaxExtensionsTest
 
     private static CSharpCompilation CreateCompilation(string code) =>
         CSharpCompilation.Create("TempAssembly.dll")
-                         .AddSyntaxTrees(CSharpSyntaxTree.ParseText(code))
-                         .AddReferences(MetadataReferenceFacade.ProjectDefaultReferences)
-                         .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            .AddSyntaxTrees(CSharpSyntaxTree.ParseText(code))
+            .AddReferences(MetadataReferenceFacade.ProjectDefaultReferences)
+            .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 }

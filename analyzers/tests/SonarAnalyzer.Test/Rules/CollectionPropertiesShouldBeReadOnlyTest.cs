@@ -39,5 +39,5 @@ public class CollectionPropertiesShouldBeReadOnlyTest
     [TestMethod]
     public void CollectionPropertiesShouldBeReadOnly_Razor() =>
         builder.AddPaths("CollectionPropertiesShouldBeReadOnly.razor", "CollectionPropertiesShouldBeReadOnly.razor.cs")
-               .Verify();
+            .Verify();
 }

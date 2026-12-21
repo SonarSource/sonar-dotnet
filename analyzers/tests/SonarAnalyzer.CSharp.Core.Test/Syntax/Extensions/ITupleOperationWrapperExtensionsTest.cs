@@ -103,9 +103,9 @@ public class ITupleOperationWrapperExtensionsTest
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(WrapInMethod(tuple));
         var compilation = CSharpCompilation.Create("TempAssembly.dll")
-             .AddSyntaxTrees(syntaxTree)
-             .AddReferences(MetadataReferenceFacade.ProjectDefaultReferences)
-             .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            .AddSyntaxTrees(syntaxTree)
+            .AddReferences(MetadataReferenceFacade.ProjectDefaultReferences)
+            .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         compilation.GetDiagnostics().Should().BeEmpty();
         var model = compilation.GetSemanticModel(syntaxTree);
         var tupleExpression = syntaxTree.GetRoot().DescendantNodes().First(x => x.Kind() is SyntaxKind.TupleExpression or SyntaxKindEx.ParenthesizedVariableDesignation);

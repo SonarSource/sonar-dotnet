@@ -73,8 +73,8 @@ public class PropertyDeclarationSyntaxExtensionsTest
 
     private static PropertyDeclarationSyntax GetPropertyDeclaration(string code) =>
         SyntaxFactory.ParseSyntaxTree(code)
-                     .GetRoot()
-                     .DescendantNodes()
-                     .OfType<PropertyDeclarationSyntax>()
-                     .First();
+            .GetRoot()
+            .DescendantNodes()
+            .OfType<PropertyDeclarationSyntax>()
+            .First();
 }

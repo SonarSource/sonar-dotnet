@@ -162,9 +162,9 @@ public partial class SonarAnalysisContextBaseTest
         var sut = CreateSut(AnalysisScaffolding.CreateOptions(@"ThisPathDoesNotExist\SonarProjectConfig.xml"));
 
         sut.Invoking(x => x.ProjectConfiguration())
-           .Should()
-           .Throw<InvalidOperationException>()
-           .WithMessage("File 'SonarProjectConfig.xml' has been added as an AdditionalFile but could not be read and parsed.");
+            .Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("File 'SonarProjectConfig.xml' has been added as an AdditionalFile but could not be read and parsed.");
     }
 
     [TestMethod]
@@ -173,9 +173,9 @@ public partial class SonarAnalysisContextBaseTest
         var sut = CreateSut(AnalysisScaffolding.CreateOptions(@"TestResources\SonarProjectConfig\Invalid_Xml\SonarProjectConfig.xml"));
 
         sut.Invoking(x => x.ProjectConfiguration())
-           .Should()
-           .Throw<InvalidOperationException>()
-           .WithMessage("File 'SonarProjectConfig.xml' has been added as an AdditionalFile but could not be read and parsed.");
+            .Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("File 'SonarProjectConfig.xml' has been added as an AdditionalFile but could not be read and parsed.");
     }
 
     [TestMethod]
@@ -254,9 +254,9 @@ public partial class SonarAnalysisContextBaseTest
         var sut = CreateSut(AnalysisScaffolding.CreateOptions(@"ThisPathDoesNotExist\SonarLint.xml"));
 
         sut.Invoking(x => x.SonarLintXml())
-           .Should()
-           .Throw<InvalidOperationException>()
-           .WithMessage("File 'SonarLint.xml' has been added as an AdditionalFile but could not be read and parsed.");
+            .Should()
+            .Throw<InvalidOperationException>()
+            .WithMessage("File 'SonarLint.xml' has been added as an AdditionalFile but could not be read and parsed.");
     }
 
     [TestMethod]

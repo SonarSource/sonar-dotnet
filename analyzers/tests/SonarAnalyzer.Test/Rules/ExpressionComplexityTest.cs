@@ -49,7 +49,7 @@ public class ExpressionComplexityTest
                 }
             }
             """)
-        .Verify();
+            .Verify();
 
     [TestMethod]
     [DataRow("o", "??")]
@@ -78,9 +78,9 @@ public class ExpressionComplexityTest
             }
             """)
 
-        .WithOptions(LanguageOptions.FromCSharp11)
+            .WithOptions(LanguageOptions.FromCSharp11)
 
-        .Verify();
+            .Verify();
 
     [TestMethod]
     public void ExpressionComplexity_CSharp9() =>

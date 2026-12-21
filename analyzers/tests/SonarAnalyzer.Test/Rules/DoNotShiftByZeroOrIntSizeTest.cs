@@ -70,6 +70,6 @@ public class DoNotShiftByZeroOrIntSizeTest
             }
             """,
             "SomeRazorFile.razor")
-        .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
-        .Verify();
+            .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
+            .Verify();
 }

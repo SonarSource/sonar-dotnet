@@ -41,8 +41,8 @@ namespace SonarAnalyzer.Test.Rules
         [TestMethod]
         public void EncryptionAlgorithmsShouldBeSecure_VB_NetStandard21() =>
             builderVB.AddPaths(@"EncryptionAlgorithmsShouldBeSecure_NetStandard21.vb")
-                     .AddReferences(MetadataReferenceFacade.NetStandard21.Concat(GetAdditionalReferences()))
-                     .Verify();
+                .AddReferences(MetadataReferenceFacade.NetStandard21.Concat(GetAdditionalReferences()))
+                .Verify();
 
 #if NET
 
@@ -66,9 +66,9 @@ namespace SonarAnalyzer.Test.Rules
         [TestMethod]
         public void EncryptionAlgorithmsShouldBeSecure_VB_NetStandard21_Net48() =>
             builderVB.AddPaths(@"EncryptionAlgorithmsShouldBeSecure_NetStandard21.Net48.vb")
-                     .WithOptions(LanguageOptions.VisualBasicLatest)
-                     .AddReferences(MetadataReferenceFacade.NetStandard21.Concat(GetAdditionalReferences()))
-                     .Verify();
+                .WithOptions(LanguageOptions.VisualBasicLatest)
+                .AddReferences(MetadataReferenceFacade.NetStandard21.Concat(GetAdditionalReferences()))
+                .Verify();
 
         [TestMethod]
         public void EncryptionAlgorithmsShouldBeSecure_CS_NetFx() =>

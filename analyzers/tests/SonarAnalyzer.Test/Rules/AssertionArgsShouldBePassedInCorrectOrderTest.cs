@@ -73,7 +73,7 @@ public class AssertionArgsShouldBePassedInCorrectOrderTest
     public void AssertionArgsShouldBePassedInCorrectOrder_XUnit(string testFwkVersion) =>
         builder.AddPaths("AssertionArgsShouldBePassedInCorrectOrder.Xunit.cs")
             .AddReferences(NuGetMetadataReference.XunitFramework(testFwkVersion)
-                            .Concat(MetadataReferenceFacade.NetStandard))
+            .Concat(MetadataReferenceFacade.NetStandard))
             .Verify();
 
     [TestMethod]
@@ -90,8 +90,8 @@ public class AssertionArgsShouldBePassedInCorrectOrderTest
     [TestMethod]
     public void AssertionArgsShouldBePassedInCorrectOrder_XUnit_Static() =>
         builder.WithTopLevelStatements()
-               .AddReferences(NuGetMetadataReference.XunitFramework(XUnitVersions.Ver253))
-               .AddSnippet("""
+            .AddReferences(NuGetMetadataReference.XunitFramework(XUnitVersions.Ver253))
+            .AddSnippet("""
                            using static Xunit.Assert;
                            var str = "";
                            Equal(str, ""); // Noncompliant

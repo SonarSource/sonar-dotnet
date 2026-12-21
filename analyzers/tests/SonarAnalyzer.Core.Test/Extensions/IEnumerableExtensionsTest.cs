@@ -162,7 +162,7 @@ public class IEnumerableExtensionsTest
         Array.Empty<StructType?>().WhereNotNull().Should().BeEmpty();
         new StructType?[] { null, null, null }.WhereNotNull().Should().BeEmpty();
         new StructType?[] { new StructType(1), new StructType(2), new StructType(3) }
-                          .WhereNotNull().Should().BeEquivalentTo(new object[] { new StructType(1), new StructType(2), new StructType(3) });
+            .WhereNotNull().Should().BeEquivalentTo(new object[] { new StructType(1), new StructType(2), new StructType(3) });
         new StructType?[] { new StructType(1), new StructType(2), null }.WhereNotNull().Should().BeEquivalentTo(new object[] { new StructType(1), new StructType(2) });
     }
 

@@ -27,9 +27,9 @@ public class MessageTemplatesShouldBeCorrectTest
     [TestMethod]
     public void MessageTemplatesShouldBeCorrect_CS() =>
         Builder
-        .AddReferences(NuGetMetadataReference.MicrosoftExtensionsLoggingAbstractions())
-        .AddPaths("MessageTemplatesShouldBeCorrect.cs")
-        .Verify();
+            .AddReferences(NuGetMetadataReference.MicrosoftExtensionsLoggingAbstractions())
+            .AddPaths("MessageTemplatesShouldBeCorrect.cs")
+            .Verify();
 
     [TestMethod]
     [DataRow("LogCritical", "")]
@@ -41,24 +41,24 @@ public class MessageTemplatesShouldBeCorrectTest
     [DataRow("Log", "LogLevel.Information,")]
     public void MessageTemplatesShouldBeCorrect_MicrosoftExtensionsLogging_CS(string methodName, string logLevel) =>
         Builder
-        .AddReferences(NuGetMetadataReference.MicrosoftExtensionsLoggingAbstractions())
-        .AddSnippet($$$"""
-            using System;
-            using Microsoft.Extensions.Logging;
+            .AddReferences(NuGetMetadataReference.MicrosoftExtensionsLoggingAbstractions())
+            .AddSnippet($$$"""
+                using System;
+                using Microsoft.Extensions.Logging;
 
-            public class Program
-            {
-                public void Method(ILogger logger, string user)
+                public class Program
                 {
-                    Console.WriteLine("Login failed for {User", user);                                  // Compliant
-                    logger.{{{methodName}}}({{{logLevel}}} "Login failed for {User}", user);            // Compliant
+                    public void Method(ILogger logger, string user)
+                    {
+                        Console.WriteLine("Login failed for {User", user);                                  // Compliant
+                        logger.{{{methodName}}}({{{logLevel}}} "Login failed for {User}", user);            // Compliant
 
-                    logger.{{{methodName}}}({{{logLevel}}} "{", user);                                  // Noncompliant
-                    LoggerExtensions.{{{methodName}}}(logger, {{{logLevel}}} "{", user);                // Noncompliant
+                        logger.{{{methodName}}}({{{logLevel}}} "{", user);                                  // Noncompliant
+                        LoggerExtensions.{{{methodName}}}(logger, {{{logLevel}}} "{", user);                // Noncompliant
+                    }
                 }
-            }
-            """)
-        .Verify();
+                """)
+            .Verify();
 
     [TestMethod]
     [DataRow("Debug", "")]
@@ -70,25 +70,25 @@ public class MessageTemplatesShouldBeCorrectTest
     [DataRow("Write", "LogEventLevel.Verbose,")]
     public void MessageTemplatesShouldBeCorrect_Serilog_CS(string methodName, string logEventLevel) =>
         Builder
-        .AddReferences(NuGetMetadataReference.Serilog())
-        .AddSnippet($$$"""
-            using System;
-            using Serilog;
-            using Serilog.Events;
+            .AddReferences(NuGetMetadataReference.Serilog())
+            .AddSnippet($$$"""
+                using System;
+                using Serilog;
+                using Serilog.Events;
 
-            public class Program
-            {
-                public void Method(ILogger logger, string user)
+                public class Program
                 {
-                    Console.WriteLine("Login failed for {User", user);                                     // Compliant
-                    logger.{{{methodName}}}({{{logEventLevel}}} "Login failed for {User}", user);          // Compliant
+                    public void Method(ILogger logger, string user)
+                    {
+                        Console.WriteLine("Login failed for {User", user);                                     // Compliant
+                        logger.{{{methodName}}}({{{logEventLevel}}} "Login failed for {User}", user);          // Compliant
 
-                    logger.{{{methodName}}}({{{logEventLevel}}} "{", user);                                // Noncompliant
-                    Log.{{{methodName}}}({{{logEventLevel}}} "{", user);                                   // Noncompliant
+                        logger.{{{methodName}}}({{{logEventLevel}}} "{", user);                                // Noncompliant
+                        Log.{{{methodName}}}({{{logEventLevel}}} "{", user);                                   // Noncompliant
+                    }
                 }
-            }
-            """)
-        .Verify();
+                """)
+            .Verify();
 
     [TestMethod]
     [DataRow("Debug")]
@@ -101,49 +101,49 @@ public class MessageTemplatesShouldBeCorrectTest
     [DataRow("Warn")]
     public void MessageTemplatesShouldBeCorrect_NLog_CS(string methodName) =>
         Builder
-        .AddReferences(NuGetMetadataReference.NLog())
-        .AddSnippet($$$"""
-            using System;
-            using NLog;
+            .AddReferences(NuGetMetadataReference.NLog())
+            .AddSnippet($$$"""
+                using System;
+                using NLog;
 
-            public class Program
-            {
-                public void Method(ILogger iLogger, Logger logger, MyLogger myLogger, string user)
+                public class Program
                 {
-                    Console.WriteLine("Login failed for {User", user);                  // Compliant
-                    logger.{{{methodName}}}("Login failed for {User}", user);           // Compliant
+                    public void Method(ILogger iLogger, Logger logger, MyLogger myLogger, string user)
+                    {
+                        Console.WriteLine("Login failed for {User", user);                  // Compliant
+                        logger.{{{methodName}}}("Login failed for {User}", user);           // Compliant
 
-                    iLogger.{{{methodName}}}("{", user);                                // Noncompliant
-                    logger.{{{methodName}}}("{", user);                                 // Noncompliant
-                    myLogger.{{{methodName}}}("{", user);                               // Noncompliant
+                        iLogger.{{{methodName}}}("{", user);                                // Noncompliant
+                        logger.{{{methodName}}}("{", user);                                 // Noncompliant
+                        myLogger.{{{methodName}}}("{", user);                               // Noncompliant
+                    }
                 }
-            }
-            public class MyLogger : Logger { }
-            """)
-        .Verify();
+                public class MyLogger : Logger { }
+                """)
+            .Verify();
 
     [TestMethod]
     [DataRow("ConditionalDebug")]
     [DataRow("ConditionalTrace")]
     public void MessageTemplatesShouldBeCorrect_NLog_ConditionalExtensions_CS(string methodName) =>
         Builder
-        .AddReferences(NuGetMetadataReference.NLog())
-        .AddSnippet($$$"""
-            using System;
-            using NLog;
+            .AddReferences(NuGetMetadataReference.NLog())
+            .AddSnippet($$$"""
+                using System;
+                using NLog;
 
-            public class Program
-            {
-                public void Method(ILogger iLogger, string user)
+                public class Program
                 {
-                    Console.WriteLine("Login failed for {User", user);                  // Compliant
+                    public void Method(ILogger iLogger, string user)
+                    {
+                        Console.WriteLine("Login failed for {User", user);                  // Compliant
 
-                    ILoggerExtensions.{{{methodName}}}(iLogger, "{", user);             // Noncompliant
+                        ILoggerExtensions.{{{methodName}}}(iLogger, "{", user);             // Noncompliant
+                    }
                 }
-            }
-            public class MyLogger : Logger { }
-            """)
-        .Verify();
+                public class MyLogger : Logger { }
+                """)
+            .Verify();
 
     [TestMethod]
     public void MessageTemplatesShouldBeCorrect_Latest() =>

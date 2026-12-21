@@ -35,7 +35,7 @@ public class AnnotateApiActionsWithHttpVerbTest
     [TestMethod]
     public void AnnotateApiActionsWithHttpVerb_CS() =>
         Builder
-        .AddPaths("AnnotateApiActionsWithHttpVerb.cs")
-        .Verify();
+            .AddPaths("AnnotateApiActionsWithHttpVerb.cs")
+            .Verify();
 }
 #endif

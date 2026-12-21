@@ -159,14 +159,14 @@ namespace SonarAnalyzer.Test.Rules
 
         private static IEnumerable<MetadataReference> GetReferences(string entityFrameworkCoreVersion, string oracleVersion) =>
             Enumerable.Empty<MetadataReference>()
-                      .Concat(MetadataReferenceFacade.SystemData)
-                      .Concat(MetadataReferenceFacade.SystemComponentModelPrimitives)
-                      .Concat(NuGetMetadataReference.MicrosoftEntityFrameworkCore(entityFrameworkCoreVersion))
-                      .Concat(NuGetMetadataReference.MicrosoftEntityFrameworkCoreSqliteCore(entityFrameworkCoreVersion))
-                      .Concat(NuGetMetadataReference.MicrosoftEntityFrameworkCoreSqlServer(entityFrameworkCoreVersion))
-                      .Concat(NuGetMetadataReference.OracleEntityFrameworkCore(oracleVersion))
-                      .Concat(NuGetMetadataReference.MySqlDataEntityFrameworkCore())
-                      .Concat(NuGetMetadataReference.NpgsqlEntityFrameworkCorePostgreSQL(entityFrameworkCoreVersion));
+                .Concat(MetadataReferenceFacade.SystemData)
+                .Concat(MetadataReferenceFacade.SystemComponentModelPrimitives)
+                .Concat(NuGetMetadataReference.MicrosoftEntityFrameworkCore(entityFrameworkCoreVersion))
+                .Concat(NuGetMetadataReference.MicrosoftEntityFrameworkCoreSqliteCore(entityFrameworkCoreVersion))
+                .Concat(NuGetMetadataReference.MicrosoftEntityFrameworkCoreSqlServer(entityFrameworkCoreVersion))
+                .Concat(NuGetMetadataReference.OracleEntityFrameworkCore(oracleVersion))
+                .Concat(NuGetMetadataReference.MySqlDataEntityFrameworkCore())
+                .Concat(NuGetMetadataReference.NpgsqlEntityFrameworkCorePostgreSQL(entityFrameworkCoreVersion));
     }
 }
 
