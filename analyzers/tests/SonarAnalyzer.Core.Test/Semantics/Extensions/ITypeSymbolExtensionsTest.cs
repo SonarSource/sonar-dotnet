@@ -412,6 +412,26 @@ public class ITypeSymbolExtensionsTest
     }
 
     [TestMethod]
+    [DataRow("Pet?", true)]
+    [DataRow("System.Nullable<Pet>", true)]
+    [DataRow("Pet", false)]
+    [DataRow("int?", false)]
+    [DataRow("object", false)]
+    public void IsNullableOfUnion(string type, bool expected)
+    {
+        var fieldSymbol = FirstFieldSymbolFromCode($$"""
+            public record Cat;
+            public record Dog;
+            public union Pet(Cat, Dog);
+            class Test
+            {
+                {{type}} field;
+            }
+            """);
+        fieldSymbol.Type.IsNullableOfUnion.Should().Be(expected);
+    }
+
+    [TestMethod]
     [DataRow("int?")]
     [DataRow("System.Nullable<int>")]
     public void IsNullableValueType_Simple_True(string type)

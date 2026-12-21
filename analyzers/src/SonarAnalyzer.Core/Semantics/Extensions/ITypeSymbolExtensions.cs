@@ -35,6 +35,8 @@ public static class ITypeSymbolExtensions
 
         public bool IsNonNullableValueType => symbol is { IsStruct: true, IsNullableValueType: false };
 
+        public bool IsNullableOfUnion => symbol.NullableUnderlyingType() is { IsUnion: true };
+
         // "T : Enum" is assumed to be a concrete enum, although System.Enum itself is a reference type. "struct, Enum" is exact.
         public bool IsEnum => symbol is { TypeKind: TypeKind.Enum } || (symbol is ITypeParameterSymbol typeParameter && IsEnumConstrained(typeParameter));
 
