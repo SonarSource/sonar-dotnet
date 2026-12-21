@@ -469,6 +469,38 @@ public class ITypeSymbolExtensionsTest
     }
 
     [TestMethod]
+    [DataRow("object")]
+    [DataRow("string")]
+    [DataRow("Cat")]
+    [DataRow("Pet")]
+    public void HasNullDefaultValue_True(string type) =>
+        FirstFieldSymbolFromCode(UnionTypes(type)).Type.HasNullDefaultValue.Should().BeTrue();
+
+    [TestMethod]
+    [DataRow("int")]
+    [DataRow("CustomStruct")]
+    [DataRow("ComputedPet")]
+    [DataRow("ProviderPet")]
+    public void HasNullDefaultValue_False(string type) =>
+        FirstFieldSymbolFromCode(UnionTypes(type)).Type.HasNullDefaultValue.Should().BeFalse();
+
+    [TestMethod]
+    [DataRow("ProviderPet", true)]
+    [DataRow("Pet", false)]
+    [DataRow("ComputedPet", false)]
+    [DataRow("Cat", false)]
+    public void HasCustomUnionMemberProvider(string type, bool expected) =>
+        FirstFieldSymbolFromCode(UnionTypes(type)).Type.HasCustomUnionMemberProvider.Should().Be(expected);
+
+    [TestMethod]
+    public void HasCustomUnionMemberProvider_InheritedProvider()
+    {
+        var type = FirstFieldSymbolFromCode(UnionTypes("InheritedProviderPet")).Type;
+        type.HasCustomUnionMemberProvider.Should().BeTrue();   // Correct: the compiler accepts the nested provider through a base interface.
+        type.HasNullDefaultValue.Should().BeFalse();           // Correct: the provider can compute Value arbitrarily.
+    }
+
+    [TestMethod]
     [DataRow("T?")]
     [DataRow("Nullable<T>")]
     [DataRow("CustomStruct?")]
@@ -1221,6 +1253,57 @@ public class ITypeSymbolExtensionsTest
         var method = snippet.MethodSymbol("C.M");
         return (method.Parameters[0].Type, new() { ["T"] = method.ContainingType.TypeParameters[0], ["U"] = method.TypeParameters[0] });
     }
+
+    private static string UnionTypes(string fieldType) =>
+        $$"""
+        using System.Runtime.CompilerServices;
+
+        public class Test
+        {
+            {{fieldType}} field;
+        }
+
+        public record Cat;
+        public record Dog;
+        public struct CustomStruct { }
+        public union Pet(Cat, Dog);
+
+        [Union]
+        public struct ComputedPet : IUnion
+        {
+            public ComputedPet(Cat value) { }
+            public object Value => "computed";
+        }
+
+        // Explicit implementations leave no member named Value, so only the custom member provider rules out a null default payload.
+        [Union]
+        public struct ProviderPet : IUnion, ProviderPet.IUnionMembers
+        {
+            public interface IUnionMembers
+            {
+                static abstract ProviderPet Create(Cat value);
+                object Value { get; }
+            }
+            public static ProviderPet Create(Cat value) => default;
+            object IUnionMembers.Value => "provided";
+            object IUnion.Value => "provided";
+        }
+
+        public interface IInheritedPetMembers : InheritedProviderPet.IUnionMembers { }
+
+        [Union]
+        public struct InheritedProviderPet : IUnion, IInheritedPetMembers
+        {
+            public interface IUnionMembers
+            {
+                static abstract InheritedProviderPet Create(Cat value);
+                object Value { get; }
+            }
+            public static InheritedProviderPet Create(Cat value) => default;
+            object IUnionMembers.Value => "provided";
+            object IUnion.Value => "provided";
+        }
+        """;
 
     private static IFieldSymbol FirstFieldSymbolFromCode(string code)
     {

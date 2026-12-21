@@ -42,6 +42,18 @@ public static class ITypeSymbolExtensions
 
         public bool CanBeNull => symbol is { IsReferenceType: true } or { IsNullableValueType: true };
 
+        // For a union, the null default value is a null payload: the union struct itself is never null.
+        // Only a union whose Value and HasValue are compiler-synthesized is known to have a null payload by default.
+        // A hand-written union or one with a custom member provider can compute them arbitrarily.
+        public bool HasNullDefaultValue =>
+            symbol.IsReferenceType
+            || (symbol.IsUnion
+                && !symbol.HasCustomUnionMemberProvider
+                && symbol.GetMembers().All(x => x.Name is not ("Value" or "HasValue") || x.IsImplicitlyDeclared));
+
+        // The compiler accepts only an IUnionMembers nested in the union, but also when it is implemented through a base interface.
+        public bool HasCustomUnionMemberProvider => symbol.AllInterfaces.Any(x => x.Name == "IUnionMembers" && symbol.Equals(x.ContainingType));
+
         public bool IsNullableBoolean => symbol.IsNullableOf(KnownType.System_Boolean);
 
         /// <summary>
