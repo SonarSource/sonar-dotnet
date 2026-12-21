@@ -270,7 +270,7 @@ public partial class SonarAnalysisContextTest
     {
         var context = new DummyAnalysisContext(TestContext, unchangedFileName);
         var wasReported = false;
-        var location = context.Tree.GetRoot().GetLocation();
+        var location = context.Tree.GetRoot(TestContext.CancellationToken).GetLocation();
         var symbol = Substitute.For<ISymbol>();
         symbol.Locations.Returns([location]);
         var symbolContext = new SymbolAnalysisContext(symbol, context.Model.Compilation, context.Options, _ => wasReported = true, _ => true, default);

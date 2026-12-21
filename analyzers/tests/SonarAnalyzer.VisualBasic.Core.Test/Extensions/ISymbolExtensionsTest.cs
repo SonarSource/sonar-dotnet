@@ -22,6 +22,8 @@ namespace SonarAnalyzer.Test.Extensions;
 [TestClass]
 public class ISymbolExtensionsTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void GetDescendantNodes_ForNullSourceTree_ReturnsEmpty() =>
         ISymbolExtensionsVB.GetDescendantNodes(Location.None, SyntaxFactory.ModifiedIdentifier("a")).Should().BeEmpty();
@@ -29,17 +31,17 @@ public class ISymbolExtensionsTest
     [TestMethod]
     public void GetDescendantNodes_ForDifferentSyntaxTrees_ReturnsEmpty()
     {
-        var first = SyntaxFactory.ParseSyntaxTree("Dim a As String");
+        var first = SyntaxFactory.ParseSyntaxTree("Dim a As String", cancellationToken: TestContext.CancellationToken);
         var identifier = first.Single<ModifiedIdentifierSyntax>();
 
-        var second = SyntaxFactory.ParseSyntaxTree("Dim a As String");
-        ISymbolExtensionsVB.GetDescendantNodes(identifier.GetLocation(), second.GetRoot()).Should().BeEmpty();
+        var second = SyntaxFactory.ParseSyntaxTree("Dim a As String", cancellationToken: TestContext.CancellationToken);
+        ISymbolExtensionsVB.GetDescendantNodes(identifier.GetLocation(), second.GetRoot(TestContext.CancellationToken)).Should().BeEmpty();
     }
 
     [TestMethod]
     public void GetDescendantNodes_ForMissingVariableDeclarator_ReturnsEmpty()
     {
-        var tree = SyntaxFactory.ParseSyntaxTree(@"new FileSystemAccessRule(""User"", FileSystemRights.ListDirectory, AccessControlType.Allow)");
-        ISymbolExtensionsVB.GetDescendantNodes(tree.GetRoot().GetLocation(), tree.GetRoot()).Should().BeEmpty();
+        var tree = SyntaxFactory.ParseSyntaxTree(@"new FileSystemAccessRule(""User"", FileSystemRights.ListDirectory, AccessControlType.Allow)", cancellationToken: TestContext.CancellationToken);
+        ISymbolExtensionsVB.GetDescendantNodes(tree.GetRoot(TestContext.CancellationToken).GetLocation(), tree.GetRoot(TestContext.CancellationToken)).Should().BeEmpty();
     }
 }

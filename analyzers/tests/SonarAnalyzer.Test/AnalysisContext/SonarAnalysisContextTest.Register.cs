@@ -92,7 +92,7 @@ public partial class SonarAnalysisContextTest
                 treeContextExecuted++;
             }));
         var compilation = snippet.Compilation.WithAnalyzers([analyzer]);
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         treeContextExecuted.Should().Be(expected);
     }
@@ -172,7 +172,7 @@ public partial class SonarAnalysisContextTest
                 });
             }));
         var compilation = snippet.Compilation.WithAnalyzers([analyzer]);
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         compilationStartStartExecuted.Should().Be(expectedCompilationStartStartExecuted);
         treeContextExecuted.Should().Be(expectedTreeContextExecuted);
@@ -272,7 +272,7 @@ public partial class SonarAnalysisContextTest
         var context = new DummyAnalysisContext(TestContext);
         var startContext = new DummyCompilationStartAnalysisContext(context);
         var sut = new SonarCompilationStartAnalysisContext(new(context, DummyMainDescriptor), startContext);
-        var diagnostic = Diagnostic.Create(DiagnosticDescriptorFactory.CreateUtility("TEST", "Test report"), context.Tree.GetRoot().GetLocation());
+        var diagnostic = Diagnostic.Create(DiagnosticDescriptorFactory.CreateUtility("TEST", "Test report"), context.Tree.GetRoot(TestContext.CancellationToken).GetLocation());
         sut.RegisterCompilationEndAction(x => x.ReportIssue(CSharpGeneratedCodeRecognizer.Instance, diagnostic));
 
         startContext.RaisedDiagnostic.Should().NotBeNull().And.BeSameAs(diagnostic);
@@ -284,7 +284,7 @@ public partial class SonarAnalysisContextTest
         var context = new DummyAnalysisContext(TestContext);
         var startContext = new DummyCompilationStartAnalysisContext(context);
         var sut = new SonarCompilationStartAnalysisContext(new(context, DummyMainDescriptor), startContext);
-        var diagnostic = Diagnostic.Create(DiagnosticDescriptorFactory.CreateUtility("TEST", "Test report"), context.Tree.GetRoot().GetLocation());
+        var diagnostic = Diagnostic.Create(DiagnosticDescriptorFactory.CreateUtility("TEST", "Test report"), context.Tree.GetRoot(TestContext.CancellationToken).GetLocation());
         sut.RegisterSymbolAction(x => x.ReportIssue(CSharpGeneratedCodeRecognizer.Instance, diagnostic));
 
         startContext.RaisedDiagnostic.Should().NotBeNull().And.BeSameAs(diagnostic);
@@ -317,7 +317,7 @@ public partial class SonarAnalysisContextTest
         startContext.RegisterCodeBlockStartAction(Arg.Do<Action<CodeBlockStartAnalysisContext<SyntaxKind>>>(x =>
             x(context.CreateCodeBlockStartAnalysisContext<SyntaxKind>())));
         var sut = new SonarCompilationStartAnalysisContext(new(context, DummyMainDescriptor), startContext);
-        var diagnostic = Diagnostic.Create(DiagnosticDescriptorFactory.CreateUtility("TEST", "Test report"), context.Tree.GetRoot().GetLocation());
+        var diagnostic = Diagnostic.Create(DiagnosticDescriptorFactory.CreateUtility("TEST", "Test report"), context.Tree.GetRoot(TestContext.CancellationToken).GetLocation());
         var registrationCalled = false;
         sut.RegisterCodeBlockStartAction<SyntaxKind>(CSharpGeneratedCodeRecognizer.Instance, x =>
         {
@@ -357,7 +357,7 @@ public partial class SonarAnalysisContextTest
                 });
             }));
         var compilation = snippet.Compilation.WithAnalyzers([analyzer]);
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         compilationStartStartExecuted.Should().Be(expectedCompilationStartStartExecuted);
         codeBlockStartExecuted.Should().Be(expectedCodeBlockStartExecuted);
@@ -385,7 +385,7 @@ public partial class SonarAnalysisContextTest
                     codeBlockStartExecuted++;
                 }));
         var compilation = snippet.Compilation.WithAnalyzers([analyzer]);
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         codeBlockStartExecuted.Should().Be(expected);
     }
@@ -413,7 +413,7 @@ public partial class SonarAnalysisContextTest
                     symbolStartExecuted++;
                 }, SymbolKind.NamedType)));
         var compilation = snippet.Compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer));
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         symbolStartExecuted.Should().Be(expected);
     }
@@ -457,7 +457,7 @@ public partial class SonarAnalysisContextTest
                 },
             SymbolKind.NamedType)));
         var compilation = snippet.Compilation.WithAnalyzers([analyzer]);
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().HaveCount(expectedDiagnostics.Length);
         // Ordering is only partially guaranteed and therefore we use BeEquivalentTo https://github.com/dotnet/roslyn/blob/main/docs/analyzers/Analyzer%20Actions%20Semantics.md
         diagnostics.Select(x => x.GetMessage()).Should().BeEquivalentTo(expectedDiagnostics);
@@ -473,7 +473,7 @@ public partial class SonarAnalysisContextTest
                     symbolStartContext.RegisterOperationAction(_ => { }, ImmutableArray.Create(OperationKind.AddressOf)),
             SymbolKind.NamedType)));
         var compilation = snippet.Compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer));
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         var ad0001 = diagnostics.Should().ContainSingle().Which;
         ad0001.Id.Should().Be("AD0001");
         ad0001.GetMessage().Should().Contain("'System.NotImplementedException' with message 'SonarOperationAnalysisContext wrapper type not implemented.'");
@@ -489,7 +489,7 @@ public partial class SonarAnalysisContextTest
                     symbolStartContext.RegisterOperationBlockAction(_ => { }),
             SymbolKind.NamedType)));
         var compilation = snippet.Compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer));
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         var ad0001 = diagnostics.Should().ContainSingle().Which;
         ad0001.Id.Should().Be("AD0001");
         ad0001.GetMessage().Should().Contain("'System.NotImplementedException' with message 'SonarOperationBlockAnalysisContext wrapper type not implemented.'");
@@ -505,7 +505,7 @@ public partial class SonarAnalysisContextTest
                     symbolStartContext.RegisterOperationBlockStartAction(_ => { }),
             SymbolKind.NamedType)));
         var compilation = snippet.Compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer));
-        var diagnostics = await compilation.GetAllDiagnosticsAsync();
+        var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         var ad0001 = diagnostics.Should().ContainSingle().Which;
         ad0001.Id.Should().Be("AD0001");
         ad0001.GetMessage().Should().Contain("'System.NotImplementedException' with message 'SonarOperationBlockStartAnalysisContext wrapper type not implemented.'");

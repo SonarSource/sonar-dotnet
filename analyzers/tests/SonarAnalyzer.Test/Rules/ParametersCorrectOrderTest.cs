@@ -26,6 +26,8 @@ public class ParametersCorrectOrderTest
     private readonly VerifierBuilder builderCS = new VerifierBuilder<CS.ParametersCorrectOrder>();
     private readonly VerifierBuilder builderVB = new VerifierBuilder<VB.ParametersCorrectOrder>();
 
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void ParametersCorrectOrder() =>
         builderCS.AddPaths("ParametersCorrectOrder.cs").Verify();
@@ -84,7 +86,9 @@ public class ParametersCorrectOrderTest
             }
             """, library.ToMetadataReference()).Model.Compilation;
 #pragma warning restore T0047
-        var diagnostics = await usage.WithAnalyzers([new CS.ParametersCorrectOrder()]).GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var diagnostics = await usage.WithAnalyzers([new CS.ParametersCorrectOrder()], options: null, cancellationToken: TestContext.CancellationToken).GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
+#pragma warning restore CS0618
         diagnostics.Should().ContainSingle().Which.Id.Should().Be("S2234", "we don't want AD0001 here");
     }
 }

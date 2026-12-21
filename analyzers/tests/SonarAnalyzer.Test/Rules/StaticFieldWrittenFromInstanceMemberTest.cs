@@ -25,6 +25,8 @@ public class StaticFieldWrittenFromInstanceMemberTest
 {
     private readonly VerifierBuilder<StaticFieldWrittenFromInstanceMember> builder = new();
 
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void StaticFieldWrittenFromInstanceMember() =>
         builder.AddPaths("StaticFieldWrittenFromInstanceMember.cs").Verify();
@@ -60,16 +62,18 @@ public class StaticFieldWrittenFromInstanceMemberTest
             """;
 
         var analyzers = ImmutableArray<DiagnosticAnalyzer>.Empty.Add(new StaticFieldWrittenFromInstanceMember());
-        var firstCompilation = CreateCompilation(CSharpSyntaxTree.ParseText(firstClass), "First").WithAnalyzers(analyzers).Compilation;
+        var firstCompilation = CreateCompilation(CSharpSyntaxTree.ParseText(firstClass, cancellationToken: TestContext.CancellationToken), "First").WithAnalyzers(analyzers).Compilation;
 #pragma warning disable T0047 // Simulates a VS project reference: source symbols and locations from another compilation, see sonar-dotnet#5661
-        var secondCompilation = CreateCompilation(CSharpSyntaxTree.ParseText(secondClass), "Second")
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var secondCompilation = CreateCompilation(CSharpSyntaxTree.ParseText(secondClass, cancellationToken: TestContext.CancellationToken), "Second")
             .AddReferences(firstCompilation.ToMetadataReference())
-            .WithAnalyzers(analyzers);
+            .WithAnalyzers(analyzers, options: null, cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
 #pragma warning restore T0047
 
-        var result = await secondCompilation.GetAnalyzerDiagnosticsAsync();
+        var result = await secondCompilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
 
-        firstCompilation.GetDiagnostics().Should().BeEmpty();
+        firstCompilation.GetDiagnostics(TestContext.CancellationToken).Should().BeEmpty();
         result.Should().BeEquivalentTo([new { Id = "S2696", AdditionalLocations = Array.Empty<Location>() }]);
         result.Single().GetMessage().Should().StartWith("Make the enclosing instance method 'static' or remove this set on the 'static' field.");
     }

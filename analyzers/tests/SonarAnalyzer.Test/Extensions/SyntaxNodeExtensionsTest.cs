@@ -45,8 +45,8 @@ public class SyntaxNodeExtensionsTest
     {
         const string code = "int x = 42;";
 
-        var tree = CSharpSyntaxTree.ParseText(code);
-        var compilationUnit = tree.GetCompilationUnitRoot();
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
+        var compilationUnit = tree.GetCompilationUnitRoot(TestContext.CancellationToken);
 
         ExtensionsShared.GetPreviousStatementsCurrentBlock(compilationUnit).Should().BeEmpty();
     }
@@ -56,7 +56,7 @@ public class SyntaxNodeExtensionsTest
     {
         const string code = "public void M() { int x = 42; }";
 
-        var tree = CSharpSyntaxTree.ParseText(code);
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
         var aToken = GetFirstTokenOfKind(tree, SyntaxKind.NumericLiteralToken);
         var parent = SyntaxTokenExtensions.GetBindableParent(aToken);
         ExtensionsShared.GetPreviousStatementsCurrentBlock(parent).Should().BeEmpty();
@@ -67,7 +67,7 @@ public class SyntaxNodeExtensionsTest
     {
         const string code = "public void M() { string s = null; int x = 42; }";
 
-        var tree = CSharpSyntaxTree.ParseText(code);
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
         var aToken = GetFirstTokenOfKind(tree, SyntaxKind.NumericLiteralToken);
         var parent = SyntaxTokenExtensions.GetBindableParent(aToken);
         ExtensionsShared.GetPreviousStatementsCurrentBlock(parent).Should().HaveCount(1);
@@ -78,7 +78,7 @@ public class SyntaxNodeExtensionsTest
     {
         const string code = "public void M(string y) { string s = null; if (y != null) { int x = 42; } }";
 
-        var tree = CSharpSyntaxTree.ParseText(code);
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
         var aToken = GetFirstTokenOfKind(tree, SyntaxKind.NumericLiteralToken);
         var parent = SyntaxTokenExtensions.GetBindableParent(aToken);
         ExtensionsShared.GetPreviousStatementsCurrentBlock(parent).Should().BeEmpty();
@@ -130,8 +130,8 @@ public class SyntaxNodeExtensionsTest
     public void ArrowExpressionBody_WithNotExpectedNode_ReturnsNull()
     {
         const string code = "var x = 1;";
-        var tree = CSharpSyntaxTree.ParseText(code);
-        SyntaxNodeExtensionsCSharp.ArrowExpressionBody(tree.GetRoot()).Should().BeNull();
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
+        SyntaxNodeExtensionsCSharp.ArrowExpressionBody(tree.GetRoot(TestContext.CancellationToken)).Should().BeNull();
     }
 
     [TestMethod]
@@ -649,8 +649,8 @@ public class SyntaxNodeExtensionsTest
             """;
         var nodePosition = code.IndexOf("$$");
         code = code.Replace("$$", string.Empty);
-        var tree = CSharpSyntaxTree.ParseText(code);
-        var argument = tree.GetRoot().FindNode(new TextSpan(nodePosition, 0));
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
+        var argument = tree.GetRoot(TestContext.CancellationToken).FindNode(new TextSpan(nodePosition, 0));
         argument = argument.AncestorsAndSelf()
                     .FirstOrDefault(x => x?.Kind() is
                         SyntaxKind.Argument or
@@ -659,7 +659,7 @@ public class SyntaxNodeExtensionsTest
                         SyntaxKind.ParenthesizedVariableDesignation or
                         SyntaxKind.TupleExpression)
             ?? argument;
-        tree.GetDiagnostics().Should().BeEmpty();
+        tree.GetDiagnostics(TestContext.CancellationToken).Should().BeEmpty();
         var target = SyntaxNodeExtensionsCSharp.FindAssignmentComplement(argument);
         if (expectedNode is null)
         {
@@ -690,7 +690,7 @@ public class SyntaxNodeExtensionsTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(code);
-        var allIdentifiers = tree.GetRoot().DescendantNodes().OfType<SyntaxCS.IdentifierNameSyntax>().ToArray();
+        var allIdentifiers = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<SyntaxCS.IdentifierNameSyntax>().ToArray();
         allIdentifiers.Where(x => x.Identifier.ValueText == "xNormal").Should().HaveCount(6).And.OnlyContain(x => !SyntaxNodeExtensionsCSharp.IsInExpressionTree(x, model));
         allIdentifiers.Where(x => x.Identifier.ValueText == "xExpres").Should().HaveCount(6).And.OnlyContain(x => SyntaxNodeExtensionsCSharp.IsInExpressionTree(x, model));
     }
@@ -710,7 +710,7 @@ public class SyntaxNodeExtensionsTest
             End Class
             """;
         var (tree, model) = TestCompiler.CompileVB(code);
-        var allIdentifiers = tree.GetRoot().DescendantNodes().OfType<SyntaxVB.IdentifierNameSyntax>().ToArray();
+        var allIdentifiers = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<SyntaxVB.IdentifierNameSyntax>().ToArray();
         allIdentifiers.Where(x => x.Identifier.ValueText == "xNormal").Should().HaveCount(6).And.OnlyContain(x => !SyntaxNodeExtensionsVisualBasic.IsInExpressionTree(x, model));
         allIdentifiers.Where(x => x.Identifier.ValueText == "xExpres").Should().HaveCount(6).And.OnlyContain(x => SyntaxNodeExtensionsVisualBasic.IsInExpressionTree(x, model));
     }

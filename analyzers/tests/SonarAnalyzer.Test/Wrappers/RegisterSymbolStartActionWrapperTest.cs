@@ -24,6 +24,8 @@ namespace SonarAnalyzer.Test.Wrappers;
 [TestClass]
 public class RegisterSymbolStartActionWrapperTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public async Task RegisterSymbolStartAction_SymbolStartProperties()
     {
@@ -35,15 +37,24 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var symbolStartWasCalled = false;
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.CancellationToken.IsCancellationRequested.Should().BeFalse();
-                symbolStart.Compilation.SyntaxTrees.Should().ContainSingle();
-                symbolStart.Options.Should().NotBeNull();
-                symbolStart.Symbol.Should().BeAssignableTo<INamedTypeSymbol>().Which.Name.Should().Be("C");
-                symbolStartWasCalled = true;
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x =>
+                    {
+                        x.CancellationToken.IsCancellationRequested.Should().BeFalse();
+                        x.Compilation.SyntaxTrees.Should().ContainSingle();
+                        x.Options.Should().NotBeNull();
+                        x.Symbol.Should().BeAssignableTo<INamedTypeSymbol>().Which.Name.Should().Be("C");
+                        symbolStartWasCalled = true;
+                    },
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         symbolStartWasCalled.Should().BeTrue();
         diagnostics.Should().BeEmpty();
     }
@@ -59,15 +70,21 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visitedCodeBlocks = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterCodeBlockAction(block =>
-                {
-                    var node = block.CodeBlock.ToString();
-                    visitedCodeBlocks.Add(node);
-                });
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterCodeBlockAction(block =>
+                    {
+                        var node = block.CodeBlock.ToString();
+                        visitedCodeBlocks.Add(node);
+                    }),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visitedCodeBlocks.Should().BeEquivalentTo("int i = 0;", "public void M() => ToString();");
     }
@@ -88,20 +105,29 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visitedCodeBlocks = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                if (symbolStart.Symbol.Name == "C")
-                {
-                    return;
-                }
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x =>
+                    {
+                        if (x.Symbol.Name == "C")
+                        {
+                            return;
+                        }
 
-                symbolStart.RegisterCodeBlockAction(block =>
-                {
-                    var node = block.CodeBlock.ToString();
-                    visitedCodeBlocks.Add(node);
-                });
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+                        x.RegisterCodeBlockAction(block =>
+                        {
+                            var node = block.CodeBlock.ToString();
+                            visitedCodeBlocks.Add(node);
+                        });
+                    },
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visitedCodeBlocks.Should().BeEquivalentTo("int j = 0;", "public void N() => ToString();");
     }
@@ -117,16 +143,22 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterCodeBlockStartAction<CS.SyntaxKind>(blockStart =>
-                {
-                    var node = blockStart.CodeBlock.ToString();
-                    visited.Add(node);
-                    blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), CS.SyntaxKind.InvocationExpression);
-                });
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterCodeBlockStartAction<CS.SyntaxKind>(blockStart =>
+                    {
+                        var node = blockStart.CodeBlock.ToString();
+                        visited.Add(node);
+                        blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), CS.SyntaxKind.InvocationExpression);
+                    }),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo("int i = 0;", "public void M() => ToString();", "ToString()");
     }
@@ -144,16 +176,22 @@ public class RegisterSymbolStartActionWrapperTest
             End Class
             """, ignoreErrors: false, AnalyzerLanguage.VisualBasic);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterCodeBlockStartAction<VB.SyntaxKind>(blockStart =>
-                {
-                    var node = blockStart.CodeBlock.ToString();
-                    visited.Add(node);
-                    blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), VB.SyntaxKind.InvocationExpression);
-                });
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterCodeBlockStartAction<VB.SyntaxKind>(blockStart =>
+                    {
+                        var node = blockStart.CodeBlock.ToString();
+                        visited.Add(node);
+                        blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), VB.SyntaxKind.InvocationExpression);
+                    }),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo([
             "Private i As Integer = 0",
@@ -179,15 +217,22 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterOperationAction(operationContext =>
-                {
-                    var operation = operationContext.Operation.Syntax.ToString();
-                    visited.Add(operation);
-                }, OperationKind.Invocation);
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterOperationAction(operationContext =>
+                    {
+                        var operation = operationContext.Operation.Syntax.ToString();
+                        visited.Add(operation);
+                    },
+                            OperationKind.Invocation),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo("ToString()");
     }
@@ -203,15 +248,21 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterOperationBlockAction(operationBlockContext =>
-                {
-                    var operation = operationBlockContext.OperationBlocks.First().Syntax.ToString();
-                    visited.Add(operation);
-                });
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterOperationBlockAction(operationBlockContext =>
+                    {
+                        var operation = operationBlockContext.OperationBlocks.First().Syntax.ToString();
+                        visited.Add(operation);
+                    }),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo("= 0", "=> ToString()");
     }
@@ -227,16 +278,22 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterOperationBlockStartAction(operationBlockStartContext =>
-                {
-                    var operation = operationBlockStartContext.OperationBlocks.First().Syntax.ToString();
-                    visited.Add(operation);
-                    operationBlockStartContext.RegisterOperationAction(operationContext => visited.Add(operationContext.Operation.Syntax.ToString()), OperationKind.Invocation);
-                });
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterOperationBlockStartAction(operationBlockStartContext =>
+                    {
+                        var operation = operationBlockStartContext.OperationBlocks.First().Syntax.ToString();
+                        visited.Add(operation);
+                        operationBlockStartContext.RegisterOperationAction(operationContext => visited.Add(operationContext.Operation.Syntax.ToString()), OperationKind.Invocation);
+                    }),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo("= 0", "=> ToString()", "ToString()");
     }
@@ -252,15 +309,21 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterSymbolEndAction(symbolContext =>
-                {
-                    var symbolName = symbolContext.Symbol.Name;
-                    visited.Add(symbolName);
-                });
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterSymbolEndAction(symbolContext =>
+                    {
+                        var symbolName = symbolContext.Symbol.Name;
+                        visited.Add(symbolName);
+                    }),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo("C");
     }
@@ -276,15 +339,23 @@ public class RegisterSymbolStartActionWrapperTest
             }
             """);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterSyntaxNodeAction(syntaxNodeContext =>
-                {
-                    var nodeName = syntaxNodeContext.Node.ToString();
-                    visited.Add(nodeName);
-                }, CS.SyntaxKind.InvocationExpression, CS.SyntaxKind.EqualsValueClause);
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterSyntaxNodeAction(syntaxNodeContext =>
+                    {
+                        var nodeName = syntaxNodeContext.Node.ToString();
+                        visited.Add(nodeName);
+                    },
+                            CS.SyntaxKind.InvocationExpression,
+                            CS.SyntaxKind.EqualsValueClause),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo("= 0", "ToString()");
     }
@@ -302,15 +373,22 @@ public class RegisterSymbolStartActionWrapperTest
             End Class
             """, ignoreErrors: false, AnalyzerLanguage.VisualBasic);
         var visited = new List<string>();
-        var compilation = snippet.Compilation.WithAnalyzers([new TestDiagnosticAnalyzer(symbolStart =>
-            {
-                symbolStart.RegisterSyntaxNodeAction(syntaxNodeContext =>
-                {
-                    var nodeName = syntaxNodeContext.Node.ToString();
-                    visited.Add(nodeName);
-                }, VB.SyntaxKind.InvocationExpression);
-            }, SymbolKind.NamedType)]);
-        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync();
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+        var compilation = snippet.Compilation.WithAnalyzers(
+            [
+                new TestDiagnosticAnalyzer(
+                    x => x.RegisterSyntaxNodeAction(syntaxNodeContext =>
+                    {
+                        var nodeName = syntaxNodeContext.Node.ToString();
+                        visited.Add(nodeName);
+                    },
+                            VB.SyntaxKind.InvocationExpression),
+                    SymbolKind.NamedType)
+            ],
+            options: null,
+            cancellationToken: TestContext.CancellationToken);
+#pragma warning restore CS0618
+        var diagnostics = await compilation.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
         visited.Should().BeEquivalentTo("ToString()");
     }

@@ -28,6 +28,8 @@ namespace SonarAnalyzer.Test.Trackers;
 [TestClass]
 public class ArgumentTrackerTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void Method_SimpleArgument()
     {
@@ -556,7 +558,7 @@ public class ArgumentTrackerTest
             invokedMemberNodeConstraint: (model, language, node) =>
                 node is CS.InvocationExpressionSyntax { Expression: CS.MemberAccessExpressionSyntax { Expression: CS.IdentifierNameSyntax { Identifier.ValueText: { } leftName } left } }
                     && language.NameComparer.Equals(leftName, "List")
-                    && model.GetSymbolInfo(left).Symbol is IPropertySymbol property
+                && model.GetSymbolInfo(left, TestContext.CancellationToken).Symbol is IPropertySymbol property
                     && property.Type.Is(KnownType.System_Collections_Generic_IList_T),
             parameterConstraint: _ => true,
             argumentListConstraint: (_, _) => true,

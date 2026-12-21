@@ -23,6 +23,8 @@ namespace SonarAnalyzer.Test.Extensions;
 [TestClass]
 public class SyntaxTokenExtensionsSharedTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void GetBindableParent_ForEmptyToken_ReturnsNull()
     {
@@ -36,8 +38,8 @@ public class SyntaxTokenExtensionsSharedTest
     {
         const string code = @"string x = $""a"";";
 
-        var syntaxTree = CSharpSyntaxTree.ParseText(code);
-        var aToken = GetFirstTokenOfKind(syntaxTree, SyntaxKind.InterpolatedStringTextToken);
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
+        var aToken = GetFirstTokenOfKind(tree, SyntaxKind.InterpolatedStringTextToken);
 
         var parent = aToken.GetBindableParent();
         parent.Kind().Should().Be(SyntaxKind.InterpolatedStringExpression);
@@ -48,8 +50,8 @@ public class SyntaxTokenExtensionsSharedTest
     {
         const string code = @"string x = $""{1}"";";
 
-        var syntaxTree = CSharpSyntaxTree.ParseText(code);
-        var aToken = GetFirstTokenOfKind(syntaxTree, SyntaxKind.OpenBraceToken);
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
+        var aToken = GetFirstTokenOfKind(tree, SyntaxKind.OpenBraceToken);
 
         var parent = aToken.GetBindableParent();
         parent.Kind().Should().Be(SyntaxKind.Interpolation);
@@ -60,8 +62,8 @@ public class SyntaxTokenExtensionsSharedTest
     {
         const string code = @"this.Value;";
 
-        var syntaxTree = CSharpSyntaxTree.ParseText(code);
-        var thisToken = GetFirstTokenOfKind(syntaxTree, SyntaxKind.ThisKeyword);
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
+        var thisToken = GetFirstTokenOfKind(tree, SyntaxKind.ThisKeyword);
 
         var parent = thisToken.GetBindableParent();
         parent.Kind().Should().Be(SyntaxKind.ThisExpression);
@@ -72,8 +74,8 @@ public class SyntaxTokenExtensionsSharedTest
     {
         const string code = @"var s = new string();";
 
-        var syntaxTree = CSharpSyntaxTree.ParseText(code);
-        var openParentToken = GetFirstTokenOfKind(syntaxTree, SyntaxKind.OpenParenToken);
+        var tree = CSharpSyntaxTree.ParseText(code, cancellationToken: TestContext.CancellationToken);
+        var openParentToken = GetFirstTokenOfKind(tree, SyntaxKind.OpenParenToken);
 
         var parent = openParentToken.GetBindableParent();
         parent.Kind().Should().Be(SyntaxKind.ArgumentList);

@@ -23,6 +23,8 @@ namespace SonarAnalyzer.Test.Syntax.Utilities;
 [TestClass]
 public class SymbolUsageCollectorTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void VerifyUsagesBeingCollectedOnMatchingSyntaxNodes()
     {
@@ -53,7 +55,7 @@ public class SymbolUsageCollectorTest
         var firstTree = firstCompilation.SyntaxTrees.Single();
         var fooMethod = firstTree.Single<MethodDeclarationSyntax>();
         var firstCompilationModel = firstCompilation.GetSemanticModel(firstTree);
-        var firstCompilationFieldSymbol = firstCompilationModel.GetSymbolInfo(fooMethod.DescendantNodes().OfType<ReturnStatementSyntax>().Single().Expression).Symbol;
+        var firstCompilationFieldSymbol = firstCompilationModel.GetSymbolInfo(fooMethod.DescendantNodes().OfType<ReturnStatementSyntax>().Single().Expression, TestContext.CancellationToken).Symbol;
         var firstCompilationKnownSymbols = new HashSet<ISymbol>(SymbolEqualityComparer.Default) { firstCompilationFieldSymbol };
 
         // compilation matches semantic model and syntax node

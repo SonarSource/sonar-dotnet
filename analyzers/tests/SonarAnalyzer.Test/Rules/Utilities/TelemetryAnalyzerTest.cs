@@ -106,7 +106,7 @@ public class TelemetryAnalyzerTest
 
     private async Task<Protobuf.Telemetry> Telemetry_CS(CodeAnalysisCS.LanguageVersion languageVersion, string projectName = "A.csproj")
     {
-        var syntaxTrees = new[] { CodeAnalysisCS.SyntaxFactory.ParseSyntaxTree(string.Empty, CodeAnalysisCS.CSharpParseOptions.Default.WithLanguageVersion(languageVersion)) };
+        var syntaxTrees = new[] { CodeAnalysisCS.SyntaxFactory.ParseSyntaxTree(string.Empty, CodeAnalysisCS.CSharpParseOptions.Default.WithLanguageVersion(languageVersion), cancellationToken: TestContext.CancellationToken) };
         var compilation = CodeAnalysisCS.CSharpCompilation.Create(null, syntaxTrees);
         var outPath = Path.Combine(BasePath, TestContext.TestName, Interlocked.Increment(ref testNumber).ToString());
         var compilationWithAnalyzer = compilation.WithAnalyzers(
@@ -119,7 +119,7 @@ public class TelemetryAnalyzerTest
 
     private async Task<Protobuf.Telemetry> Telemetry_VB(CodeAnalysisVB.LanguageVersion languageVersion, string projectName = "A.vbproj")
     {
-        var syntaxTrees = new[] { CodeAnalysisVB.SyntaxFactory.ParseSyntaxTree(string.Empty, CodeAnalysisVB.VisualBasicParseOptions.Default.WithLanguageVersion(languageVersion)) };
+        var syntaxTrees = new[] { CodeAnalysisVB.SyntaxFactory.ParseSyntaxTree(string.Empty, CodeAnalysisVB.VisualBasicParseOptions.Default.WithLanguageVersion(languageVersion), cancellationToken: TestContext.CancellationToken) };
         var compilation = CodeAnalysisVB.VisualBasicCompilation.Create(null, syntaxTrees);
         var outPath = Path.Combine(BasePath, TestContext.TestName, Interlocked.Increment(ref testNumber).ToString());
 

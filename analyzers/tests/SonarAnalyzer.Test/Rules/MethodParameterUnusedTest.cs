@@ -26,6 +26,8 @@ public class MethodParameterUnusedTest
     private readonly VerifierBuilder sonarCS = new VerifierBuilder().AddAnalyzer(() => new CS.MethodParameterUnused(AnalyzerConfiguration.WithSonarCfg));
     private readonly VerifierBuilder roslynCS = new VerifierBuilder<CS.MethodParameterUnused>();   // Default constructor uses Roslyn CFG
 
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void MethodParameterUnused_CS_SonarCfg() =>
         sonarCS.AddPaths("MethodParameterUnused.SonarCfg.cs").Verify();
@@ -59,7 +61,9 @@ public class MethodParameterUnusedTest
         Analyze(compilation2).Should().BeEmpty();
 
         ImmutableArray<Diagnostic> Analyze(Compilation compilation) =>
-            compilation.WithAnalyzers(roslynCS.Analyzers.Select(x => x()).ToImmutableArray()).GetAllDiagnosticsAsync(default).Result;
+#pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
+            compilation.WithAnalyzers(roslynCS.Analyzers.Select(x => x()).ToImmutableArray(), options: null, cancellationToken: TestContext.CancellationToken).GetAllDiagnosticsAsync(TestContext.CancellationToken).Result;
+#pragma warning restore CS0618
     }
 
     [TestMethod]

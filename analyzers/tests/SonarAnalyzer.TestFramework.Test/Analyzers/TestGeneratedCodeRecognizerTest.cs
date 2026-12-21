@@ -23,17 +23,19 @@ namespace SonarAnalyzer.Test.TestFramework.Tests.Analyzers;
 [TestClass]
 public class TestGeneratedCodeRecognizerTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void IsGenerated_FromAttribute_CS()
     {
-        var tree = CSharpSyntaxTree.ParseText("[GeneratedCode] public class Sample { }", null, "File.cs");
+        var tree = CSharpSyntaxTree.ParseText("[GeneratedCode] public class Sample { }", null, "File.cs", cancellationToken: TestContext.CancellationToken);
         TestGeneratedCodeRecognizer.Instance.IsGenerated(tree).Should().BeTrue();
     }
 
     [TestMethod]
     public void IsGenerated_FromAttribute_VB()
     {
-        var tree = VisualBasicSyntaxTree.ParseText("<GeneratedCode>Public Class Sample : End Class", null, "File.vb");
+        var tree = VisualBasicSyntaxTree.ParseText("<GeneratedCode>Public Class Sample : End Class", null, "File.vb", cancellationToken: TestContext.CancellationToken);
         TestGeneratedCodeRecognizer.Instance.IsGenerated(tree).Should().BeTrue();
     }
 }

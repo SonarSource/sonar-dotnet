@@ -24,6 +24,8 @@ namespace SonarAnalyzer.Test.Trackers;
 [TestClass]
 public class ConstantValueFinderTest
 {
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     [DataRow(false, "value")]
     [DataRow(true, "value")]
@@ -135,7 +137,7 @@ public class ConstantValueFinderTest
             }
             """;
         var compilation = SolutionBuilder.Create().AddProject(AnalyzerLanguage.CSharp).AddSnippets(code1, code2).GetCompilation();
-        var tree = compilation.SyntaxTrees.Single(x => x.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().Any());
+        var tree = compilation.SyntaxTrees.Single(x => x.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().Any());
         var returnExpression = tree.Single<ReturnStatementSyntax>().Expression;
         var finder = new CSharpConstantValueFinder(compilation.GetSemanticModel(tree), false);
         finder.FindConstant(returnExpression).Should().Be(42);

@@ -109,6 +109,8 @@ public class MethodParameterLookupTest
             End Module
             """;
 
+    public TestContext TestContext { get; set; }
+
     [TestMethod]
     public void TestMethodParameterLookup_CS()
     {
@@ -205,7 +207,7 @@ public class MethodParameterLookupTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(source);
-        var lookup = new CSharpMethodParameterLookup(tree.GetRoot().DescendantNodes().OfType<CSharpSyntax.InvocationExpressionSyntax>().Single(), model);
+        var lookup = new CSharpMethodParameterLookup(tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<CSharpSyntax.InvocationExpressionSyntax>().Single(), model);
 
         lookup.TryGetSyntax("p", out var expressions).Should().BeTrue();
         expressions.Should().BeEquivalentTo<object>([new { Identifier = new { ValueText = "d" } }]);
@@ -228,7 +230,7 @@ public class MethodParameterLookupTest
             End Module
             """;
         var (tree, model) = TestCompiler.CompileIgnoreErrorsVB(source);
-        var lookup = new VisualBasicMethodParameterLookup(tree.GetRoot().DescendantNodes().OfType<VBSyntax.InvocationExpressionSyntax>().Single(), model);
+        var lookup = new VisualBasicMethodParameterLookup(tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<VBSyntax.InvocationExpressionSyntax>().Single(), model);
 
         lookup.TryGetSyntax("a", out var expressions).Should().BeTrue();
         expressions.Should().BeEquivalentTo<object>([new { Token = new { ValueText = "42" } }]);
@@ -252,7 +254,7 @@ public class MethodParameterLookupTest
             }
             """;
         var (tree, model) = TestCompiler.CompileCS(source);
-        var lookup = new CSharpMethodParameterLookup(tree.GetRoot().DescendantNodes().OfType<CSharpSyntax.InvocationExpressionSyntax>().Single(), model);
+        var lookup = new CSharpMethodParameterLookup(tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<CSharpSyntax.InvocationExpressionSyntax>().Single(), model);
 
         lookup.TryGetSyntax("a", out var expressions).Should().BeFalse();
         expressions.Should().BeEmpty();
@@ -275,7 +277,7 @@ public class MethodParameterLookupTest
             End Module
             """;
         var (tree, model) = TestCompiler.CompileIgnoreErrorsVB(source);
-        var lookup = new VisualBasicMethodParameterLookup(tree.GetRoot().DescendantNodes().OfType<VBSyntax.InvocationExpressionSyntax>().Single(), model);
+        var lookup = new VisualBasicMethodParameterLookup(tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<VBSyntax.InvocationExpressionSyntax>().Single(), model);
 
         lookup.TryGetSyntax("a", out var expressions).Should().BeFalse();
         expressions.Should().BeEmpty();
@@ -297,7 +299,7 @@ public class MethodParameterLookupTest
             }
             """;
         var (tree, model) = TestCompiler.CompileIgnoreErrorsCS(source);
-        var lookup = new CSharpMethodParameterLookup(tree.GetRoot().DescendantNodes().OfType<CSharpSyntax.InvocationExpressionSyntax>().Single(), model);
+        var lookup = new CSharpMethodParameterLookup(tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<CSharpSyntax.InvocationExpressionSyntax>().Single(), model);
 
         lookup.TryGetSyntax("p", out var expressions).Should().BeFalse();
         expressions.Should().BeEmpty();
@@ -314,7 +316,7 @@ public class MethodParameterLookupTest
             End Module
             """;
         var (tree, model) = TestCompiler.CompileIgnoreErrorsVB(source);
-        var lookup = new VisualBasicMethodParameterLookup(tree.GetRoot().DescendantNodes().OfType<VBSyntax.InvocationExpressionSyntax>().Single(), model);
+        var lookup = new VisualBasicMethodParameterLookup(tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<VBSyntax.InvocationExpressionSyntax>().Single(), model);
 
         lookup.TryGetSyntax("a", out var expressions).Should().BeFalse();
         expressions.Should().BeEmpty();

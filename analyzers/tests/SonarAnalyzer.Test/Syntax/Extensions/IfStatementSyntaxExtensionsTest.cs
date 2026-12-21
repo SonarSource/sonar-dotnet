@@ -73,9 +73,11 @@ public class IfStatementSyntaxExtensions
         """;
     private MethodDeclarationSyntax ifMethod;
 
+    public TestContext TestContext { get; set; }
+
     [TestInitialize]
     public void TestSetup() =>
-        ifMethod = CSharpSyntaxTree.ParseText(Source).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().First(x => x.Identifier.ValueText == "IfMethod");
+        ifMethod = CSharpSyntaxTree.ParseText(Source, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().First(x => x.Identifier.ValueText == "IfMethod");
 
     [TestMethod]
     public void GetPrecedingIfsInConditionChain()
@@ -127,7 +129,7 @@ public class IfStatementSyntaxExtensions
     [TestMethod]
     public void GetPrecedingIfsNonChainedIsEmpty()
     {
-        var nonChained = CSharpSyntaxTree.ParseText(Source).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().First(x => x.Identifier.ValueText == "NonChainedIfMethod");
+        var nonChained = CSharpSyntaxTree.ParseText(Source, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().First(x => x.Identifier.ValueText == "NonChainedIfMethod");
         var ifStatements = nonChained.DescendantNodes().OfType<IfStatementSyntax>().ToList();
         foreach (var ifStatement in ifStatements)
         {
@@ -139,7 +141,7 @@ public class IfStatementSyntaxExtensions
     [TestMethod]
     public void GetPrecedingIfsNonChainedDifferentIfIsEmpty()
     {
-        var nonChained = CSharpSyntaxTree.ParseText(Source).GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>().First(x => x.Identifier.ValueText == "NonChainedIfDifferentIfFirstStatement");
+        var nonChained = CSharpSyntaxTree.ParseText(Source, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().First(x => x.Identifier.ValueText == "NonChainedIfDifferentIfFirstStatement");
         var lastIf = nonChained.DescendantNodes().OfType<IfStatementSyntax>().Last();
 
         var sut = lastIf.PrecedingIfsInConditionChain();
