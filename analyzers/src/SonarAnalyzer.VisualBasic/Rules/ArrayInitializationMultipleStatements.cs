@@ -46,7 +46,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     }
 
                     var name = declarator.Names.First();
-                    if (name?.ArrayBounds == null ||
+                    if (name?.ArrayBounds is null ||
                         name.ArrayBounds.Arguments.Count != 1)
                     {
                         return;
@@ -89,7 +89,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 }
 
                 var invocation = assignment.Left as InvocationExpressionSyntax;
-                if (invocation?.ArgumentList == null ||
+                if (invocation?.ArgumentList is null ||
                     invocation.ArgumentList.Arguments.Count != 1)
                 {
                     yield break;

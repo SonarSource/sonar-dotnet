@@ -32,7 +32,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 c =>
                 {
                     var selectBlock = (SelectBlockSyntax)c.Node;
-                    if (selectBlock.Parent?.FirstAncestorOrSelf<SelectBlockSyntax>() != null)
+                    if (selectBlock.Parent?.FirstAncestorOrSelf<SelectBlockSyntax>() is not null)
                     {
                         c.ReportIssue(rule, selectBlock.SelectStatement);
                     }

@@ -31,7 +31,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             context.RegisterNodeAction(c =>
                 {
                     var arrayCreation = (ArrayCreationExpressionSyntax)c.Node;
-                    if (arrayCreation.Initializer == null
+                    if (arrayCreation.Initializer is null
                         || HasSizeSpecifier(arrayCreation)
                         || c.Model.GetTypeInfo(arrayCreation).Type is not IArrayTypeSymbol arrayType
                         || arrayType.ElementType is null or IErrorTypeSymbol)
@@ -57,7 +57,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 SyntaxKind.ArrayCreationExpression);
 
         private static bool HasSizeSpecifier(ArrayCreationExpressionSyntax arrayCreation) =>
-            arrayCreation.ArrayBounds != null && arrayCreation.ArrayBounds.Arguments.Any();
+            arrayCreation.ArrayBounds is not null && arrayCreation.ArrayBounds.Arguments.Any();
 
         private static bool AllTypesAreConvertible(SemanticModel semanticModel, ArrayCreationExpressionSyntax arrayCreation, IArrayTypeSymbol arrayType) =>
             arrayCreation.Initializer.Initializers.All(x => semanticModel.ClassifyConversion(x, arrayType.ElementType) is var conversion

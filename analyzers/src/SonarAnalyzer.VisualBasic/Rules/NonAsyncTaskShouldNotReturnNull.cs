@@ -40,7 +40,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     }
 
                     var enclosingMember = GetEnclosingMember(nullLiteral);
-                    if (enclosingMember != null &&
+                    if (enclosingMember is not null &&
                         !enclosingMember.IsKind(SyntaxKind.VariableDeclarator) &&
                         IsInvalidEnclosingSymbolContext(enclosingMember, c.Model))
                     {

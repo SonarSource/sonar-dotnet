@@ -108,9 +108,9 @@ public static class VisualBasicCognitiveComplexityMetric
 
         public override void VisitInvocationExpression(InvocationExpressionSyntax node)
         {
-            if (node.Expression == null
-                || node.ArgumentList == null
-                || State.CurrentMethod == null
+            if (node.Expression is null
+                || node.ArgumentList is null
+                || State.CurrentMethod is null
                 || node.ArgumentList.Arguments.Count != State.CurrentMethod.ParameterList?.Parameters.Count)
             {
                 return;

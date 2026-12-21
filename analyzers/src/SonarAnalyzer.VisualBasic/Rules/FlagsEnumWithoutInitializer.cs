@@ -23,6 +23,6 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override ILanguageFacade<SyntaxKind> Language { get; } = VisualBasicFacade.Instance;
 
         protected override bool IsInitialized(EnumMemberDeclarationSyntax member) =>
-            member.Initializer != null;
+            member.Initializer is not null;
     }
 }

@@ -34,7 +34,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 c =>
                 {
                     var property = (PropertyStatementSyntax)c.Node;
-                    if (property.ParameterList != null &&
+                    if (property.ParameterList is not null &&
                         property.ParameterList.Parameters.Count > 1)
                     {
                         c.ReportIssue(rule, property.Identifier, property.ParameterList.Parameters.Count.ToString());

@@ -40,7 +40,7 @@ public class VisualBasicPropertyAccessTracker : PropertyAccessTracker<SyntaxKind
         context => ((ExpressionSyntax)context.Node).IsLeftSideOfAssignment;
 
     public override Condition AssignedValueIsConstant() =>
-        context => AssignedValue(context) != null;
+        context => AssignedValue(context) is not null;
 
     protected override bool IsIdentifierWithinMemberAccess(SyntaxNode expression) =>
         expression.IsKind(SyntaxKind.IdentifierName) && expression.Parent.IsKind(SyntaxKind.SimpleMemberAccessExpression);

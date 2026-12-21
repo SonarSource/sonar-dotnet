@@ -26,7 +26,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         protected override bool IsElseIfWithoutElse(MultiLineIfBlockSyntax ifSyntax) =>
             ifSyntax.ElseIfBlocks.Any()
-            && (ifSyntax.ElseBlock == null || IsEmptyBlock(ifSyntax));
+            && (ifSyntax.ElseBlock is null || IsEmptyBlock(ifSyntax));
 
         protected override Location IssueLocation(SonarSyntaxNodeReportingContext context, MultiLineIfBlockSyntax ifSyntax) =>
             ifSyntax.ElseIfBlocks.Last().ElseIfStatement.ElseIfKeyword.GetLocation();

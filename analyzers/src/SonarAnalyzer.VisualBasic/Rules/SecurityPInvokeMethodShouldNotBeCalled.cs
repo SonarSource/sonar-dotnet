@@ -29,7 +29,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         protected override string GetMethodName(ISymbol symbol, SemanticModel semanticModel) =>
             symbol.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is DeclareStatementSyntax declaration
-            && declaration.AliasName != null
+            && declaration.AliasName is not null
                 ? declaration.AliasName.StringValue(semanticModel)
                 : symbol.Name;
 

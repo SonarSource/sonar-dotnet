@@ -32,7 +32,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     var methodBlock = (MethodBlockSyntax)c.Node;
 
                     // Bail-out if this is not a method we want to report on (only based on syntax checks)
-                    if (methodBlock.SubOrFunctionStatement == null
+                    if (methodBlock.SubOrFunctionStatement is null
                         || !HasAnyParameter(methodBlock)
                         || IsEmptyMethod(methodBlock)
                         || IsVirtualOrOverride(methodBlock)
@@ -52,7 +52,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
                     // Bail-out if this is not a method we want to report on (only based on symbols checks)
                     var methodSymbol = c.Model.GetDeclaredSymbol(methodBlock);
-                    if (methodSymbol == null
+                    if (methodSymbol is null
                         || methodSymbol.IsMainMethod()
                         || methodSymbol.IsEventHandler()
                         || methodSymbol.EffectiveAccessibility != Accessibility.Private)
@@ -69,7 +69,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 SyntaxKind.FunctionBlock);
 
         private static bool HasAnyParameter(MethodBlockBaseSyntax method) =>
-            method.BlockStatement.ParameterList != null
+            method.BlockStatement.ParameterList is not null
             && method.BlockStatement.ParameterList.Parameters.Any();
 
         private static bool IsEmptyMethod(MethodBlockBaseSyntax method) =>
@@ -79,10 +79,10 @@ namespace SonarAnalyzer.VisualBasic.Rules
              method.BlockStatement.Modifiers.Any(x => x.Kind() is SyntaxKind.OverridesKeyword or SyntaxKind.OverridableKeyword);
 
         private static bool IsInterfaceImplementation(MethodBlockSyntax method) =>
-            method.SubOrFunctionStatement.ImplementsClause != null;
+            method.SubOrFunctionStatement.ImplementsClause is not null;
 
         private static bool IsWithEventsHandler(MethodBlockSyntax method) =>
-            method.SubOrFunctionStatement.HandlesClause != null;
+            method.SubOrFunctionStatement.HandlesClause is not null;
 
         private static bool HasAnyAttribute(MethodBlockBaseSyntax method) =>
             method.BlockStatement.AttributeLists.Any();

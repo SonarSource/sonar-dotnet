@@ -46,7 +46,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     break;
             }
 
-            if (arrayCreation != null)
+            if (arrayCreation is not null)
             {
                 context.RegisterCodeFix(
                     Title,

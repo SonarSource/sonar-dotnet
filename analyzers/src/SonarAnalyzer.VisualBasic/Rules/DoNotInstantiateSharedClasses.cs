@@ -32,7 +32,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     var creationSyntax = (ObjectCreationExpressionSyntax)c.Node;
 
                     var createdType = c.Model.GetTypeInfo(creationSyntax).Type;
-                    if (createdType != null &&
+                    if (createdType is not null &&
                         createdType.GetAttributes(KnownType.System_ComponentModel_Composition_PartCreationPolicyAttribute).Any(IsShared))
                     {
                         c.ReportIssue(rule, creationSyntax);

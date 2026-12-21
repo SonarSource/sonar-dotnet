@@ -27,7 +27,7 @@ public class VisualBasicMethodDeclarationTracker : MethodDeclarationTracker<Synt
         context =>
         {
             var parameterSymbol = context.MethodSymbol.Parameters.ElementAtOrDefault(0);
-            if (parameterSymbol == null)
+            if (parameterSymbol is null)
             {
                 return false;
             }
@@ -36,7 +36,7 @@ public class VisualBasicMethodDeclarationTracker : MethodDeclarationTracker<Synt
                 .Select(r => (MethodBlockSyntax)r.GetSyntax().Parent)
                 .FirstOrDefault(HasImplementation);
 
-            if (methodDeclaration == null)
+            if (methodDeclaration is null)
             {
                 return false;
             }

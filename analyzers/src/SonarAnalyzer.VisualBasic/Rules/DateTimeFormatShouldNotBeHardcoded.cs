@@ -29,7 +29,7 @@ public sealed class DateTimeFormatShouldNotBeHardcoded : DateTimeFormatShouldNot
     }
 
     protected override bool HasInvalidFirstArgument(InvocationExpressionSyntax invocation, SemanticModel semanticModel) =>
-        invocation.ArgumentList is { }
+        invocation.ArgumentList is not null
         && invocation.ArgumentList.Arguments.Any()
         && invocation.ArgumentList.Arguments[0] is SimpleArgumentSyntax simpleArgument
         && simpleArgument.Expression.FindConstantValue(semanticModel) is string { Length: > 1 };

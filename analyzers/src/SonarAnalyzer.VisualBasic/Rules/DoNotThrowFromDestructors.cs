@@ -41,14 +41,14 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         private bool IsFinalizer(MethodBlockSyntax methodBlockSyntax)
         {
-            if (methodBlockSyntax == null)
+            if (methodBlockSyntax is null)
             {
                 return false;
             }
 
             var subOrFunctionDeclaration = methodBlockSyntax.SubOrFunctionStatement;
-            var noParam = subOrFunctionDeclaration.ParameterList == null || subOrFunctionDeclaration.ParameterList.Parameters.Count == 0;
-            var noTypeParam = subOrFunctionDeclaration.TypeParameterList == null || subOrFunctionDeclaration.TypeParameterList.Parameters.Count == 0;
+            var noParam = subOrFunctionDeclaration.ParameterList is null || subOrFunctionDeclaration.ParameterList.Parameters.Count == 0;
+            var noTypeParam = subOrFunctionDeclaration.TypeParameterList is null || subOrFunctionDeclaration.TypeParameterList.Parameters.Count == 0;
             var isSub = subOrFunctionDeclaration.SubOrFunctionKeyword.IsKind(SyntaxKind.SubKeyword);
             var isProtected = subOrFunctionDeclaration.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.ProtectedKeyword));
 

@@ -122,7 +122,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
         private static IEnumerable<SyntaxNode> VisitMultiLineIfBlock(MultiLineIfBlockSyntax node)
         {
             var result = new List<SyntaxNode>();
-            if (node.ElseBlock == null)
+            if (node.ElseBlock is null)
             {
                 if (node.ElseIfBlocks.Any())
                 {
@@ -162,13 +162,13 @@ namespace SonarAnalyzer.VisualBasic.Rules
         private static IEnumerable<SyntaxNode> VisitTryBlock(TryBlockSyntax node)
         {
             var result = new List<SyntaxNode>();
-            if (node.CatchBlocks.Any() && node.FinallyBlock != null)
+            if (node.CatchBlocks.Any() && node.FinallyBlock is not null)
             {
                 result.AddRange(VerifyTryAndMostCatches(node));
                 result.AddRange(VerifyCatchBlock(node.CatchBlocks[node.CatchBlocks.Count - 1], node.FinallyBlock));
                 result.AddRange(VerifyFinallyBlock(node.FinallyBlock, node.EndTryStatement));
             }
-            else if (node.FinallyBlock != null)
+            else if (node.FinallyBlock is not null)
             {
                 result.AddRange(VerifyTryBlock(node, node.FinallyBlock));
                 result.AddRange(VerifyFinallyBlock(node.FinallyBlock, node.EndTryStatement));

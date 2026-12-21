@@ -58,7 +58,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     }
 
                     var currentMemberExpression = simpleMemberAccess.Expression.RemoveParentheses();
-                    while (simpleMemberAccess != null &&
+                    while (simpleMemberAccess is not null &&
                         !CheckExpression(c, currentMemberExpression))
                     {
                         simpleMemberAccess = currentMemberExpression as MemberAccessExpressionSyntax;
@@ -76,7 +76,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             }
 
             var executableStatement = GetParentStatement(expression);
-            if (executableStatement == null)
+            if (executableStatement is null)
             {
                 return false;
             }
@@ -110,7 +110,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         private static bool IsCandidateForExtraction(SonarSyntaxNodeReportingContext context, ExpressionSyntax currentMemberExpression)
         {
-            return currentMemberExpression != null &&
+            return currentMemberExpression is not null &&
                 !currentMemberExpression.IsKind(SyntaxKind.IdentifierName) &&
                 !(currentMemberExpression is InstanceExpressionSyntax) &&
                 !(context.Model.GetSymbolInfo(currentMemberExpression).Symbol is ITypeSymbol);
@@ -120,7 +120,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
         {
             var expr = expression;
             var parent = expr.Parent as ExpressionSyntax;
-            while (parent != null)
+            while (parent is not null)
             {
                 expr = parent;
                 parent = expr.Parent as ExpressionSyntax;
@@ -131,7 +131,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         private static bool IsCandidateStatement(ExecutableStatementSyntax statement, ExpressionSyntax expression)
         {
-            return statement != null &&
+            return statement is not null &&
                 IsAllowedStatement(statement) &&
                 !ContainsEmptyMemberAccess(statement) &&
                 ContainsExpression(statement, expression);
@@ -141,7 +141,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
         {
             return container.DescendantNodes()
                 .OfType<MemberAccessExpressionSyntax>()
-                .Any(m => m.Expression == null);
+                .Any(m => m.Expression is null);
         }
 
         private static bool IsAllowedStatement(ExecutableStatementSyntax statement)
@@ -151,10 +151,10 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         private static bool ContainsExpression(ExecutableStatementSyntax container, ExpressionSyntax contained)
         {
-            return contained != null &&
+            return contained is not null &&
                 container.DescendantNodes()
                     .OfType<MemberAccessExpressionSyntax>()
-                    .Any(m => m.Expression != null && VisualBasicEquivalenceChecker.AreEquivalent(contained, m.Expression));
+                    .Any(m => m.Expression is not null && VisualBasicEquivalenceChecker.AreEquivalent(contained, m.Expression));
         }
     }
 }

@@ -44,7 +44,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
             SyntaxKind.InvocationExpression);
 
         private static bool IsIIf(IMethodSymbol method) =>
-            method != null
+            method is not null
             && method.Name == IIfOperatorName
             && method.ContainingType.Is(KnownType.Microsoft_VisualBasic_Interaction);
     }

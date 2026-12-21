@@ -38,7 +38,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override IEnumerable<string> GetParameterNames(MethodBlockBaseSyntax method)
         {
             var paramGroups = method?.BlockStatement.ParameterList?.Parameters.GroupBy(x => x.Identifier.Identifier.ValueText);
-            return paramGroups == null || paramGroups.Any(x => x.Count() != 1)
+            return paramGroups is null || paramGroups.Any(x => x.Count() != 1)
                 ? Enumerable.Empty<string>()
                 : paramGroups.Select(x => x.First().Identifier.Identifier.ValueText);
         }

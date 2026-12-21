@@ -37,7 +37,7 @@ namespace SonarAnalyzer.VisualBasic.Rules
                 return false;
             }
 
-            return propertyBlock.PropertyStatement.ParameterList != null &&
+            return propertyBlock.PropertyStatement.ParameterList is not null &&
                 propertyBlock.PropertyStatement.ParameterList.Parameters.Any();
         }
 

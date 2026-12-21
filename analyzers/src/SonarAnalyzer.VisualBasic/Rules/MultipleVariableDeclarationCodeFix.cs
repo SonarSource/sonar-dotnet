@@ -50,7 +50,7 @@ public sealed class MultipleVariableDeclarationCodeFix : MultipleVariableDeclara
     private static IEnumerable<VariableDeclaratorSyntax> GetConvertedDeclarators(VariableDeclaratorSyntax declarator)
     {
         var declarators = declarator.Names.Select(x => SyntaxFactory.VariableDeclarator(SyntaxFactory.SeparatedList([x]), declarator.AsClause, null)).ToList();
-        if (declarator.Initializer != null)
+        if (declarator.Initializer is not null)
         {
             var last = declarators.Last();
             last = last.WithInitializer(declarator.Initializer);
