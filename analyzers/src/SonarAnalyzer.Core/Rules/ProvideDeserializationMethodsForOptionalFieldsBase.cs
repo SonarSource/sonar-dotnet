@@ -56,7 +56,7 @@ namespace SonarAnalyzer.Core.Rules
                     var errorMessage = GetErrorMessage(watchedAttributes);
                     var declaringSyntax = symbol.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax();
 
-                    if (errorMessage == null || declaringSyntax == null)
+                    if (errorMessage is null || declaringSyntax is null)
                     {
                         return;
                     }

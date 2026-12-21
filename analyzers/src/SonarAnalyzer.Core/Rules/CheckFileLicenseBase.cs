@@ -46,7 +46,7 @@ namespace SonarAnalyzer.Core.Rules
         protected override void Initialize(SonarParametrizedAnalysisContext context) =>
             context.RegisterTreeAction(Language.GeneratedCodeRecognizer, c =>
                 {
-                    if (HeaderFormat == null)
+                    if (HeaderFormat is null)
                     {
                         return;
                     }
@@ -79,14 +79,14 @@ namespace SonarAnalyzer.Core.Rules
 
         private bool HasValidLicenseHeader(SyntaxNode node)
         {
-            if (node == null || !node.HasLeadingTrivia)
+            if (node is null || !node.HasLeadingTrivia)
             {
                 return false;
             }
 
             var trivias = node.GetLeadingTrivia();
             var header = trivias.ToString();
-            return header != null && AreHeadersEqual(header);
+            return header is not null && AreHeadersEqual(header);
         }
 
         private bool AreHeadersEqual(string currentHeader)

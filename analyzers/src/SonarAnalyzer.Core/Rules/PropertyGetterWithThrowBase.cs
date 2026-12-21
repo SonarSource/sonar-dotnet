@@ -58,13 +58,13 @@ namespace SonarAnalyzer.Core.Rules
                             var throwExpression = GetThrowExpression(c.Node);
 
                             // This is the case in rethrow - see ticket #730.
-                            if (throwExpression == null)
+                            if (throwExpression is null)
                             {
                                 return;
                             }
 
                             var type = c.Model.GetTypeInfo(throwExpression).Type;
-                            if (type == null || type.DerivesFromAny(AllowedExceptionBaseTypes))
+                            if (type is null || type.DerivesFromAny(AllowedExceptionBaseTypes))
                             {
                                 return;
                             }

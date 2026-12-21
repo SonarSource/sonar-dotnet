@@ -130,7 +130,7 @@ public class DocumentBasedFixAllProvider : FixAllProvider
             var annotation = element.GetAnnotations(annotationKind).First();
             var diagnostic = diagnosticAnnotationPairs.GetByB(annotation);
             var location = root.GetAnnotatedNodesAndTokens(annotation).FirstOrDefault().GetLocation();
-            if (location == null)
+            if (location is null)
             {
                 // annotation is already removed from the tree
                 continue;
@@ -157,7 +157,7 @@ public class DocumentBasedFixAllProvider : FixAllProvider
             await fixAllContext.CodeFixProvider.RegisterCodeFixesAsync(context).ConfigureAwait(false);
 
             var action = fixes.FirstOrDefault(x => x.EquivalenceKey == fixAllContext.CodeActionEquivalenceKey);
-            if (action != null)
+            if (action is not null)
             {
                 var operations = await action.GetOperationsAsync(fixAllContext.CancellationToken).ConfigureAwait(false);
                 var solution = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution;

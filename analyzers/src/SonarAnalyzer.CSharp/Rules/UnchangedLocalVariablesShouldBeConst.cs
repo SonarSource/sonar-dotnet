@@ -52,7 +52,7 @@ public sealed class UnchangedLocalVariablesShouldBeConst : SonarDiagnosticAnalyz
                 }
 
                 localDeclaration.Declaration?.Variables
-                    .Where(v => v is { Identifier: { } }
+                    .Where(v => v is not null
                         // constant string interpolation is only valid in C# 10 and above
                         && (c.Model.Compilation.IsAtLeastLanguageVersion(LanguageVersionEx.CSharp10) || !ContainsInterpolation(v))
                         && IsInitializedWithCompatibleConstant(v, c.Model, declaredType)

@@ -41,7 +41,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     var eventField = (EventFieldDeclarationSyntax)c.Node;
                     var eventFirstVariable = eventField.Declaration.Variables.FirstOrDefault();
 
-                    if (eventFirstVariable != null)
+                    if (eventFirstVariable is not null)
                     {
                         AnalyzeEventType(c, eventFirstVariable, eventField.Declaration.Type.GetLocation);
                     }

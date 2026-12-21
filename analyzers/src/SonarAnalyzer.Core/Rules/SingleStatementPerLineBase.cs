@@ -83,8 +83,8 @@ namespace SonarAnalyzer.Core.Rules
         {
             var node = token.Parent;
             var statement = node as TStatementSyntax;
-            while (node != null
-                && (statement == null || !StatementShouldBeExcluded(statement)))
+            while (node is not null
+                && (statement is null || !StatementShouldBeExcluded(statement)))
             {
                 node = node.Parent;
                 statement = node as TStatementSyntax;

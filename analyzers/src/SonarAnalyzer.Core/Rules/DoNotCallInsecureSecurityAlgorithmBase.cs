@@ -59,7 +59,7 @@ namespace SonarAnalyzer.Core.Rules
             var objectCreation = context.Node;
 
             var typeInfo = context.Model.GetTypeInfo(objectCreation);
-            if (typeInfo.Type == null || typeInfo.Type is IErrorTypeSymbol)
+            if (typeInfo.Type is null || typeInfo.Type is IErrorTypeSymbol)
             {
                 return;
             }
@@ -74,7 +74,7 @@ namespace SonarAnalyzer.Core.Rules
         {
             var argumentList = ArgumentList(invocationExpression);
 
-            if (argumentList == null || methodSymbol.ContainingType == null)
+            if (argumentList is null || methodSymbol.ContainingType is null)
             {
                 return false;
             }

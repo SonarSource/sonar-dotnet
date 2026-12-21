@@ -103,7 +103,7 @@ namespace SonarAnalyzer.Core.Rules
 
             var typeOfOrGetTypeExpression = Language.Syntax.NodeExpression(argumentSyntax);
             var exportedTypeSyntax = GetTypeOfOrGetTypeExpression(typeOfOrGetTypeExpression);
-            return exportedTypeSyntax == null
+            return exportedTypeSyntax is null
                        ? null
                        : semanticModel.GetSymbolInfo(exportedTypeSyntax).Symbol as INamedTypeSymbol;
         }

@@ -52,8 +52,8 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var fieldDeclaration = (FieldDeclarationSyntax)c.Node;
                     var firstVariableWithInitialization = fieldDeclaration.Declaration.Variables
-                        .FirstOrDefault(v => v.Initializer != null);
-                    if (firstVariableWithInitialization == null)
+                        .FirstOrDefault(v => v.Initializer is not null);
+                    if (firstVariableWithInitialization is null)
                     {
                         return;
                     }

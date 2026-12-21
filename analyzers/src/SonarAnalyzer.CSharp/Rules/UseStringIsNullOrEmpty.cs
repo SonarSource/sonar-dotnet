@@ -71,7 +71,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             var expressionType = semanticModel.GetTypeInfo(identifierNameExpression).Type;
 
-            return expressionType != null && expressionType.Is(KnownType.System_String);
+            return expressionType is not null && expressionType.Is(KnownType.System_String);
         }
 
         private static bool IsConstantEmptyString(ExpressionSyntax expression, SemanticModel semanticModel) =>

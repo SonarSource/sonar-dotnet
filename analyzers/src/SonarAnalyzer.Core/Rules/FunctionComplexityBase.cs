@@ -37,7 +37,7 @@ namespace SonarAnalyzer.Core.Rules
         {
             var syntax = (TSyntax)context.Node;
             var nodeToAnalyze = nodeSelector(syntax);
-            if (nodeToAnalyze == null)
+            if (nodeToAnalyze is null)
             {
                 return;
             }

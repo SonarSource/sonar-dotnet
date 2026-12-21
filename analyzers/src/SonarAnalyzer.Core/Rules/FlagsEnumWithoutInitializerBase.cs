@@ -46,14 +46,14 @@ namespace SonarAnalyzer.Core.Rules
         {
             var members = Language.Syntax.EnumMembers(declaration).Cast<TEnumMemberDeclarationSyntax>().ToList();
             var firstNonInitialized = members.FirstOrDefault(x => !IsInitialized(x));
-            if (firstNonInitialized == null)
+            if (firstNonInitialized is null)
             {
                 // All members initialized
                 return true;
             }
 
             var firstInitialized = members.FirstOrDefault(x => IsInitialized(x));
-            if (firstInitialized == null)
+            if (firstInitialized is null)
             {
                 // No members initialized
                 return members.Count <= AllowedEmptyMemberCount;

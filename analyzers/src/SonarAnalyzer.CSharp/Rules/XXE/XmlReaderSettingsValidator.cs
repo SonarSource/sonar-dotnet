@@ -92,7 +92,7 @@ namespace SonarAnalyzer.CSharp.Rules.XXE
             && symbol.Equals(semanticModel.GetSymbolInfo(memberAccess.Expression).Symbol);
 
         private static IEnumerable<AssignmentExpressionSyntax> GetAssignments(SyntaxNode node) =>
-            node == null
+            node is null
                 ? Enumerable.Empty<AssignmentExpressionSyntax>()
                 : node.DescendantNodes().OfType<AssignmentExpressionSyntax>();
 
@@ -109,7 +109,7 @@ namespace SonarAnalyzer.CSharp.Rules.XXE
                 .FirstOrDefault(x => IsXmlReaderSettingsCreationWithInitializer(x, semanticModel));
 
         private static bool IsXmlReaderSettingsCreationWithInitializer(IObjectCreation objectCreation, SemanticModel semanticModel) =>
-            objectCreation.Initializer != null && objectCreation.TypeSymbol(semanticModel).Is(KnownType.System_Xml_XmlReaderSettings);
+            objectCreation.Initializer is not null && objectCreation.TypeSymbol(semanticModel).Is(KnownType.System_Xml_XmlReaderSettings);
 
         private static bool IsXmlResolverDtdProcessingUnsafe(AssignmentExpressionSyntax assignment, SemanticModel semanticModel) =>
             semanticModel.GetConstantValue(assignment.Right).Value switch

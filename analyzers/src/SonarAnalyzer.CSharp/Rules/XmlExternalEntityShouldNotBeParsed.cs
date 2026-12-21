@@ -90,7 +90,7 @@ namespace SonarAnalyzer.CSharp.Rules
             }
 
             var settings = invocation.GetArgumentSymbolsOfKnownType(KnownType.System_Xml_XmlReaderSettings, context.Model).FirstOrDefault();
-            if (settings == null)
+            if (settings is null)
             {
                 return; // safe by default
             }
@@ -175,7 +175,7 @@ namespace SonarAnalyzer.CSharp.Rules
 
             private static bool IsAllowedValueForXmlTextReader(object constantValue)
             {
-                if (constantValue == null)
+                if (constantValue is null)
                 {
                     return true;
                 }

@@ -390,7 +390,7 @@ public static class ISymbolExtensions
             symbol switch
             {
                 null => [],
-                { } when !CanBeInterfaceMember(symbol) => [],
+                not null when !CanBeInterfaceMember(symbol) => [],
                 _ => symbol.ContainingType
                     .AllInterfaces
                     .SelectMany(x => x.GetMembers())

@@ -300,11 +300,11 @@ internal class LexicalAnalyzer
 
         object BuildResult()
         {
-            var baseValue = @decimal == null
+            var baseValue = @decimal is null
                 ? (object)double.Parse(integral.ToString(), CultureInfo.InvariantCulture)
                 : decimal.Parse(integral + CultureInfo.InvariantCulture.NumberFormat.NumberDecimalSeparator + @decimal, CultureInfo.InvariantCulture);
 
-            if (exponent == null)   // Integer or Decimal
+            if (exponent is null)   // Integer or Decimal
             {
                 return baseValue;
             }

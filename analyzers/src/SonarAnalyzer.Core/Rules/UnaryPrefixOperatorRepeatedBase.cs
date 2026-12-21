@@ -48,7 +48,7 @@ namespace SonarAnalyzer.Core.Rules
                     var repeatedCount = 0U;
                     var currentUnary = topLevelUnary;
                     var lastUnary = currentUnary;
-                    while (currentUnary != null &&
+                    while (currentUnary is not null &&
                            SameOperators(currentUnary, topLevelUnary))
                     {
                         lastUnary = currentUnary;

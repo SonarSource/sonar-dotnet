@@ -67,7 +67,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 expression = currentUnary.Operand;
                 currentUnary = currentUnary.Operand as PrefixUnaryExpressionSyntax;
             }
-            while (currentUnary != null);
+            while (currentUnary is not null);
         }
     }
 }

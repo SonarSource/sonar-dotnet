@@ -36,7 +36,7 @@ namespace SonarAnalyzer.Core.Rules
             }
 
             var declaration = GetTypeDeclaration(attribute);
-            if (declaration == null)
+            if (declaration is null)
             {
                 return;
             }

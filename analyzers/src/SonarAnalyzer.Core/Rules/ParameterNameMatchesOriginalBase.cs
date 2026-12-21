@@ -38,14 +38,14 @@ namespace SonarAnalyzer.Core.Rules
                     var methodSyntax = (TMethodDeclarationSyntax)c.Node;
                     if (c.Model.GetDeclaredSymbol(methodSyntax) is IMethodSymbol methodSymbol && methodSymbol.Parameters.Any())
                     {
-                        if (methodSymbol.PartialImplementationPart != null)
+                        if (methodSymbol.PartialImplementationPart is not null)
                         {
                             if (methodSymbol.PartialImplementationPart.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax() is TMethodDeclarationSyntax methodImplementationSyntax)
                             {
                                 VerifyParameters(c, methodImplementationSyntax, methodSymbol.Parameters, "partial class");
                             }
                         }
-                        else if (methodSymbol.OverriddenMethod != null)
+                        else if (methodSymbol.OverriddenMethod is not null)
                         {
                             VerifyGenericParameters(c, methodSyntax, methodSymbol.Parameters, methodSymbol.OverriddenMethod.OriginalDefinition.Parameters, "base class");
                         }

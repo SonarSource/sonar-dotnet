@@ -32,7 +32,7 @@ namespace SonarAnalyzer.Core.Rules
                 {
                     var methodDeclaration = (TMethodSyntax)c.Node;
                     var methodSymbol = c.Model.GetDeclaredSymbol(methodDeclaration) as IMethodSymbol;
-                    if (methodSymbol == null ||
+                    if (methodSymbol is null ||
                         methodSymbol.ReturnsVoid)
                     {
                         return;
@@ -41,7 +41,7 @@ namespace SonarAnalyzer.Core.Rules
                     var operationContractAttribute = methodSymbol
                         .GetAttributes(KnownType.System_ServiceModel_OperationContractAttribute)
                         .FirstOrDefault();
-                    if (operationContractAttribute == null)
+                    if (operationContractAttribute is null)
                     {
                         return;
                     }

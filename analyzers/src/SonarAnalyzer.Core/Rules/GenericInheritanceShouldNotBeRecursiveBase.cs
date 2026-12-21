@@ -69,7 +69,7 @@ namespace SonarAnalyzer.Core.Rules
         }
 
         private static bool IsGenericType(INamedTypeSymbol type) =>
-            type != null && type.IsGenericType;
+            type is not null && type.IsGenericType;
 
         private static bool HasSubstitutedTypeArguments(INamedTypeSymbol type) =>
             type.TypeArguments.OfType<INamedTypeSymbol>().Any();

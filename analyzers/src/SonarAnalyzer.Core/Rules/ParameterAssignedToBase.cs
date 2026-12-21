@@ -51,7 +51,7 @@ namespace SonarAnalyzer.Core.Rules
             // parameterSymbol.DeclaringSyntaxReferences is empty for Catch syntax in VB.NET as well as for indexer syntax for C#
             // https://github.com/dotnet/roslyn/issues/6209
             var stopLocation = parameterSymbol.Locations.FirstOrDefault();
-            if (stopLocation == null)
+            if (stopLocation is null)
             {
                 return true; // If we can't find the location, it's going to be FN
             }
@@ -69,7 +69,7 @@ namespace SonarAnalyzer.Core.Rules
         private static IEnumerable<SyntaxNode> GetPreviousNodes(Location stopLocation, SyntaxNode statement)
         {
             // Method declaration or Catch variable declaration, stop here and do not include this statement
-            if (statement == null || statement.GetLocation().SourceSpan.IntersectsWith(stopLocation.SourceSpan))
+            if (statement is null || statement.GetLocation().SourceSpan.IntersectsWith(stopLocation.SourceSpan))
             {
                 return Array.Empty<SyntaxNode>();
             }

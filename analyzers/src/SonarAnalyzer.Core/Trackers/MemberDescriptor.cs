@@ -43,7 +43,7 @@ public class MemberDescriptor
 
     public static bool MatchesAny<TSymbolType>(string memberName, Lazy<TSymbolType> memberSymbol, bool checkOverriddenMethods, StringComparison nameComparison, params MemberDescriptor[] members)
         where TSymbolType : class, ISymbol =>
-        memberName != null
+        memberName is not null
         // avoid calling the semantic model if no name matches
         && members.Any(x => memberName.Equals(x.Name, nameComparison))
         && memberSymbol.Value is { } symbol
@@ -51,12 +51,12 @@ public class MemberDescriptor
         && members.Any(x => memberName.Equals(x.Name, nameComparison) && x.HasSameContainingType(symbol, checkOverriddenMethods));
 
     private static bool HasSameName(string name1, string name2, StringComparison comparison) =>
-        name1 != null && name1.Equals(name2, comparison);
+        name1 is not null && name1.Equals(name2, comparison);
 
     private bool HasSameContainingType<TSymbolType>(TSymbolType memberSymbol, bool checkOverriddenMethods)
         where TSymbolType : class, ISymbol
     {
         var containingType = memberSymbol.ContainingType?.ConstructedFrom;
-        return containingType != null && checkOverriddenMethods ? containingType.DerivesOrImplements(ContainingType) : containingType.Is(ContainingType);
+        return containingType is not null && checkOverriddenMethods ? containingType.DerivesOrImplements(ContainingType) : containingType.Is(ContainingType);
     }
 }

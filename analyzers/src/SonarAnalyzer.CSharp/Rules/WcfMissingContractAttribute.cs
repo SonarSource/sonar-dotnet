@@ -48,7 +48,7 @@ namespace SonarAnalyzer.CSharp.Rules
                     }
 
                     var declarationSyntax = GetTypeDeclaration(c, namedType);
-                    if (declarationSyntax == null)
+                    if (declarationSyntax is null)
                     {
                         return;
                     }

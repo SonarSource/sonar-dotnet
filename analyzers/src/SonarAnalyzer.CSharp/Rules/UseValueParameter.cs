@@ -33,7 +33,7 @@ namespace SonarAnalyzer.CSharp.Rules
                 {
                     var accessor = (AccessorDeclarationSyntax)c.Node;
 
-                    if ((accessor.Body == null && accessor.ExpressionBody == null)
+                    if ((accessor.Body is null && accessor.ExpressionBody is null)
                         || OnlyThrows(accessor)
                         || accessor.DescendantNodes().OfType<IdentifierNameSyntax>().Any(x => IsAccessorValue(x, c.Model)))
                     {

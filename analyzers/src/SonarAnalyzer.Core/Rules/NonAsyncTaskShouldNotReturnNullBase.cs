@@ -32,7 +32,7 @@ namespace SonarAnalyzer.Core.Rules
             var enclosingMemberSymbol = model.GetDeclaredSymbol(enclosingMember) ?? model.GetSymbolInfo(enclosingMember).Symbol;
             var enclosingMemberMethodSymbol = enclosingMemberSymbol as IMethodSymbol;
 
-            return enclosingMemberSymbol != null
+            return enclosingMemberSymbol is not null
                 && IsTaskReturnType(enclosingMemberSymbol, enclosingMemberMethodSymbol)
                 && !IsSafeTaskReturnType(enclosingMemberMethodSymbol);
         }
