@@ -61,7 +61,7 @@
     
     <sonar.analyzer.commons.version>2.39.0.15870</sonar.analyzer.commons.version>
     <sonar.plugin.api.version>14.5.0.5698</sonar.plugin.api.version>
-    <sonar.scanner.version>13.26.0.7246</sonar.scanner.version>
+    <sonar.scanner.version>13.27.0.7386</sonar.scanner.version>
     <jdk.min.version>21</jdk.min.version>
     <maven.compiler.release>${jdk.min.version}</maven.compiler.release>
 
