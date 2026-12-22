@@ -1065,7 +1065,8 @@ public class CSharpExecutableLinesMetricTest
                     set { value.ToString(); } // +1
                 }
             }
-            """, 10);
+            """,
+            10);
 
     [TestMethod]
     public void GetLineNumbers_PartialProperties_Excluded() =>
@@ -1110,15 +1111,16 @@ public class CSharpExecutableLinesMetricTest
     [TestMethod]
     public void GetLineNumbers_Razor_NoExecutableLines() =>
         AssertLineNumbersOfExecutableLinesRazor("""
-<p>Hello world!</p>
-@* Noncompliant *@
-@code
-{
-private void SomeMethod()
-{
-}
-}
-""", RazorFile);
+            <p>Hello world!</p>
+            @* Noncompliant *@
+            @code
+            {
+            private void SomeMethod()
+            {
+            }
+            }
+            """,
+            RazorFile);
 
     [TestMethod]
     // This is incorrect, see https://sonarsource.atlassian.net/browse/NET-2052
@@ -1201,58 +1203,69 @@ private void SomeMethod()
     [TestMethod]
     public void GetLineNumbers_Razor_AssignmentAndDeclarationInTheSameDeconstruction() =>
         AssertLineNumbersOfExecutableLinesRazor("""
-@code {
-void Foo()
-{
-    int? i = null;
-    (i, int j) = (42, 42);      // +1
-}
-}
-""", RazorFile, 5);
+            @code {
+            void Foo()
+            {
+                int? i = null;
+                (i, int j) = (42, 42);      // +1
+            }
+            }
+            """,
+            RazorFile,
+            5);
 
     [TestMethod]
     public void GetLineNumbers_Razor_MultiLineInvocation() =>
         AssertLineNumbersOfExecutableLinesRazor("""
-@code {
-public static bool Foo(int a, int b)
-{
-    return Foo(1,               // +1
-                Bar());         // +1
-}
+            @code {
+            public static bool Foo(int a, int b)
+            {
+                return Foo(1,               // +1
+                            Bar());         // +1
+            }
 
-public static int Bar() => 42;
-}
-""", RazorFile, 4, 5);
+            public static int Bar() => 42;
+            }
+            """,
+            RazorFile,
+            4,
+            5);
 
     [TestMethod]
     public void GetLineNumbers_Razor_NullCoalescingAssignment() =>
         AssertLineNumbersOfExecutableLinesRazor("""
-@code {
-void Foo()
-{
-    List<int> numbers = null;
-    numbers ??= new List<int>(); // +1
-}
-}
-""", RazorFile, 5);
+            @code {
+            void Foo()
+            {
+                List<int> numbers = null;
+                numbers ??= new List<int>(); // +1
+            }
+            }
+            """,
+            RazorFile,
+            5);
 
     [TestMethod]
     public void GetLineNumbers_Razor_MultiLinePatternMatching() =>
         AssertLineNumbersOfExecutableLinesRazor("""
-@code {
-bool IsLetter(char c)
-{
-    if (c is >= 'a'                     // +1
-            and <= 'z'
-                    or >= 'A'
-                        and <= 'Z')
-    {
-        return true;                    // +1
-    }
-    return false;                       // +1
-}
-}
-""", RazorFile, 4, 9, 11);
+            @code {
+            bool IsLetter(char c)
+            {
+                if (c is >= 'a'                     // +1
+                        and <= 'z'
+                                or >= 'A'
+                                    and <= 'Z')
+                {
+                    return true;                    // +1
+                }
+                return false;                       // +1
+            }
+            }
+            """,
+            RazorFile,
+            4,
+            9,
+            11);
 
     [TestMethod]
     public void GetLineNumbers_Razor_NullCoalescingOperator() =>
@@ -1264,20 +1277,26 @@ double SumNumbers(List<double[]> setsOfNumbers, int indexOfSetToSum)
             ?? double.NaN; // +1
 }
 }
-""", RazorFile, 4, 5);
+""",
+            RazorFile,
+            4,
+            5);
 
     [TestMethod]
     public void GetLineNumbers_Razor_LocalFunctions() =>
         AssertLineNumbersOfExecutableLinesRazor("""
-@code {
-void Foo()
-{
-    var x = LocalMethod();          // +1
-    LocalMethod();                  // +1
-    int LocalMethod() => 42;
-}
-}
-""", RazorFile, 4, 5);
+            @code {
+            void Foo()
+            {
+                var x = LocalMethod();          // +1
+                LocalMethod();                  // +1
+                int LocalMethod() => 42;
+            }
+            }
+            """,
+            RazorFile,
+            4,
+            5);
 
 #endif
 

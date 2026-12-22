@@ -1430,7 +1430,8 @@ public class SyntaxNodeExtensionsTest
             using System;
 
             $$Console.WriteLine("")$$;
-            """, outputKind: OutputKind.ConsoleApplication).Node;
+            """,
+            outputKind: OutputKind.ConsoleApplication).Node;
         var actual = SyntaxNodeExtensionsCSharp.EnclosingScope(node)?.Kind() ?? SyntaxKind.None;
         actual.Should().Be(SyntaxKind.CompilationUnit);
     }

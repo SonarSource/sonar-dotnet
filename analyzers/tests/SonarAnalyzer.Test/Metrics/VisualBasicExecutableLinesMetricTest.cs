@@ -570,7 +570,8 @@ public class VisualBasicExecutableLinesMetricTest
                     Console.WriteLine("Exclude me") ' +1, FP
                 End Sub
             End Module
-            """, 6); // There should be no executable lines in the module
+            """,
+            6); // There should be no executable lines in the module
 
     [TestMethod]
     public void ExcludedFromCodeCoverage_Methods() =>
@@ -587,7 +588,9 @@ public class VisualBasicExecutableLinesMetricTest
                     Console.WriteLine("Not covered") ' +1
                 End Sub
             End Module
-            """, 6, 9);
+            """,
+            6,
+            9);
 
     private static void AssertLinesOfCode(string code, params int[] expectedExecutableLines)
     {

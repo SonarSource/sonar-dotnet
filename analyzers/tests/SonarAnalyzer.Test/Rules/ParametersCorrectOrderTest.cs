@@ -84,7 +84,8 @@ public class ParametersCorrectOrderTest
                     Library.Method(b, a);
                 }
             }
-            """, library.ToMetadataReference()).Model.Compilation;
+            """,
+            library.ToMetadataReference()).Model.Compilation;
 #pragma warning restore T0047
 #pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
         var diagnostics = await usage.WithAnalyzers([new CS.ParametersCorrectOrder()], options: null, cancellationToken: TestContext.CancellationToken).GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken);

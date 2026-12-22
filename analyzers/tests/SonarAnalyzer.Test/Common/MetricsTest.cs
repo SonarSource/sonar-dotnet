@@ -328,7 +328,8 @@ public class MetricsTest
         {
             public partial int MyProperty { get => 1; set { } }
         }
-        """, 2)]
+        """,
+        2)]
     [DataRow("""
         partial class Sample
         {
@@ -338,7 +339,8 @@ public class MetricsTest
         {
             public partial int this[int index] { get => 1; set { } }
         }
-        """, 2)]
+        """,
+        2)]
     public void Functions_CSharp(string function, int expected) =>
         Functions(AnalyzerLanguage.CSharp, function).Should().Be(expected);
 

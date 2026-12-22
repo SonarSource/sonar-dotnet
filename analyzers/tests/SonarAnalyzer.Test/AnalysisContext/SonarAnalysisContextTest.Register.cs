@@ -297,14 +297,16 @@ public partial class SonarAnalysisContextTest
         var startContext = new DummyCompilationStartAnalysisContext(context);
         var sut = new SonarCompilationStartAnalysisContext(new(context, DummyMainDescriptor), startContext);
         var invocationCount = 0;
-        sut.RegisterSymbolStartAction(x =>
-        {
-            x.Cancel.Should().Be(startContext.CancellationToken);
-            x.Compilation.Should().Be(startContext.Compilation);
-            x.Options.Should().Be(startContext.Options);
-            x.Symbol.Should().NotBeNull();
-            invocationCount++;
-        }, SymbolKind.NamedType);
+        sut.RegisterSymbolStartAction(
+            x =>
+            {
+                x.Cancel.Should().Be(startContext.CancellationToken);
+                x.Compilation.Should().Be(startContext.Compilation);
+                x.Options.Should().Be(startContext.Options);
+                x.Symbol.Should().NotBeNull();
+                invocationCount++;
+            },
+            SymbolKind.NamedType);
         startContext.RaisedDiagnostic.Should().BeNull();
         invocationCount.Should().Be(1);
     }
@@ -408,10 +410,9 @@ public partial class SonarAnalysisContextTest
         var symbolStartExecuted = 0;
         var analyzer = new TestAnalyzerCS(AnalysisScaffolding.CreateDescriptor("TEST", scope), analysisContext =>
             analysisContext.RegisterCompilationStartAction(compilationStartContext =>
-                compilationStartContext.RegisterSymbolStartAction(symbolStartContext =>
-                {
-                    symbolStartExecuted++;
-                }, SymbolKind.NamedType)));
+                compilationStartContext.RegisterSymbolStartAction(
+                    symbolStartContext => symbolStartExecuted++,
+                    SymbolKind.NamedType)));
         var compilation = snippet.Compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer));
         var diagnostics = await compilation.GetAllDiagnosticsAsync(TestContext.CancellationToken);
         diagnostics.Should().BeEmpty();
@@ -445,15 +446,13 @@ public partial class SonarAnalysisContextTest
                         codeBlockContext.ReportIssue(diagnosticDescriptor, location, "CodeBlock"));
                     symbolStartContext.RegisterCodeBlockStartAction<SyntaxKind>(codeBlockStartContext =>
                     {
-                        codeBlockStartContext.RegisterNodeAction(nodeContext =>
-                            nodeContext.ReportIssue(diagnosticDescriptor, location, "CodeBlockStart_Node"), SyntaxKind.InvocationExpression);
+                        codeBlockStartContext.RegisterNodeAction(nodeContext => nodeContext.ReportIssue(diagnosticDescriptor, location, "CodeBlockStart_Node"), SyntaxKind.InvocationExpression);
                         codeBlockStartContext.RegisterCodeBlockEndAction(codeBlockEndContext =>
                             codeBlockEndContext.ReportIssue(diagnosticDescriptor, location, "CodeBlockStart_End"));
                     });
                     symbolStartContext.RegisterSymbolEndAction(symbolEndContext =>
                         symbolEndContext.ReportIssue(CSharpGeneratedCodeRecognizer.Instance, diagnosticDescriptor, location, "SymbolEnd"));
-                    symbolStartContext.RegisterSyntaxNodeAction(nodeContext =>
-                        nodeContext.ReportIssue(diagnosticDescriptor, location, "Node"), SyntaxKind.InvocationExpression);
+                    symbolStartContext.RegisterSyntaxNodeAction(nodeContext => nodeContext.ReportIssue(diagnosticDescriptor, location, "Node"), SyntaxKind.InvocationExpression);
                 },
             SymbolKind.NamedType)));
         var compilation = snippet.Compilation.WithAnalyzers([analyzer]);

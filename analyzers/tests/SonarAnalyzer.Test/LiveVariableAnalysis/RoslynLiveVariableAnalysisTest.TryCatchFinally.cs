@@ -827,7 +827,8 @@ public partial class RoslynLiveVariableAnalysisTest
             """;
         var context = CreateContextCS(code);
         context.ValidateEntry(LiveIn("intParameter"), LiveOut("intParameter"));
-        context.Validate("Method(usedInTry);",
+        context.Validate(
+            "Method(usedInTry);",
             LiveIn("usedInTry", "usedAfter", "usedInCatchA", "usedInCatchB", "intParameter"),
             LiveOut("usedAfter", "usedInCatchA", "usedInCatchB", "intParameter"));
         // ex doesn't live in here, because the blocks starts with SimpleAssignmentOperation: (Exception ex)
