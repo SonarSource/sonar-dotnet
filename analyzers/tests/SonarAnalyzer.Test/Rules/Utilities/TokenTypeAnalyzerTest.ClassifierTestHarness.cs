@@ -61,17 +61,19 @@ public partial class TokenTypeAnalyzerTest
             }
             else
             {
-                classification.Should().Be(new TokenTypeInfo.Types.TokenInfo
-                {
-                    TokenType = expected.TokenType,
-                    TextRange = new TextRange
+                classification.Should().Be(
+                    new TokenTypeInfo.Types.TokenInfo
                     {
-                        StartLine = expectedLineSpan.StartLinePosition.Line + 1,
-                        StartOffset = expectedLineSpan.StartLinePosition.Character,
-                        EndLine = expectedLineSpan.EndLinePosition.Line + 1,
-                        EndOffset = expectedLineSpan.EndLinePosition.Character,
+                        TokenType = expected.TokenType,
+                        TextRange = new TextRange
+                        {
+                            StartLine = expectedLineSpan.StartLinePosition.Line + 1,
+                            StartOffset = expectedLineSpan.StartLinePosition.Character,
+                            EndLine = expectedLineSpan.EndLinePosition.Line + 1,
+                            EndOffset = expectedLineSpan.EndLinePosition.Character,
+                        },
                     },
-                }, because);
+                    because);
             }
         }
 

@@ -61,7 +61,8 @@ public partial class TokenTypeAnalyzerTest
                     string s = {{stringExpression}};
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_QueryComprehensions() =>
@@ -77,7 +78,8 @@ public partial class TokenTypeAnalyzerTest
                         select m;
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_VariableDeclarator() =>
@@ -89,7 +91,8 @@ public partial class TokenTypeAnalyzerTest
                     int [u:k], [u:l];
                 }
             }
-            """, false);
+            """,
+            false);
 
     [TestMethod]
     public void IdentifierToken_LabeledStatement() =>
@@ -102,7 +105,8 @@ public partial class TokenTypeAnalyzerTest
                     ;
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_Catch() =>
@@ -114,7 +118,8 @@ public partial class TokenTypeAnalyzerTest
                     catch(System.Exception [u:ex]) { }
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_ForEach() =>
@@ -127,7 +132,8 @@ public partial class TokenTypeAnalyzerTest
                     }
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_MethodParameterConstructorDestructorLocalFunctionPropertyEvent() =>
@@ -143,7 +149,8 @@ public partial class TokenTypeAnalyzerTest
                     void [u:LocalFunction]() { }
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_BaseTypeDelegateEnumMember() =>
@@ -154,7 +161,8 @@ public partial class TokenTypeAnalyzerTest
             public record struct [t:TestRecordStruct] { }
             public delegate void [t:TestDelegate]();
             public enum [t:TestEnum] { [u:EnumMember] }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_TupleDesignation() =>
@@ -167,7 +175,8 @@ public partial class TokenTypeAnalyzerTest
                     (int [u:i], int [u:j]) [u:t];
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_FunctionPointerUnmanagedCallingConvention() =>
@@ -176,7 +185,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 void M(delegate* unmanaged[[u:Cdecl]]<int, int> m) { }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 
     [TestMethod]
     public void IdentifierToken_ExternAlias() =>
@@ -184,7 +194,9 @@ public partial class TokenTypeAnalyzerTest
             extern alias [u:ThisIsAnAlias];
             public class Test {
             }
-            """, allowSemanticModel: false, ignoreCompilationErrors: true);
+            """,
+            allowSemanticModel: false,
+            ignoreCompilationErrors: true);
 
     [TestMethod]
     public void IdentifierToken_AccessorDeclaration() =>
@@ -192,7 +204,9 @@ public partial class TokenTypeAnalyzerTest
             public class Test {
                 public string Property { [u:unknown]; }
             }
-            """, allowSemanticModel: false, ignoreCompilationErrors: true);
+            """,
+            allowSemanticModel: false,
+            ignoreCompilationErrors: true);
 
     [TestMethod]
     [DataRow("assembly")]
@@ -210,7 +224,9 @@ public partial class TokenTypeAnalyzerTest
             [[k:{{specifier}}]:System.Obsolete]
             public class Test {
             }
-            """, allowSemanticModel: false, ignoreCompilationErrors: true);
+            """,
+            allowSemanticModel: false,
+            ignoreCompilationErrors: true);
 
     [TestMethod]
     public void IdentifierToken_AttributeTargetSpecifier_UnknownSpecifier() =>
@@ -218,7 +234,9 @@ public partial class TokenTypeAnalyzerTest
             [[k:unknown]:System.Obsolete]
             public class Test {
             }
-            """, allowSemanticModel: false, ignoreCompilationErrors: true);
+            """,
+            allowSemanticModel: false,
+            ignoreCompilationErrors: true);
 
     [TestMethod]
     [DataRow("using [u:System];", false)]
@@ -244,7 +262,8 @@ public partial class TokenTypeAnalyzerTest
             {{usings}}
 
             class InGlobalNamespace { }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("namespace [u:A] { }", false)]
@@ -272,7 +291,8 @@ public partial class TokenTypeAnalyzerTest
             using System.Collections.Generic;
             class Outer { public class Inner { } }
             {{syntax}}
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("class [t:BaseTypeList]: System.[t:Exception] { }", false)]
@@ -280,18 +300,20 @@ public partial class TokenTypeAnalyzerTest
     [DataRow("class BaseTypeList: Outer.[t:Inner] { }", false)]
     [DataRow("class BaseTypeList: [t:Outer].Inner { }", true)]
     [DataRow("""
-             class BaseTypeList: [t:IFormattable], [t:IFormatProvider]
-             {
-                public object? GetFormat(Type? formatType) => default;
-                public string ToString(string? format, IFormatProvider? formatProvider) => default;
-             }
-             """, false)]
+        class BaseTypeList: [t:IFormattable], [t:IFormatProvider]
+        {
+           public object? GetFormat(Type? formatType) => default;
+           public string ToString(string? format, IFormatProvider? formatProvider) => default;
+        }
+        """,
+        false)]
     public void IdentifierToken_BaseTypeList(string syntax, bool allowSemanticModel = true) =>
         ClassifierTestHarness.AssertTokenTypes($$"""
             using System;
             class Outer { public class Inner { } }
             {{syntax}}
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("class", false)]
@@ -307,7 +329,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 public string ToString(string? format, System.IFormatProvider? formatProvider) => null;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("_ = typeof(System.[t:Exception]);", false)]
@@ -327,7 +350,8 @@ public partial class TokenTypeAnalyzerTest
                 void TypeOf() { {{syntax}} }
                 public class Inner { }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Exception]", false)]
@@ -348,7 +372,8 @@ public partial class TokenTypeAnalyzerTest
                 {
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("_ = nameof([t:Exception]);", true)]
@@ -369,7 +394,8 @@ public partial class TokenTypeAnalyzerTest
                 void NameOf() { {{syntax}} }
                 public class Inner { }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("_ = [k:value];", true)]
@@ -399,7 +425,8 @@ public partial class TokenTypeAnalyzerTest
                     }
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("_ = [k:value];", true)]
@@ -421,7 +448,8 @@ public partial class TokenTypeAnalyzerTest
                     }
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("_ = [k:value];", true)]
@@ -446,7 +474,8 @@ public partial class TokenTypeAnalyzerTest
                     }
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("_ = [u:value];", true)]
@@ -467,7 +496,8 @@ public partial class TokenTypeAnalyzerTest
                 }
                 public void ValueMethod(int value) { }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[n:42] is [t:Int32].[u:MinValue]", true)]                                          // IsPattern
@@ -490,16 +520,17 @@ public partial class TokenTypeAnalyzerTest
     public void IdentifierToken_Expressions(string expression, bool allowSemanticModel = true) =>
         ClassifierTestHarness.AssertTokenTypes(
             $$"""
-              using System;
-              using System.Collections.Generic;
-              public class Test
-              {
-                  public void M(Exception ex)
-                  {
-                      var x = {{expression}};
-                  }
-              }
-              """, allowSemanticModel);
+            using System;
+            using System.Collections.Generic;
+            public class Test
+            {
+                public void M(Exception ex)
+                {
+                    var x = {{expression}};
+                }
+            }
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("([k:string], [t:Exception]) => true,", true)]
@@ -517,21 +548,22 @@ public partial class TokenTypeAnalyzerTest
     public void IdentifierToken_Tuples(string switchBranch, bool allowSemanticModel = true) =>
         ClassifierTestHarness.AssertTokenTypes(
             $$"""
-              using System;
-              using System.Collections.Generic;
-              public class Test
-              {
-                  public void M(Object o, Exception exception)
-                  {
-                      var x = (first: o, second: exception) switch
-                      {
-                          {{switchBranch}}
-                          _ => default,
-                      };
-                  }
-                  public class Inner { }
-              }
-              """, allowSemanticModel);
+            using System;
+            using System.Collections.Generic;
+            public class Test
+            {
+                public void M(Object o, Exception exception)
+                {
+                    var x = (first: o, second: exception) switch
+                    {
+                        {{switchBranch}}
+                        _ => default,
+                    };
+                }
+                public class Inner { }
+            }
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("([t:String] s1, [t:String] s2)", false)]
@@ -544,7 +576,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 public {{tupleDeclaration}} M() => default;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Exception] ex;", false)]
@@ -556,16 +589,17 @@ public partial class TokenTypeAnalyzerTest
     public void IdentifierToken_LocalDeclaration(string declaration, bool allowSemanticModel = true) =>
         ClassifierTestHarness.AssertTokenTypes(
             $$"""
-              using System;
-              using System.Collections.Generic;
-              public class Test
-              {
-                  public void M()
-                  {
-                      {{declaration}}
-                  }
-              }
-              """, allowSemanticModel);
+            using System;
+            using System.Collections.Generic;
+            public class Test
+            {
+                public void M()
+                {
+                    {{declaration}}
+                }
+            }
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("__refvalue([u:tf], Exception)", false)]
@@ -584,7 +618,8 @@ public partial class TokenTypeAnalyzerTest
                       Exception tfValue = {{refValueExpression}};
                   }
               }
-              """, allowSemanticModel);
+              """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("default([t:Exception])", false)]
@@ -592,16 +627,17 @@ public partial class TokenTypeAnalyzerTest
     public void IdentifierToken_Type_DefaultValue(string defaultValueExpression, bool allowSemanticModel = true) =>
         ClassifierTestHarness.AssertTokenTypes(
             $$"""
-              using System;
+            using System;
 
-              public class Test
-              {
-                  public void M()
-                  {
-                      var x = {{defaultValueExpression}};
-                  }
-              }
-              """, allowSemanticModel);
+            public class Test
+            {
+                public void M()
+                {
+                    var x = {{defaultValueExpression}};
+                }
+            }
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("sizeof([t:Int32])", false)]
@@ -609,16 +645,17 @@ public partial class TokenTypeAnalyzerTest
     public void IdentifierToken_Type_SizeOfValue(string sizeOfExpression, bool allowSemanticModel = true) =>
         ClassifierTestHarness.AssertTokenTypes(
             $$"""
-              using System;
+            using System;
 
-              public class Test
-              {
-                  public void M()
-                  {
-                      var x = {{sizeOfExpression}};
-                  }
-              }
-              """, allowSemanticModel);
+            public class Test
+            {
+                public void M()
+                {
+                    var x = {{sizeOfExpression}};
+                }
+            }
+            """,
+            allowSemanticModel);
 
 #if NET
 
@@ -629,16 +666,18 @@ public partial class TokenTypeAnalyzerTest
     public void IdentifierToken_Type_StackAlloc(string stackAllocExpression, bool allowSemanticModel = true, bool ignoreCompilationErrors = false) =>
         ClassifierTestHarness.AssertTokenTypes(
             $$"""
-              using System;
+            using System;
 
-              public class Test
-              {
-                  public void M()
-                  {
-                      Span<int> x = {{stackAllocExpression}};
-                  }
-              }
-              """, allowSemanticModel, ignoreCompilationErrors);
+            public class Test
+            {
+                public void M()
+                {
+                    Span<int> x = {{stackAllocExpression}};
+                }
+            }
+            """,
+            allowSemanticModel,
+            ignoreCompilationErrors);
 
     [TestMethod]
     [DataRow("[t:Int32]", false)]
@@ -659,7 +698,8 @@ public partial class TokenTypeAnalyzerTest
                     return ref item;
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
 #endif
 
@@ -667,31 +707,35 @@ public partial class TokenTypeAnalyzerTest
     [DataRow("""
         from [t:Int32] x in c
         select x
-        """, false)]
+        """,
+        false)]
     [DataRow("""
         from [u:System].Int32 x in c
         select x
-        """, true)]
+        """,
+        true)]
     [DataRow("""
         from x in c
         join [t:Int32] y in c on x equals y into g
         select g
-        """, false)]
+        """,
+        false)]
     public void IdentifierToken_Type_QueryComprehensions(string query, bool allowSemanticModel = true) =>
     ClassifierTestHarness.AssertTokenTypes(
         $$"""
-              using System;
-              using System.Linq;
+        using System;
+        using System.Linq;
 
-              public class Test
-              {
-                  public void M()
-                  {
-                      var c = new long[0];
-                      _ = {{query}};
-                  }
-              }
-              """, allowSemanticModel);
+        public class Test
+        {
+            public void M()
+            {
+                var c = new long[0];
+                _ = {{query}};
+            }
+        }
+        """,
+        allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", false)]
@@ -699,16 +743,17 @@ public partial class TokenTypeAnalyzerTest
     public void IdentifierToken_Type_ForEach(string forEachVariableType, bool allowSemanticModel = true) =>
         ClassifierTestHarness.AssertTokenTypes(
             $$"""
-              using System;
+            using System;
 
-              public class Test
-              {
-                  public void M()
-                  {
-                      foreach ({{forEachVariableType}} x in new int[0]) { }
-                  }
-              }
-              """, allowSemanticModel);
+            public class Test
+            {
+                public void M()
+                {
+                    foreach ({{forEachVariableType}} x in new int[0]) { }
+                }
+            }
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Exception]", false)]
@@ -725,7 +770,8 @@ public partial class TokenTypeAnalyzerTest
                     catch ({{catchType}} ex) { }
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", false)]
@@ -735,7 +781,8 @@ public partial class TokenTypeAnalyzerTest
             using System;
 
             delegate {{returnType}} M();
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", false)]
@@ -748,7 +795,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 public {{returnType}} M() => default;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", false)]
@@ -761,7 +809,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 public static {{returnType}} operator + (Test x) => default;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("public static explicit operator [t:Int32](Test x)", false)]
@@ -776,7 +825,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 {{conversion}} => default;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("public [t:Int32] Prop { get; set; }", false)]
@@ -792,7 +842,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 {{property}}
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("public [k:partial] [t:Int32] Prop { get; set; }", "public [k:partial] Int32 Prop { get => 1; set { } }")]
@@ -825,7 +876,8 @@ public partial class TokenTypeAnalyzerTest
                     {{returnType}} LocalFunction() => default;
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", false)]
@@ -841,7 +893,8 @@ public partial class TokenTypeAnalyzerTest
                     var _ = {{returnType}}() => default;
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[[t:Obsolete]]", false)]
@@ -854,7 +907,8 @@ public partial class TokenTypeAnalyzerTest
             public class Test
             {
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:IFormattable]", false)]
@@ -867,7 +921,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 string {{interfaceName}}.ToString(string? format, IFormatProvider? formatProvider) => default;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]?", false)]
@@ -886,7 +941,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 {{typeName}} someField;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[k:global]::[t:Test]", false)]
@@ -900,7 +956,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 {{typeName}} M() => default;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[u:aInstance]", false)]                              // Some simple identifier syntax in an ordinary expression context must be boud to a field/property/local or something else that produces a value, but it can not be a type
@@ -966,7 +1023,8 @@ public partial class TokenTypeAnalyzerTest
                     _ = {{memberAccessExpression}};
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("M([u:MethodGroup]<int>);", false)]
@@ -989,7 +1047,8 @@ public partial class TokenTypeAnalyzerTest
 
                 public static void StaticMethodGroup<TM>() { }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("_ = [u:i];")]
@@ -1133,7 +1192,8 @@ public partial class TokenTypeAnalyzerTest
                     return 0;
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [WorkItem(8388)] // https://github.com/SonarSource/sonar-dotnet/pull/8388
@@ -1153,7 +1213,8 @@ public partial class TokenTypeAnalyzerTest
                     {{statement}}
                 }
             }
-            """, allowSemanticModel: false);
+            """,
+            allowSemanticModel: false);
 #if NET
 
     [TestMethod]
@@ -1184,7 +1245,8 @@ public partial class TokenTypeAnalyzerTest
                     {{statement}}
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
 #endif
 
@@ -1205,7 +1267,8 @@ public partial class TokenTypeAnalyzerTest
                 const string sConst ="Test";
                 const bool bConst = true;
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[u:System]", true)]
@@ -1225,7 +1288,8 @@ public partial class TokenTypeAnalyzerTest
                     _ = nameof({{memberaccess}});
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("{ [u:InnerException].[u:InnerException]: {} }", true)] // TODO false, in SubpatternSyntax.ExpressionColon context. Must be properties
@@ -1242,7 +1306,8 @@ public partial class TokenTypeAnalyzerTest
                     _ = ex is {{pattern}};
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", true)]
@@ -1267,7 +1332,8 @@ public partial class TokenTypeAnalyzerTest
                     _ = o is {{pattern}};
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", true)]
@@ -1293,7 +1359,8 @@ public partial class TokenTypeAnalyzerTest
                     }
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[t:Int32]", true)]
@@ -1319,7 +1386,8 @@ public partial class TokenTypeAnalyzerTest
                     };
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[k:scoped] ref S s2 = ref s1;", false)]
@@ -1341,7 +1409,8 @@ public partial class TokenTypeAnalyzerTest
                     {{localDeclaration}}
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[k:scoped] ref S s", false)]
@@ -1362,7 +1431,8 @@ public partial class TokenTypeAnalyzerTest
                 {
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("var d = [u:dateTimePointer]->Date;", false)]
@@ -1392,7 +1462,8 @@ public partial class TokenTypeAnalyzerTest
                     {{statement}}
                 }
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     [DataRow("[k:int] @int;", false)]
@@ -1408,7 +1479,8 @@ public partial class TokenTypeAnalyzerTest
             {
                 {{fieldDeclaration}}
             }
-            """, allowSemanticModel);
+            """,
+            allowSemanticModel);
 
     [TestMethod]
     public void CSharp12Syntax_Classification() =>
