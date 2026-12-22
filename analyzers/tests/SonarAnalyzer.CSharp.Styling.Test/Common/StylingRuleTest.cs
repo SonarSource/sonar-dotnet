@@ -48,8 +48,11 @@ public class StylingRuleTest
             var analyzer = (DiagnosticAnalyzer)Activator.CreateInstance(type);
             foreach (var descriptor in analyzer.SupportedDiagnostics)
             {
-                ids.TryAdd(descriptor.Id, type).Should().BeTrue("Each rule ID should be registered by a single analyzer but {0} is used by at least the two analyzers {1} and {2}.",
-                    descriptor.Id, type, ids[descriptor.Id]);
+                ids.TryAdd(descriptor.Id, type).Should().BeTrue(
+                    "Each rule ID should be registered by a single analyzer but {0} is used by at least the two analyzers {1} and {2}.",
+                    descriptor.Id,
+                    type,
+                    ids[descriptor.Id]);
             }
         }
     }

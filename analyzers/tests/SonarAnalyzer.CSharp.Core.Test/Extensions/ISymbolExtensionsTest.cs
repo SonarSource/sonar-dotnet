@@ -36,7 +36,8 @@ public class ISymbolExtensionsTest
         {
             @SymbolMember() : base(1) { }
         }
-        """, false)]
+        """,
+        false)]
     [DataRow("struct SymbolMember();", true)]
     [DataRow("struct SymbolMember() { }", true)]
     [DataRow("struct SymbolMember(int a) { }", true)]

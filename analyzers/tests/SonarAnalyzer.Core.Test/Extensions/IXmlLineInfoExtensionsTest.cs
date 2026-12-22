@@ -43,7 +43,8 @@ public class IXmlLineInfoExtensionsTest
                 xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
                 <wsse:Password>xxx</wsse:Password>
             </wsse:Security>
-            """, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+            """,
+            LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         var passwordTag = doc.DescendantNodes().OfType<XElement>().First(x => x.Name.LocalName == "Password");
         var location = passwordTag.CreateLocation("Test", passwordTag.Name, passwordTag);
         location.Should().Be(Location.Create("Test", new TextSpan(3, 13), new LinePositionSpan(new LinePosition(3, 5), new LinePosition(3, 18))));
@@ -58,7 +59,8 @@ public class IXmlLineInfoExtensionsTest
                 xmlns="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd">
                 <Password>xxx</Password>
             </Security>
-            """, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+            """,
+            LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         var passwordTag = doc.DescendantNodes().OfType<XElement>().First(x => x.Name.LocalName == "Password");
         var location = passwordTag.CreateLocation("Test", passwordTag.Name, passwordTag);
         location.Should().Be(Location.Create("Test", new TextSpan(3, 8), new LinePositionSpan(new LinePosition(3, 5), new LinePosition(3, 13))));
@@ -73,7 +75,8 @@ public class IXmlLineInfoExtensionsTest
                 xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd"
                 wsse:Password="xxx">
             </wsse:Security>
-            """, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+            """,
+            LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         var securityTag = doc.DescendantNodes().OfType<XElement>().First(x => x.Name.LocalName == "Security");
         var passwordAttribute = securityTag.Attributes().First(x => x.Name.LocalName == "Password");
         var location = passwordAttribute.CreateLocation("Test", passwordAttribute.Name, passwordAttribute.Parent);
@@ -93,7 +96,8 @@ public class IXmlLineInfoExtensionsTest
                     </c0005:T0005>
                 </Child>
             </Root>
-            """, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+            """,
+            LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         var t2 = doc.DescendantNodes().OfType<XElement>().First(x => x.Name.LocalName == "T2");
         var t0005 = doc.DescendantNodes().OfType<XElement>().First(x => x.Name.LocalName == "T0005");
         var t2Location = t2.CreateLocation("Test", t2.Name, t2);
@@ -115,7 +119,8 @@ public class IXmlLineInfoExtensionsTest
                     </defined:Nested>
                 </Child>
             </Root>
-            """, LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
+            """,
+            LoadOptions.PreserveWhitespace | LoadOptions.SetLineInfo);
         var nestedTag = doc.DescendantNodes().OfType<XElement>().First(x => x.Name.LocalName == "Nested");
         var nestedLocation = nestedTag.CreateLocation("Test", nestedTag.Name, nestedTag);
         nestedLocation.Should().Be(Location.Create("Test", new TextSpan(3, 14), new LinePositionSpan(new LinePosition(3, 9), new LinePosition(3, 23))));

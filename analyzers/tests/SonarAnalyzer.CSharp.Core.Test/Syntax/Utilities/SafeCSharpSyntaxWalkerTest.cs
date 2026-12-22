@@ -35,9 +35,10 @@ public class SafeCSharpSyntaxWalkerTest
     {
         var method = SyntaxFactory.MethodDeclaration(SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.VoidKeyword)), "Method");
 
-        var condition = SyntaxFactory.BinaryExpression(SyntaxKind.NotEqualsExpression,
-                                                       SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal("a")),
-                                                       SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal("b")));
+        var condition = SyntaxFactory.BinaryExpression(
+            SyntaxKind.NotEqualsExpression,
+            SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal("a")),
+            SyntaxFactory.LiteralExpression(SyntaxKind.StringLiteralExpression, SyntaxFactory.Literal("b")));
 
         var ifStatement = SyntaxFactory.IfStatement(condition, SyntaxFactory.Block());
 
