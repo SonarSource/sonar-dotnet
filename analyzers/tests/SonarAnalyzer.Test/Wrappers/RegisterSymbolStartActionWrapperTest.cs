@@ -174,7 +174,9 @@ public class RegisterSymbolStartActionWrapperTest
                     Call ToString()
                 End Sub
             End Class
-            """, ignoreErrors: false, AnalyzerLanguage.VisualBasic);
+            """,
+            ignoreErrors: false,
+            AnalyzerLanguage.VisualBasic);
         var visited = new List<string>();
 #pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
         var compilation = snippet.Compilation.WithAnalyzers(
@@ -371,7 +373,9 @@ public class RegisterSymbolStartActionWrapperTest
                     Call ToString()
                 End Sub
             End Class
-            """, ignoreErrors: false, AnalyzerLanguage.VisualBasic);
+            """,
+            ignoreErrors: false,
+            AnalyzerLanguage.VisualBasic);
         var visited = new List<string>();
 #pragma warning disable CS0618 // The CancellationToken overload is obsolete, but TestContext.CancellationToken must be passed (MSTEST0049)
         var compilation = snippet.Compilation.WithAnalyzers(

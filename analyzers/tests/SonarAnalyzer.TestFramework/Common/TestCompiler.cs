@@ -94,7 +94,8 @@ public static class TestCompiler
         TokenBetweenMarkers(snippet, AnalyzerLanguage.VisualBasic, getInnermostNodeForTie, outputKind);
 
     public static ControlFlowGraph CompileCfgBodyCS(string body = null, string additionalParameters = null) =>
-        CompileCfg($$"""
+        CompileCfg(
+            $$"""
             public class Sample
             {
                 public void Main({{additionalParameters}})
@@ -102,16 +103,19 @@ public static class TestCompiler
                     {{body}}
                 }
             }
-            """, AnalyzerLanguage.CSharp);
+            """,
+            AnalyzerLanguage.CSharp);
 
     public static ControlFlowGraph CompileCfgBodyVB(string body = null) =>
-        CompileCfg($"""
+        CompileCfg(
+            $"""
             Public Class Sample
                 Public Sub Main()
                     {body}
                 End Sub
             End Class
-            """, AnalyzerLanguage.VisualBasic);
+            """,
+            AnalyzerLanguage.VisualBasic);
 
     public static ControlFlowGraph CompileCfgCS(string snippet, bool ignoreErrors = false) =>
         CompileCfg(snippet, AnalyzerLanguage.CSharp, ignoreErrors);

@@ -195,8 +195,7 @@ public class MethodDescriptorTest
                 End Class
             End Namespace
             """;
-        var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic,
-            MetadataReferenceFacade.SystemXml);
+        var snippet = new SnippetCompiler(code, false, AnalyzerLanguage.VisualBasic, MetadataReferenceFacade.SystemXml);
         CheckExactMatch_DoesNotMatchOverrides(snippet);
     }
 
@@ -425,9 +424,7 @@ public class MethodDescriptorTest
 
         // 2. Should not match call to xxx.WriteLine
         var callClass1WriteLine = CreateContextForMethod("Class1.WriteLine", snippet);
-        CheckExactMethod(false, callClass1WriteLine, new MemberDescriptor(KnownType.System_Console, "Foo"),
-            targetMethodSignature,
-            new MemberDescriptor(KnownType.System_Data_DataSet, ".ctor"));
+        CheckExactMethod(false, callClass1WriteLine, new MemberDescriptor(KnownType.System_Console, "Foo"), targetMethodSignature, new MemberDescriptor(KnownType.System_Data_DataSet, ".ctor"));
 
         // 3. Should match if Console.WriteLine is in the list of candidates
         CheckExactMethod(false, callClass1WriteLine, targetMethodSignature);
@@ -485,8 +482,7 @@ public class MethodDescriptorTest
 
     private static void CheckMatchesAny(bool checkDerived, bool expectedOutcome, InvocationContext invocationContext, params MemberDescriptor[] targetMethodSignatures)
     {
-        var result = MemberDescriptor.MatchesAny(invocationContext.MethodName,
-            invocationContext.MethodSymbol, checkDerived, StringComparison.Ordinal, targetMethodSignatures);
+        var result = MemberDescriptor.MatchesAny(invocationContext.MethodName, invocationContext.MethodSymbol, checkDerived, StringComparison.Ordinal, targetMethodSignatures);
 
         result.Should().Be(expectedOutcome);
     }

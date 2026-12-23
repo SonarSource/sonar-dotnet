@@ -307,11 +307,13 @@ public class ArgumentTrackerTest
     [DataRow("""
         Dim i As I = New Explicit()
         i.M($$1)
-        """, true)]
+        """,
+        true)]
     [DataRow("""
         Dim i As I = New ExplicitDifferentParameterName()
         i.M($$1)
-        """, true)]
+        """,
+        true)]
     public void Method_Inheritance_Interface_VB(string invocation, bool expected)
     {
         var snippet = $$"""
@@ -607,8 +609,7 @@ public class ArgumentTrackerTest
     [DataRow("""ProcessStartInfo(arguments:= $$"arguments", fileName:= "fileName")""", "arguments", 1, true)]
     [DataRow("""ProcessStartInfo(arguments:= $$"arguments", fileName:= "fileName")""", "fileName", 0, false)]
     [DataRow("""ProcessStartInfo(arguments:= "arguments", $$fileName:= "fileName")""", "fileName", 0, true)]
-    [DataRow("""ProcessStartInfo(arguments:= "arguments", $$fileName:= "fileName")""", "arguments" +
-        "", 1, false)]
+    [DataRow("""ProcessStartInfo(arguments:= "arguments", $$fileName:= "fileName")""", "arguments", 1, false)]
     public void Constructor_SimpleArgument_VB(string constructor, string parameterName, int descriptorPosition, bool expected)
     {
         var snippet = $$"""
@@ -813,12 +814,13 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(snippet);
 
-        var descriptor = ArgumentDescriptor.ConstructorInvocation(invokedMethodSymbol: x => x is { MethodKind: MethodKind.Constructor, ContainingSymbol.Name: "C" },
-                                                                  invokedMemberNameConstraint: (c, n) => c.Equals("C", n) || c.Equals("CAlias"),
-                                                                  invokedMemberNodeConstraint: (_, _, _) => true,
-                                                                  parameterConstraint: x => x.Name is "i" or "j",
-                                                                  argumentListConstraint: (n, i) => i is null or 0 or 1 && n.Count > 1,
-                                                                  refKind: null);
+        var descriptor = ArgumentDescriptor.ConstructorInvocation(
+            invokedMethodSymbol: x => x is { MethodKind: MethodKind.Constructor, ContainingSymbol.Name: "C" },
+            invokedMemberNameConstraint: (c, n) => c.Equals("C", n) || c.Equals("CAlias"),
+            invokedMemberNodeConstraint: (_, _, _) => true,
+            parameterConstraint: x => x.Name is "i" or "j",
+            argumentListConstraint: (n, i) => i is null or 0 or 1 && n.Count > 1,
+            refKind: null);
         var result = MatchArgumentCS(context, descriptor);
         result.Should().Be(expected);
     }
@@ -835,12 +837,13 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(snippet);
 
-        var descriptor = ArgumentDescriptor.ConstructorInvocation(invokedMethodSymbol: x => x is { MethodKind: MethodKind.Constructor, ContainingSymbol.Name: "Base" },
-                                                                  invokedMemberNameConstraint: (c, n) => c.Equals("Base", n),
-                                                                  invokedMemberNodeConstraint: (_, _, _) => true,
-                                                                  parameterConstraint: x => x.Name is "i",
-                                                                  argumentListConstraint: (_, _) => true,
-                                                                  refKind: null);
+        var descriptor = ArgumentDescriptor.ConstructorInvocation(
+            invokedMethodSymbol: x => x is { MethodKind: MethodKind.Constructor, ContainingSymbol.Name: "Base" },
+            invokedMemberNameConstraint: (c, n) => c.Equals("Base", n),
+            invokedMemberNodeConstraint: (_, _, _) => true,
+            parameterConstraint: x => x.Name is "i",
+            argumentListConstraint: (_, _) => true,
+            refKind: null);
         var result = MatchArgumentCS(context, descriptor);
         result.Should().BeTrue();
     }
@@ -860,12 +863,13 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(snippet);
 
-        var descriptor = ArgumentDescriptor.ConstructorInvocation(invokedMethodSymbol: x => x is { MethodKind: MethodKind.Constructor, ContainingSymbol.Name: "Base" },
-                                                                  invokedMemberNameConstraint: (c, n) => c.Equals("Base", n),
-                                                                  invokedMemberNodeConstraint: (_, _, _) => true,
-                                                                  parameterConstraint: x => x.Name is "i",
-                                                                  argumentListConstraint: (_, _) => true,
-                                                                  refKind: null);
+        var descriptor = ArgumentDescriptor.ConstructorInvocation(
+            invokedMethodSymbol: x => x is { MethodKind: MethodKind.Constructor, ContainingSymbol.Name: "Base" },
+            invokedMemberNameConstraint: (c, n) => c.Equals("Base", n),
+            invokedMemberNodeConstraint: (_, _, _) => true,
+            parameterConstraint: x => x.Name is "i",
+            argumentListConstraint: (_, _) => true,
+            refKind: null);
         var result = MatchArgumentCS(context, descriptor);
         result.Should().BeTrue();
     }
@@ -919,8 +923,11 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(WrapInMethodCS(snippet));
 
-        var descriptor = ArgumentDescriptor.ElementAccess(KnownType.System_Collections_Generic_List_T, "list",
-            x => x is { Name: "index", Type.SpecialType: SpecialType.System_Int32, ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertyGet } }, 0);
+        var descriptor = ArgumentDescriptor.ElementAccess(
+            KnownType.System_Collections_Generic_List_T,
+            "list",
+            x => x is { Name: "index", Type.SpecialType: SpecialType.System_Int32, ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertyGet } },
+            0);
         var result = MatchArgumentCS(context, descriptor);
         result.Should().BeTrue();
         context.Parameter.Name.Should().Be("index");
@@ -938,8 +945,11 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextVB(WrapInMethodVB(snippet));
 
-        var descriptor = ArgumentDescriptor.ElementAccess(KnownType.System_Collections_Generic_List_T, "list",
-            x => x is { Name: "index", Type.SpecialType: SpecialType.System_Int32, ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertyGet } }, 0);
+        var descriptor = ArgumentDescriptor.ElementAccess(
+            KnownType.System_Collections_Generic_List_T,
+            "list",
+            x => x is { Name: "index", Type.SpecialType: SpecialType.System_Int32, ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertyGet } },
+            0);
         var result = MatchArgumentVB(context, descriptor);
         result.Should().BeTrue();
         context.Parameter.Name.Should().Be("index");
@@ -961,8 +971,10 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(WrapInMethodCS(snippet));
 
-        var descriptor = ArgumentDescriptor.ElementAccess(KnownType.System_Collections_Generic_List_T,
-            x => x is { Name: "index", ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertySet } }, 0);
+        var descriptor = ArgumentDescriptor.ElementAccess(
+            KnownType.System_Collections_Generic_List_T,
+            x => x is { Name: "index", ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertySet } },
+            0);
         var result = MatchArgumentCS(context, descriptor);
         result.Should().BeTrue();
         context.Parameter.ContainingSymbol.Should().BeAssignableTo<IMethodSymbol>().Which.MethodKind.Should().Be(MethodKind.PropertySet);
@@ -980,8 +992,10 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextVB(WrapInMethodVB(snippet));
 
-        var descriptor = ArgumentDescriptor.ElementAccess(KnownType.System_Collections_Generic_List_T,
-            x => x is { Name: "index", ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertySet } }, 0);
+        var descriptor = ArgumentDescriptor.ElementAccess(
+            KnownType.System_Collections_Generic_List_T,
+            x => x is { Name: "index", ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.PropertySet } },
+            0);
         var result = MatchArgumentVB(context, descriptor);
         result.Should().BeTrue();
         context.Parameter.ContainingSymbol.Should().BeAssignableTo<IMethodSymbol>().Which.MethodKind.Should().Be(MethodKind.PropertySet);
@@ -997,8 +1011,12 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(WrapInMethodCS(snippet));
 
-        var descriptor = ArgumentDescriptor.ElementAccess(x => x is { MethodKind: MethodKind.PropertyGet, ContainingType.Name: "IDictionary" },
-            (n, c) => n.Equals("GetEnvironmentVariables", c), (_, _, _) => true, x => x.Name == "key", (_, p) => p is null or 0);
+        var descriptor = ArgumentDescriptor.ElementAccess(
+            x => x is { MethodKind: MethodKind.PropertyGet, ContainingType.Name: "IDictionary" },
+            (n, c) => n.Equals("GetEnvironmentVariables", c),
+            (_, _, _) => true,
+            x => x.Name == "key",
+            (_, p) => p is null or 0);
         var result = MatchArgumentCS(context, descriptor);
         result.Should().BeTrue();
     }
@@ -1011,8 +1029,12 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextVB(WrapInMethodVB(snippet));
 
-        var descriptor = ArgumentDescriptor.ElementAccess(x => x is { MethodKind: MethodKind.PropertyGet, ContainingType.Name: "IDictionary" },
-            (n, c) => n.Equals("GetEnvironmentVariables", c), (_, _, _) => true, x => x.Name == "key", (_, p) => p is null or 0);
+        var descriptor = ArgumentDescriptor.ElementAccess(
+            x => x is { MethodKind: MethodKind.PropertyGet, ContainingType.Name: "IDictionary" },
+            (n, c) => n.Equals("GetEnvironmentVariables", c),
+            (_, _, _) => true,
+            x => x.Name == "key",
+            (_, p) => p is null or 0);
         var result = MatchArgumentVB(context, descriptor);
         result.Should().BeTrue();
     }
@@ -1111,7 +1133,8 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(snippet);
 
-        var descriptor = ArgumentDescriptor.ElementAccess(x => x is { MethodKind: MethodKind.PropertyGet, ContainingType.Name: "ProcessModuleCollection" },
+        var descriptor = ArgumentDescriptor.ElementAccess(
+            x => x is { MethodKind: MethodKind.PropertyGet, ContainingType.Name: "ProcessModuleCollection" },
             (n, c) => n.Equals("Modules", c),
             (_, _, _) => true,
             x => x.Name == "index",
@@ -1214,7 +1237,8 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextCS(snippet);
 
-        var descriptor = ArgumentDescriptor.AttributeArgument(x => x is { MethodKind: MethodKind.Constructor, ContainingType.Name: "ObsoleteAttribute" },
+        var descriptor = ArgumentDescriptor.AttributeArgument(
+            x => x is { MethodKind: MethodKind.Constructor, ContainingType.Name: "ObsoleteAttribute" },
             (s, c) => s.StartsWith("Obsolete", c),
             (_, _, _) => true,
             x => x.Name == "message",
@@ -1237,7 +1261,8 @@ public class ArgumentTrackerTest
             """;
         var context = ArgumentContextVB(snippet);
 
-        var descriptor = ArgumentDescriptor.AttributeArgument(x => x is { MethodKind: MethodKind.Constructor, ContainingType.Name: "ObsoleteAttribute" },
+        var descriptor = ArgumentDescriptor.AttributeArgument(
+            x => x is { MethodKind: MethodKind.Constructor, ContainingType.Name: "ObsoleteAttribute" },
             (s, c) => s.StartsWith("Obsolete", c),
             (_, _, _) => true,
             x => x.Name == "message",

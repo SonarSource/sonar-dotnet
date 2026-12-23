@@ -42,12 +42,15 @@ public abstract class DummyCodeFix : SonarCodeFix
 
     protected override Task RegisterCodeFixesAsync(SyntaxNode root, SonarCodeFixContext context)
     {
-        context.RegisterCodeFix("Dummy Action", _ =>
-        {
-            var oldNode = root.FindNode(context.Diagnostics.Single().Location.SourceSpan);
-            var newRoot = root.ReplaceNode(oldNode, NewNode().WithTriviaFrom(oldNode));
-            return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
-        }, context.Diagnostics);
+        context.RegisterCodeFix(
+            "Dummy Action",
+            _ =>
+            {
+                var oldNode = root.FindNode(context.Diagnostics.Single().Location.SourceSpan);
+                var newRoot = root.ReplaceNode(oldNode, NewNode().WithTriviaFrom(oldNode));
+                return Task.FromResult(context.Document.WithSyntaxRoot(newRoot));
+            },
+            context.Diagnostics);
         return Task.CompletedTask;
     }
 }

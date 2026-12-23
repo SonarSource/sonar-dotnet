@@ -109,8 +109,10 @@ public static class AnalysisScaffolding
         bool analyzeRazorCode = true) =>
         new XDocument(
             new XDeclaration("1.0", "utf-8", "yes"),
-            new XElement("AnalysisInput",
-                new XElement("Settings",
+            new XElement(
+                "AnalysisInput",
+                new XElement(
+                    "Settings",
                     CreateSetting($"sonar.{(language == LanguageNames.CSharp ? "cs" : "vbnet")}.analyzeGeneratedCode", analyzeGeneratedCode.ToString()),
                     CreateSetting($"sonar.{(language == LanguageNames.CSharp ? "cs" : "vbnet")}.ignoreHeaderComments", ignoreHeaderComments.ToString()),
                     CreateSetting($"sonar.{(language == LanguageNames.CSharp ? "cs" : "vbnet")}.analyzeRazorCode", analyzeRazorCode.ToString()),

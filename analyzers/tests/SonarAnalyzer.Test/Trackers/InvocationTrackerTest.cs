@@ -219,11 +219,12 @@ public class InvocationTrackerTest
     [DataRow(3, true)]
     public void IsIHeadersDictionary(int invocationsToSkip, bool expectedValue)
     {
-        var context = CreateContext<CS.InvocationExpressionSyntax>(IsIHeadersDictionaryCode,
-                                                                             "MethodName",
-                                                                             AnalyzerLanguage.CSharp,
-                                                                             invocationsToSkip,
-                                                                             [AspNetCoreMetadataReference.MicrosoftExtensionsPrimitives]);
+        var context = CreateContext<CS.InvocationExpressionSyntax>(
+            IsIHeadersDictionaryCode,
+            "MethodName",
+            AnalyzerLanguage.CSharp,
+            invocationsToSkip,
+            [AspNetCoreMetadataReference.MicrosoftExtensionsPrimitives]);
         var sut = new CSharpInvocationTracker();
         sut.IsIHeadersDictionary()(context).Should().Be(expectedValue);
     }

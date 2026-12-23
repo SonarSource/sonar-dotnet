@@ -49,12 +49,15 @@ public class CodeFixProviderTest
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(rule);
 
         protected override void Initialize(SonarAnalysisContext context) =>
-            context.RegisterNodeAction(TestGeneratedCodeRecognizer.Instance, c =>
-            {
-                // Duplicate issues from different analyzer versions, see https://github.com/SonarSource/sonar-dotnet/issues/1109
-                c.ReportIssue(rule, c.Context.Node);
-                c.ReportIssue(rule, c.Context.Node);
-            }, SyntaxKind.NamespaceDeclaration);
+            context.RegisterNodeAction(
+                TestGeneratedCodeRecognizer.Instance,
+                c =>
+                {
+                    // Duplicate issues from different analyzer versions, see https://github.com/SonarSource/sonar-dotnet/issues/1109
+                    c.ReportIssue(rule, c.Context.Node);
+                    c.ReportIssue(rule, c.Context.Node);
+                },
+                SyntaxKind.NamespaceDeclaration);
     }
 
     [ExportCodeFixProvider(LanguageNames.CSharp)]

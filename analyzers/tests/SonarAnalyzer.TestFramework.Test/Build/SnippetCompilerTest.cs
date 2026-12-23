@@ -205,7 +205,9 @@ public class SnippetCompilerTest
                 Public Sub Method1() : End Sub
                 Public Function Method2() : End Function
             End Class
-            """, false, AnalyzerLanguage.VisualBasic);
+            """,
+            false,
+            AnalyzerLanguage.VisualBasic);
         sut.MethodDeclaration("Sample.Method1").Should().NotBeNull().And.Subject.ToString().Should().Contain("Method1()");
         sut.MethodDeclaration("Sample.Method2").Should().NotBeNull().And.Subject.ToString().Should().Contain("Method2()");
     }
