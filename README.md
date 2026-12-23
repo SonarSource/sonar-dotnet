@@ -64,6 +64,7 @@ The analyzers work with [SonarQube Server](https://www.sonarsource.com/products/
 
 ## Get started
 
+* [Contributor documentation index](./docs/index.md)
 * [Building, testing and debugging the .NET analyzer](./docs/contributing-analyzer.md)
 * [Building, testing and debugging the Java plugin](./docs/contributing-plugin.md)
 * [How to re-generate NuGet lock files](./docs/regenerate-lock-files.md)
