@@ -1303,6 +1303,17 @@ public static class ExtensionIndexers
         public int Method() => this[42];
     }
 
+    public class ConditionalIndexerSetter
+    {
+        public int this[string key]
+        {
+            get => 0;
+            private set { } // Compliant, used by Load below
+        }
+
+        public static void Load(ConditionalIndexerSetter instance) => instance?["answer"] = 42;
+    }
+
     extension(Dictionary<int, int> dictionary)
     {
         public int this[string usedInInitializer] { get => 0; private set { } }  // Compliant
