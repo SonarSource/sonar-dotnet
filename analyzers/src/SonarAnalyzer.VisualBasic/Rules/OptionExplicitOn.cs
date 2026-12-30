@@ -43,12 +43,12 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
             context.RegisterCompilationStartAction(cStart =>
                 cStart.RegisterCompilationEndAction(c =>
-                {
-                    if (!c.Compilation.VB().Options.OptionExplicit)
                     {
-                        c.ReportIssue(Rule, (Location)null, string.Format(AssemblyMessageFormat, c.Compilation.AssemblyName));
-                    }
-                }));
+                        if (!c.Compilation.VB().Options.OptionExplicit)
+                        {
+                            c.ReportIssue(Rule, (Location)null, string.Format(AssemblyMessageFormat, c.Compilation.AssemblyName));
+                        }
+                    }));
         }
     }
 }

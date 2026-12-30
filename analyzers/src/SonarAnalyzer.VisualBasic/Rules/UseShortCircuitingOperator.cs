@@ -45,8 +45,9 @@ namespace SonarAnalyzer.VisualBasic.Rules
             { SyntaxKind.OrElseExpression, "OrElse" },
         }.ToImmutableDictionary();
 
-        protected override ImmutableArray<SyntaxKind> SyntaxKindsOfInterest => ImmutableArray.Create<SyntaxKind>(
-            SyntaxKind.AndExpression,
-            SyntaxKind.OrExpression);
+        protected override ImmutableArray<SyntaxKind> SyntaxKindsOfInterest =>
+            ImmutableArray.Create<SyntaxKind>(
+                SyntaxKind.AndExpression,
+                SyntaxKind.OrExpression);
     }
 }

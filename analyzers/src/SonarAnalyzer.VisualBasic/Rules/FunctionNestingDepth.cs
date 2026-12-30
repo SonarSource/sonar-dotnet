@@ -24,18 +24,18 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         protected override void Initialize(SonarParametrizedAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var walker = new NestingDepthWalker(Maximum, token => c.ReportIssue(rule, token, Maximum.ToString()));
-                walker.SafeVisit(c.Node);
-            },
-            SyntaxKind.SubBlock,
-            SyntaxKind.FunctionBlock,
-            SyntaxKind.OperatorBlock,
-            SyntaxKind.ConstructorBlock,
-            SyntaxKind.GetAccessorBlock,
-            SyntaxKind.SetAccessorBlock,
-            SyntaxKind.AddHandlerAccessorBlock,
-            SyntaxKind.RemoveHandlerAccessorBlock);
+                {
+                    var walker = new NestingDepthWalker(Maximum, token => c.ReportIssue(rule, token, Maximum.ToString()));
+                    walker.SafeVisit(c.Node);
+                },
+                SyntaxKind.SubBlock,
+                SyntaxKind.FunctionBlock,
+                SyntaxKind.OperatorBlock,
+                SyntaxKind.ConstructorBlock,
+                SyntaxKind.GetAccessorBlock,
+                SyntaxKind.SetAccessorBlock,
+                SyntaxKind.AddHandlerAccessorBlock,
+                SyntaxKind.RemoveHandlerAccessorBlock);
 
         private sealed class NestingDepthWalker : SafeVisualBasicSyntaxWalker
         {

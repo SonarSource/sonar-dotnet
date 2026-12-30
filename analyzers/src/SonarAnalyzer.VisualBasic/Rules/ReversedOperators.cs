@@ -26,10 +26,10 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(
-               GetAnalysisAction(Rule),
-               // As opposed to C#, the VB operators for negation ('Not') and inequality ('<>') leave no room for confusion
-               SyntaxKind.UnaryMinusExpression,
-               SyntaxKind.UnaryPlusExpression);
+                GetAnalysisAction(Rule),
+                // As opposed to C#, the VB operators for negation ('Not') and inequality ('<>') leave no room for confusion
+                SyntaxKind.UnaryMinusExpression,
+                SyntaxKind.UnaryPlusExpression);
 
         protected override SyntaxToken GetOperatorToken(UnaryExpressionSyntax e) => e.OperatorToken;
 

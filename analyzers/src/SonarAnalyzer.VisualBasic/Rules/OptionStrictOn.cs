@@ -32,23 +32,23 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                var statement = (OptionStatementSyntax)c.Node;
-                if (statement.NameKeyword.IsKind(SyntaxKind.StrictKeyword) && !statement.ValueKeyword.IsKind(SyntaxKind.OnKeyword))
                 {
-                    c.ReportIssue(Rule, statement, StatementMessage);
-                }
-            },
-            SyntaxKind.OptionStatement);
+                    var statement = (OptionStatementSyntax)c.Node;
+                    if (statement.NameKeyword.IsKind(SyntaxKind.StrictKeyword) && !statement.ValueKeyword.IsKind(SyntaxKind.OnKeyword))
+                    {
+                        c.ReportIssue(Rule, statement, StatementMessage);
+                    }
+                },
+                SyntaxKind.OptionStatement);
 
             context.RegisterCompilationStartAction(cStart =>
                 cStart.RegisterCompilationEndAction(c =>
-                {
-                    if (c.Compilation.VB().Options.OptionStrict != OptionStrict.On)
                     {
-                        c.ReportIssue(Rule, (Location)null, string.Format(AssemblyMessageFormat, c.Compilation.AssemblyName));
-                    }
-                }));
+                        if (c.Compilation.VB().Options.OptionStrict != OptionStrict.On)
+                        {
+                            c.ReportIssue(Rule, (Location)null, string.Format(AssemblyMessageFormat, c.Compilation.AssemblyName));
+                        }
+                    }));
         }
     }
 }

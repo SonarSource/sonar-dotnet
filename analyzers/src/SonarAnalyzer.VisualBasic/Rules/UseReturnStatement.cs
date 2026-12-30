@@ -30,11 +30,11 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var method = (MethodStatementSyntax)((MethodBlockSyntax)c.Node).BlockStatement;
-                new IdentifierWalker(c, method.Identifier.ValueText).SafeVisit(c.Node);
-            },
-            SyntaxKind.FunctionBlock);
+                {
+                    var method = (MethodStatementSyntax)((MethodBlockSyntax)c.Node).BlockStatement;
+                    new IdentifierWalker(c, method.Identifier.ValueText).SafeVisit(c.Node);
+                },
+                SyntaxKind.FunctionBlock);
 
         private sealed class IdentifierWalker : SafeVisualBasicSyntaxWalker
         {
