@@ -27,15 +27,15 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override void Initialize(SonarParametrizedAnalysisContext context)
         {
             context.RegisterNodeAction(
-                 c => CheckComplexity<MethodBlockSyntax>(
+                c => CheckComplexity<MethodBlockSyntax>(
                         c,
                         m => m,
                         m => m.SubOrFunctionStatement.Identifier.GetLocation(),
                         VisualBasicCognitiveComplexityMetric.GetComplexity,
                         "method",
                         Threshold),
-                 SyntaxKind.SubBlock,
-                 SyntaxKind.FunctionBlock);
+                SyntaxKind.SubBlock,
+                SyntaxKind.FunctionBlock);
 
             context.RegisterNodeAction(
                 c => CheckComplexity<ConstructorBlockSyntax>(

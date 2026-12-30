@@ -54,13 +54,14 @@ public class VisualBasicAssignmentFinder : AssignmentFinder
     }
 
     protected override bool IsLoop(SyntaxNode node) =>
-        node.IsAnyKind(SyntaxKind.ForBlock,
-                       SyntaxKind.ForEachBlock,
-                       SyntaxKind.WhileBlock,
-                       SyntaxKind.DoLoopUntilBlock,
-                       SyntaxKind.DoLoopWhileBlock,
-                       SyntaxKind.DoUntilLoopBlock,
-                       SyntaxKind.DoWhileLoopBlock);
+        node.IsAnyKind(
+            SyntaxKind.ForBlock,
+            SyntaxKind.ForEachBlock,
+            SyntaxKind.WhileBlock,
+            SyntaxKind.DoLoopUntilBlock,
+            SyntaxKind.DoLoopWhileBlock,
+            SyntaxKind.DoUntilLoopBlock,
+            SyntaxKind.DoWhileLoopBlock);
 
     protected override bool IsShadowedByParameter(SyntaxNode node, string identifierName) =>
         node is LambdaExpressionSyntax lambda

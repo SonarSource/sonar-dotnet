@@ -41,16 +41,16 @@ public sealed class TypesShouldNotExtendOutdatedBaseTypes : SonarDiagnosticAnaly
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterNodeAction(c =>
-        {
-            var classDeclaration = (ClassDeclarationSyntax)c.Node;
-            var classSymbol = (INamedTypeSymbol)c.ContainingSymbol;
-
-            if (!classDeclaration.Identifier.IsMissing
-                && classSymbol.BaseType.IsAny(OutdatedTypes))
             {
-                c.ReportIssue(Rule, classDeclaration.Identifier, messageArgs: classSymbol.BaseType.ToDisplayString());
-            }
-        },
-        // The rule is not applicable for records as at the current moment all the outdated types are classes and records cannot inherit classes.
-        SyntaxKind.ClassDeclaration);
+                var classDeclaration = (ClassDeclarationSyntax)c.Node;
+                var classSymbol = (INamedTypeSymbol)c.ContainingSymbol;
+
+                if (!classDeclaration.Identifier.IsMissing
+                    && classSymbol.BaseType.IsAny(OutdatedTypes))
+                {
+                    c.ReportIssue(Rule, classDeclaration.Identifier, messageArgs: classSymbol.BaseType.ToDisplayString());
+                }
+            },
+            // The rule is not applicable for records as at the current moment all the outdated types are classes and records cannot inherit classes.
+            SyntaxKind.ClassDeclaration);
 }

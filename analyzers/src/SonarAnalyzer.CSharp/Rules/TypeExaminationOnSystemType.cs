@@ -32,17 +32,17 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-               {
-                   var invocation = (InvocationExpressionSyntax)c.Node;
+                {
+                    var invocation = (InvocationExpressionSyntax)c.Node;
 
-                   if (invocation.Expression.ToStringContainsEitherOr(nameof(Type.IsInstanceOfType), nameof(Type.GetType))
-                    && c.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol methodSymbol)
-                   {
-                       CheckGetTypeCallOnType(c, invocation, methodSymbol);
-                       CheckIsInstanceOfTypeCallWithTypeArgument(c, invocation, methodSymbol);
-                   }
-               },
-               SyntaxKind.InvocationExpression);
+                    if (invocation.Expression.ToStringContainsEitherOr(nameof(Type.IsInstanceOfType), nameof(Type.GetType))
+                        && c.Model.GetSymbolInfo(invocation).Symbol is IMethodSymbol methodSymbol)
+                    {
+                        CheckGetTypeCallOnType(c, invocation, methodSymbol);
+                        CheckIsInstanceOfTypeCallWithTypeArgument(c, invocation, methodSymbol);
+                    }
+                },
+                SyntaxKind.InvocationExpression);
 
         private static void CheckIsInstanceOfTypeCallWithTypeArgument(SonarSyntaxNodeReportingContext context, InvocationExpressionSyntax invocation, ISymbol methodSymbol)
         {

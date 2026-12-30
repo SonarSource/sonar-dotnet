@@ -32,33 +32,33 @@ public abstract class RouteTemplateShouldNotStartWithSlashBase<TSyntaxKind>() : 
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(compilationStartContext =>
-        {
-            if (!compilationStartContext.Compilation.ReferencesNetCoreControllers()
-                && !compilationStartContext.Compilation.ReferencesNetFrameworkControllers())
             {
-                return;
-            }
-
-            compilationStartContext.RegisterSymbolStartAction(symbolStartContext =>
-            {
-                if (symbolStartContext.Symbol is INamedTypeSymbol { IsControllerType: true } symbol)
+                if (!compilationStartContext.Compilation.ReferencesNetCoreControllers()
+                    && !compilationStartContext.Compilation.ReferencesNetFrameworkControllers())
                 {
-                    var controllerActionInfo = new ConcurrentStack<ActionParametersInfo>();
-                    symbolStartContext.RegisterSyntaxNodeAction(nodeContext =>
+                    return;
+                }
+
+                compilationStartContext.RegisterSymbolStartAction(symbolStartContext =>
                     {
-                        if (nodeContext.Model.GetDeclaredSymbol(nodeContext.Node) is IMethodSymbol { IsControllerActionMethod: true } methodSymbol)
+                        if (symbolStartContext.Symbol is INamedTypeSymbol { IsControllerType: true } symbol)
                         {
-                            controllerActionInfo.Push(new ActionParametersInfo(RouteAttributeTemplateArguments(methodSymbol.GetAttributes())));
+                            var controllerActionInfo = new ConcurrentStack<ActionParametersInfo>();
+                            symbolStartContext.RegisterSyntaxNodeAction(nodeContext =>
+                                {
+                                    if (nodeContext.Model.GetDeclaredSymbol(nodeContext.Node) is IMethodSymbol { IsControllerActionMethod: true } methodSymbol)
+                                    {
+                                        controllerActionInfo.Push(new ActionParametersInfo(RouteAttributeTemplateArguments(methodSymbol.GetAttributes())));
+                                    }
+                                },
+                                Language.SyntaxKind.MethodDeclarations);
+
+                            symbolStartContext.RegisterSymbolEndAction(symbolEndContext =>
+                                ReportIssues(symbolEndContext, symbol, controllerActionInfo));
                         }
                     },
-                        Language.SyntaxKind.MethodDeclarations);
-
-                    symbolStartContext.RegisterSymbolEndAction(symbolEndContext =>
-                        ReportIssues(symbolEndContext, symbol, controllerActionInfo));
-                }
-            },
-                SymbolKind.NamedType);
-        });
+                    SymbolKind.NamedType);
+            });
 
     private void ReportIssues(SonarSymbolReportingContext context, INamedTypeSymbol controllerSymbol, ConcurrentStack<ActionParametersInfo> actions)
     {

@@ -32,25 +32,25 @@ namespace SonarAnalyzer.Core.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterCompilationStartAction(c =>
-            {
-                if (!ContainExpectedExceptionType(c.Compilation))
                 {
-                    return;
-                }
-
-                c.RegisterNodeAction(
-                    Language.GeneratedCodeRecognizer,
-                    cc =>
+                    if (!ContainExpectedExceptionType(c.Compilation))
                     {
-                        if (FindExpectedExceptionAttribute(cc.Node) is {} attribute
-                            && HasMultiLineBody(cc.Node)
-                            && !AssertInCatchFinallyBlock(cc.Node))
+                        return;
+                    }
+
+                    c.RegisterNodeAction(
+                        Language.GeneratedCodeRecognizer,
+                        cc =>
                         {
-                            cc.ReportIssue(Rule, attribute);
-                        }
-                    },
-                    Language.SyntaxKind.MethodDeclarations);
-            });
+                            if (FindExpectedExceptionAttribute(cc.Node) is { } attribute
+                                && HasMultiLineBody(cc.Node)
+                                && !AssertInCatchFinallyBlock(cc.Node))
+                            {
+                                cc.ReportIssue(Rule, attribute);
+                            }
+                        },
+                        Language.SyntaxKind.MethodDeclarations);
+                });
 
         private static bool ContainExpectedExceptionType(Compilation compilation) =>
             compilation.GetTypeByMetadataName(KnownType.Microsoft_VisualStudio_TestTools_UnitTesting_ExpectedExceptionAttribute) is not null

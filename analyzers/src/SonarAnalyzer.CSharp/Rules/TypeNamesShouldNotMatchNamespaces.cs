@@ -43,21 +43,21 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                if (!c.IsRedundantPositionalRecordContext()
-                    && c.Node.GetIdentifier() is { } identifier
-                    && FrameworkNamespaces.Contains(identifier.ValueText)
-                    && c.Model.GetDeclaredSymbol(c.Node)?.DeclaredAccessibility == Accessibility.Public)
                 {
-                    c.ReportIssue(Rule, identifier, identifier.ValueText);
-                }
-            },
-            SyntaxKind.ClassDeclaration,
-            SyntaxKind.DelegateDeclaration,
-            SyntaxKind.EnumDeclaration,
-            SyntaxKind.InterfaceDeclaration,
-            SyntaxKindEx.RecordDeclaration,
-            SyntaxKindEx.RecordStructDeclaration,
-            SyntaxKind.StructDeclaration);
+                    if (!c.IsRedundantPositionalRecordContext()
+                        && c.Node.GetIdentifier() is { } identifier
+                        && FrameworkNamespaces.Contains(identifier.ValueText)
+                        && c.Model.GetDeclaredSymbol(c.Node)?.DeclaredAccessibility == Accessibility.Public)
+                    {
+                        c.ReportIssue(Rule, identifier, identifier.ValueText);
+                    }
+                },
+                SyntaxKind.ClassDeclaration,
+                SyntaxKind.DelegateDeclaration,
+                SyntaxKind.EnumDeclaration,
+                SyntaxKind.InterfaceDeclaration,
+                SyntaxKindEx.RecordDeclaration,
+                SyntaxKindEx.RecordStructDeclaration,
+                SyntaxKind.StructDeclaration);
     }
 }

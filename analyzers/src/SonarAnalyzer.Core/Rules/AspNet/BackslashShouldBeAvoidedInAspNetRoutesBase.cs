@@ -31,13 +31,13 @@ public abstract class BackslashShouldBeAvoidedInAspNetRoutesBase<TSyntaxKind> : 
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(compilationStartContext =>
-        {
-            if (compilationStartContext.Compilation.ReferencesNetCoreControllers()
-                || compilationStartContext.Compilation.ReferencesNetFrameworkControllers())
             {
-                compilationStartContext.RegisterNodeAction(Language.GeneratedCodeRecognizer, Check, SyntaxKinds);
-            }
-        });
+                if (compilationStartContext.Compilation.ReferencesNetCoreControllers()
+                    || compilationStartContext.Compilation.ReferencesNetFrameworkControllers())
+                {
+                    compilationStartContext.RegisterNodeAction(Language.GeneratedCodeRecognizer, Check, SyntaxKinds);
+                }
+            });
 
     protected void Check(SonarSyntaxNodeReportingContext c)
     {

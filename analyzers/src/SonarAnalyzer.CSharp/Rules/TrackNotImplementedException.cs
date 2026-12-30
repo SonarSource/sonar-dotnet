@@ -43,12 +43,12 @@ namespace SonarAnalyzer.CSharp.Rules
                 SyntaxKind.ThrowStatement);
 
             context.RegisterNodeAction(
-                 c =>
-                 {
-                     var throwExpression = (ThrowExpressionSyntaxWrapper)c.Node;
-                     ReportDiagnostic(c, throwExpression.Expression, throwExpression);
-                 },
-                 SyntaxKindEx.ThrowExpression);
+                c =>
+                {
+                    var throwExpression = (ThrowExpressionSyntaxWrapper)c.Node;
+                    ReportDiagnostic(c, throwExpression.Expression, throwExpression);
+                },
+                SyntaxKindEx.ThrowExpression);
         }
 
         private static void ReportDiagnostic(SonarSyntaxNodeReportingContext c, ExpressionSyntax newExceptionExpression, SyntaxNode throwExpression)

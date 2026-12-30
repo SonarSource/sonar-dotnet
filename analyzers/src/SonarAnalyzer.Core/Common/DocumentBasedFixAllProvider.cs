@@ -67,8 +67,7 @@ public class DocumentBasedFixAllProvider : FixAllProvider
             case FixAllScope.Document:
                 return Task.FromResult(CodeAction.Create(
                     title,
-                    async _ => fixAllContext.Document.WithSyntaxRoot(
-                        await GetFixedDocumentAsync(fixAllContext, fixAllContext.Document).ConfigureAwait(false))));
+                    async _ => fixAllContext.Document.WithSyntaxRoot(await GetFixedDocumentAsync(fixAllContext, fixAllContext.Document).ConfigureAwait(false))));
 
             case FixAllScope.Project:
                 return Task.FromResult(CodeAction.Create(title, _ => GetFixedProjectAsync(fixAllContext, fixAllContext.Project)));

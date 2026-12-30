@@ -34,14 +34,14 @@ namespace SonarAnalyzer.Core.Rules
         protected DoNotCallMethodsBase(string diagnosticId) : base(diagnosticId) { }
 
         protected override void Initialize(SonarAnalysisContext context) =>
-             context.RegisterCompilationStartAction(c =>
-             {
-                 if (!ShouldRegisterAction(c.Compilation))
-                 {
-                     return;
-                 }
-                 c.RegisterNodeAction(Language.GeneratedCodeRecognizer, AnalyzeInvocation, Language.SyntaxKind.InvocationExpression);
-             });
+            context.RegisterCompilationStartAction(c =>
+                {
+                    if (!ShouldRegisterAction(c.Compilation))
+                    {
+                        return;
+                    }
+                    c.RegisterNodeAction(Language.GeneratedCodeRecognizer, AnalyzeInvocation, Language.SyntaxKind.InvocationExpression);
+                });
 
         private void AnalyzeInvocation(SonarSyntaxNodeReportingContext analysisContext)
         {

@@ -29,8 +29,8 @@ namespace SonarAnalyzer.Core.Rules
             const int CreationPolicy_Shared = 1;
 
             return data.ConstructorArguments.Any(x =>
-                    x.Type.Is(KnownType.System_ComponentModel_Composition_CreationPolicy) &&
-                    Equals(x.Value, CreationPolicy_Shared));
+                x.Type.Is(KnownType.System_ComponentModel_Composition_CreationPolicy) &&
+                Equals(x.Value, CreationPolicy_Shared));
         }
     }
 }

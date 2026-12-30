@@ -80,9 +80,9 @@ namespace SonarAnalyzer.Core.Rules
             type is INamedTypeSymbol namedType
             && namedType.SelfBaseTypesAndInterfaces
                 .Any(x =>
-                         exportedType.IsUnboundGenericType
-                             ? x.OriginalDefinition.Equals(exportedType.ConstructedFrom)
-                             : x.Equals(exportedType));
+                    exportedType.IsUnboundGenericType
+                        ? x.OriginalDefinition.Equals(exportedType.ConstructedFrom)
+                        : x.Equals(exportedType));
 
         private INamedTypeSymbol GetExportedTypeSymbol(SeparatedSyntaxList<TArgumentSyntax>? attributeArguments, SemanticModel semanticModel)
         {

@@ -49,8 +49,8 @@ namespace SonarAnalyzer.VisualBasic.Rules
                     var rankSpecifiers = name.ArrayRankSpecifiers.Select(rank => rank.WithoutTrivia());
                     var newType = !(type is ArrayTypeSyntax typeAsArrayType)
                         ? SyntaxFactory.ArrayType(
-                                    type,
-                                    SyntaxFactory.List(rankSpecifiers))
+                            type,
+                            SyntaxFactory.List(rankSpecifiers))
                         : typeAsArrayType.AddRankSpecifiers(rankSpecifiers.ToArray());
 
                     newType = newType.WithTriviaFrom(simpleAsClause.Type);

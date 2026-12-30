@@ -32,16 +32,16 @@ namespace SonarAnalyzer.VisualBasic.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var invocationExpression = (InvocationExpressionSyntax)c.Node;
-                var invokedMethod = c.Model.GetSymbolInfo(invocationExpression).Symbol as IMethodSymbol;
-
-                if (IsIIf(invokedMethod))
                 {
-                    c.ReportIssue(Rule, invocationExpression);
-                }
-            },
-            SyntaxKind.InvocationExpression);
+                    var invocationExpression = (InvocationExpressionSyntax)c.Node;
+                    var invokedMethod = c.Model.GetSymbolInfo(invocationExpression).Symbol as IMethodSymbol;
+
+                    if (IsIIf(invokedMethod))
+                    {
+                        c.ReportIssue(Rule, invocationExpression);
+                    }
+                },
+                SyntaxKind.InvocationExpression);
 
         private static bool IsIIf(IMethodSymbol method) =>
             method is not null

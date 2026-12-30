@@ -55,28 +55,28 @@ public sealed class SwaggerActionReturnType : SonarDiagnosticAnalyzer
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(compilationStart =>
-        {
-            if (!compilationStart.Compilation.Assembly.HasAttribute(KnownType.Microsoft_AspNetCore_Mvc_ApiConventionTypeAttribute)
-                && compilationStart.Compilation.ReferencesAll(KnownAssembly.MicrosoftAspNetCoreMvcCore, KnownAssembly.SwashbuckleAspNetCoreSwagger))
             {
-                compilationStart.RegisterSymbolStartAction(symbolStart =>
+                if (!compilationStart.Compilation.Assembly.HasAttribute(KnownType.Microsoft_AspNetCore_Mvc_ApiConventionTypeAttribute)
+                    && compilationStart.Compilation.ReferencesAll(KnownAssembly.MicrosoftAspNetCoreMvcCore, KnownAssembly.SwashbuckleAspNetCoreSwagger))
                 {
-                    if (IsControllerCandidate(symbolStart.Symbol))
-                    {
-                        symbolStart.RegisterSyntaxNodeAction(nodeContext =>
+                    compilationStart.RegisterSymbolStartAction(symbolStart =>
                         {
-                            var methodDeclaration = (MethodDeclarationSyntax)nodeContext.Node;
-                            if (InvalidMethod(methodDeclaration, nodeContext) is { } method)
+                            if (IsControllerCandidate(symbolStart.Symbol))
                             {
-                                nodeContext.ReportIssue(Rule, methodDeclaration.Identifier, method.ResponseInvocations.ToSecondaryLocations(), GetMessage(method.Symbol));
+                                symbolStart.RegisterSyntaxNodeAction(nodeContext =>
+                                    {
+                                        var methodDeclaration = (MethodDeclarationSyntax)nodeContext.Node;
+                                        if (InvalidMethod(methodDeclaration, nodeContext) is { } method)
+                                        {
+                                            nodeContext.ReportIssue(Rule, methodDeclaration.Identifier, method.ResponseInvocations.ToSecondaryLocations(), GetMessage(method.Symbol));
+                                        }
+                                    },
+                                    SyntaxKind.MethodDeclaration);
                             }
                         },
-                            SyntaxKind.MethodDeclaration);
-                    }
-                },
-                    SymbolKind.NamedType);
-            }
-        });
+                        SymbolKind.NamedType);
+                }
+            });
 
     private static InvalidMethodResult InvalidMethod(BaseMethodDeclarationSyntax methodDeclaration, SonarSyntaxNodeReportingContext nodeContext)
     {

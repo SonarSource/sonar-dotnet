@@ -22,11 +22,7 @@ namespace SonarAnalyzer.Core.Rules
         protected const string DiagnosticId = "S2551";
         protected const string MessageFormat = "Lock on a dedicated object instance instead.";
 
-        private static readonly ImmutableArray<KnownType> _invalidLockTypes =
-           ImmutableArray.Create(
-               KnownType.System_String,
-               KnownType.System_Type
-           );
+        private static readonly ImmutableArray<KnownType> _invalidLockTypes = ImmutableArray.Create(KnownType.System_String, KnownType.System_Type);
 
         protected static bool IsLockOnForbiddenKnownType(SyntaxNode expression, SemanticModel semanticModel) =>
             semanticModel.GetTypeInfo(expression).Type.IsAny(_invalidLockTypes);

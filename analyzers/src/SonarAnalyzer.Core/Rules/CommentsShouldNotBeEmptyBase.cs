@@ -31,21 +31,21 @@ public abstract class CommentsShouldNotBeEmptyBase<TSyntaxKind> : SonarDiagnosti
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterTreeAction(Language.GeneratedCodeRecognizer, c =>
-        {
-            foreach (var token in c.Tree.GetRoot().DescendantTokens())
             {
-                // Hotpath: Don't allocate the trivia enumerable if not needed
-                if (token.HasLeadingTrivia)
+                foreach (var token in c.Tree.GetRoot().DescendantTokens())
                 {
-                    CheckTrivia(c, token.LeadingTrivia);
-                }
+                    // Hotpath: Don't allocate the trivia enumerable if not needed
+                    if (token.HasLeadingTrivia)
+                    {
+                        CheckTrivia(c, token.LeadingTrivia);
+                    }
 
-                if (token.HasTrailingTrivia)
-                {
-                    CheckTrivia(c, token.TrailingTrivia);
+                    if (token.HasTrailingTrivia)
+                    {
+                        CheckTrivia(c, token.TrailingTrivia);
+                    }
                 }
-            }
-        });
+            });
 
     private void CheckTrivia(SonarSyntaxTreeReportingContext context, IEnumerable<SyntaxTrivia> trivia)
     {

@@ -35,19 +35,19 @@ public abstract class TelemetryAnalyzerBase<TSyntaxKind> : UtilityAnalyzerBase
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(startContext =>
-        {
-            var parameters = ReadParameters(startContext);
-            if (!parameters.IsAnalyzerEnabled)
             {
-                return;
-            }
-            startContext.RegisterCompilationEndAction(endContext =>
-            {
-                Directory.CreateDirectory(parameters.OutPath);
-                using var stream = File.Create(Path.Combine(parameters.OutPath, FileName));
-                CreateTelemetry(endContext).WriteDelimitedTo(stream);
+                var parameters = ReadParameters(startContext);
+                if (!parameters.IsAnalyzerEnabled)
+                {
+                    return;
+                }
+                startContext.RegisterCompilationEndAction(endContext =>
+                    {
+                        Directory.CreateDirectory(parameters.OutPath);
+                        using var stream = File.Create(Path.Combine(parameters.OutPath, FileName));
+                        CreateTelemetry(endContext).WriteDelimitedTo(stream);
+                    });
             });
-        });
 
     private Telemetry CreateTelemetry(SonarCompilationReportingContext c)
     {

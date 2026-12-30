@@ -33,32 +33,32 @@ public sealed class UseStringCreate : SonarDiagnosticAnalyzer
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(c =>
-        {
-            // The string.Create method with IFormatProvider parameter is only available from .NET 6.0
-            if (!c.Compilation.IsMemberAvailable<IMethodSymbol>(
-                KnownType.System_String,
-                "Create",
-                method => method.Parameters.Any(x => KnownType.System_IFormatProvider.Matches(x.Type))))
             {
-                return;
-            }
-
-            c.RegisterNodeAction(c =>
-            {
-                var node = (InvocationExpressionSyntax)c.Node;
-
-                if (methodNames.Any(x => NameIsEqual(node, x))
-                    && node.Operands.Left is { } left
-                    && NameIsEqual(left, nameof(FormattableString))
-                    && node.HasExactlyNArguments(1)
-                    && node.ArgumentList.Arguments[0].Expression is InterpolatedStringExpressionSyntax
-                    && c.Model.GetTypeInfo(left).Type.Is(KnownType.System_FormattableString))
+                // The string.Create method with IFormatProvider parameter is only available from .NET 6.0
+                if (!c.Compilation.IsMemberAvailable<IMethodSymbol>(
+                        KnownType.System_String,
+                        "Create",
+                        method => method.Parameters.Any(x => KnownType.System_IFormatProvider.Matches(x.Type))))
                 {
-                    c.ReportIssue(Rule, node.GetIdentifier()?.GetLocation());
+                    return;
                 }
-            },
-            SyntaxKind.InvocationExpression);
-        });
+
+                c.RegisterNodeAction(c =>
+                    {
+                        var node = (InvocationExpressionSyntax)c.Node;
+
+                        if (methodNames.Any(x => NameIsEqual(node, x))
+                            && node.Operands.Left is { } left
+                            && NameIsEqual(left, nameof(FormattableString))
+                            && node.HasExactlyNArguments(1)
+                            && node.ArgumentList.Arguments[0].Expression is InterpolatedStringExpressionSyntax
+                            && c.Model.GetTypeInfo(left).Type.Is(KnownType.System_FormattableString))
+                        {
+                            c.ReportIssue(Rule, node.GetIdentifier()?.GetLocation());
+                        }
+                    },
+                    SyntaxKind.InvocationExpression);
+            });
 
     private static bool NameIsEqual(SyntaxNode node, string name) =>
         node.GetName().Equals(name, StringComparison.Ordinal);

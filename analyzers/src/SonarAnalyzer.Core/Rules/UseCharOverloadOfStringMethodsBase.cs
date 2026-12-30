@@ -31,29 +31,29 @@ public abstract class UseCharOverloadOfStringMethodsBase<TSyntaxKind, TInvocatio
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(start =>
-        {
-            if (!CompilationTargetsValidNetVersion(start.Compilation))
             {
-                return;
-            }
-
-            start.RegisterNodeAction(
-                Language.GeneratedCodeRecognizer,
-                c =>
+                if (!CompilationTargetsValidNetVersion(start.Compilation))
                 {
-                    var invocation = (TInvocation)c.Node;
-                    var methodName = Language.GetName(invocation);
+                    return;
+                }
 
-                    if (HasCorrectName(methodName)
-                        && HasCorrectArguments(invocation)
-                        && Language.Syntax.Operands(invocation).Left is { } left
-                        && IsCorrectType(left, c.Model))
+                start.RegisterNodeAction(
+                    Language.GeneratedCodeRecognizer,
+                    c =>
                     {
-                        c.ReportIssue(Rule, Language.Syntax.NodeIdentifier(invocation)?.GetLocation(), methodName);
-                    }
-                },
-                Language.SyntaxKind.InvocationExpression);
-        });
+                        var invocation = (TInvocation)c.Node;
+                        var methodName = Language.GetName(invocation);
+
+                        if (HasCorrectName(methodName)
+                            && HasCorrectArguments(invocation)
+                            && Language.Syntax.Operands(invocation).Left is { } left
+                            && IsCorrectType(left, c.Model))
+                        {
+                            c.ReportIssue(Rule, Language.Syntax.NodeIdentifier(invocation)?.GetLocation(), methodName);
+                        }
+                    },
+                    Language.SyntaxKind.InvocationExpression);
+            });
 
     // "char" overload introduced at .NET Core 2.0/.NET Standard 2.1
     private static bool CompilationTargetsValidNetVersion(Compilation compilation)

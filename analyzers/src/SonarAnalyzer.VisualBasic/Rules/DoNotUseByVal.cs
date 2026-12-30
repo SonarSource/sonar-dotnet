@@ -31,14 +31,14 @@ namespace SonarAnalyzer.VisualBasic.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                var parameter = (ParameterSyntax)c.Node;
-                foreach (var byVal in parameter.Modifiers.Where(IsByVal))
                 {
-                    c.ReportIssue(rule, byVal);
-                }
-            },
-            SyntaxKind.Parameter);
+                    var parameter = (ParameterSyntax)c.Node;
+                    foreach (var byVal in parameter.Modifiers.Where(IsByVal))
+                    {
+                        c.ReportIssue(rule, byVal);
+                    }
+                },
+                SyntaxKind.Parameter);
         }
 
         public static bool IsByVal(SyntaxToken modifier)

@@ -31,28 +31,28 @@ namespace SonarAnalyzer.CSharp.Rules
         protected override void Initialize(SonarAnalysisContext context)
         {
             context.RegisterNodeAction(c =>
-            {
-                var tryStatement = (TryStatementSyntax)c.Node;
-
-                var mergeableTry = tryStatement.GetPreviousStatementsCurrentBlock()
-                    .OfType<TryStatementSyntax>()
-                    .FirstOrDefault(t => SameCatches(t.Catches) && SameFinally(t));
-
-                if (mergeableTry is not null)
                 {
-                    c.ReportIssue(rule, tryStatement, messageArgs: mergeableTry.LineNumberToReport.ToString());
-                }
+                    var tryStatement = (TryStatementSyntax)c.Node;
 
-                bool SameCatches(IReadOnlyCollection<CatchClauseSyntax> other) =>
-                    tryStatement.Catches.Count == other.Count
-                    && tryStatement.Catches.All(x => other.Any(o => o.IsEquivalentTo(x)));
+                    var mergeableTry = tryStatement.GetPreviousStatementsCurrentBlock()
+                        .OfType<TryStatementSyntax>()
+                        .FirstOrDefault(t => SameCatches(t.Catches) && SameFinally(t));
 
-                bool SameFinally(TryStatementSyntax other) =>
-                    (tryStatement.Finally is null && other.Finally is null)
-                    || (tryStatement.Finally is not null && other.Finally is not null && tryStatement.Finally.IsEquivalentTo(other.Finally));
+                    if (mergeableTry is not null)
+                    {
+                        c.ReportIssue(rule, tryStatement, messageArgs: mergeableTry.LineNumberToReport.ToString());
+                    }
 
-            },
-            SyntaxKind.TryStatement);
+                    bool SameCatches(IReadOnlyCollection<CatchClauseSyntax> other) =>
+                        tryStatement.Catches.Count == other.Count
+                        && tryStatement.Catches.All(x => other.Any(o => o.IsEquivalentTo(x)));
+
+                    bool SameFinally(TryStatementSyntax other) =>
+                        (tryStatement.Finally is null && other.Finally is null)
+                        || (tryStatement.Finally is not null && other.Finally is not null && tryStatement.Finally.IsEquivalentTo(other.Finally));
+
+                },
+                SyntaxKind.TryStatement);
         }
     }
 }

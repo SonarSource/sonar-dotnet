@@ -45,8 +45,6 @@ namespace SonarAnalyzer.CSharp.Rules
             { SyntaxKind.LogicalOrExpression, "||" },
         }.ToImmutableDictionary();
 
-        protected override ImmutableArray<SyntaxKind> SyntaxKindsOfInterest => ImmutableArray.Create<SyntaxKind>(
-            SyntaxKind.BitwiseAndExpression,
-            SyntaxKind.BitwiseOrExpression);
+        protected override ImmutableArray<SyntaxKind> SyntaxKindsOfInterest => ImmutableArray.Create(SyntaxKind.BitwiseAndExpression, SyntaxKind.BitwiseOrExpression);
     }
 }

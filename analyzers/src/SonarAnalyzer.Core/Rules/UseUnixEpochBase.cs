@@ -45,36 +45,36 @@ public abstract class UseUnixEpochBase<TSyntaxKind, TLiteralExpression, TMemberA
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(c =>
-        {
-            if (!IsUnixEpochSupported(c.Compilation))
             {
-                return;
-            }
-
-            c.RegisterNodeAction(
-                Language.GeneratedCodeRecognizer,
-                cc =>
+                if (!IsUnixEpochSupported(c.Compilation))
                 {
-                    var arguments = Language.Syntax.ArgumentExpressions(cc.Node);
-                    var literalsArguments = arguments.OfType<TLiteralExpression>();
+                    return;
+                }
 
-                    if (literalsArguments.Any(x => IsValueEqualTo(x, EpochYear)
-                                                    && literalsArguments.Count(x => IsValueEqualTo(x, EpochMonth)) == 2)
-                        && CheckAndGetTypeName(cc.Node, cc.Model) is { } name
-                        && IsEpochCtor(cc.Node, cc.Model))
+                c.RegisterNodeAction(
+                    Language.GeneratedCodeRecognizer,
+                    cc =>
                     {
-                        cc.ReportIssue(Rule, cc.Node, name);
-                    }
-                    else if (arguments.Count() == 1
-                        && ((literalsArguments.Count() == 1  && IsValueEqualTo(literalsArguments.First(), EpochTicks))
-                            || (Language.FindConstantValue(cc.Model, arguments.First()) is long ticks && ticks == EpochTicks))
-                        && CheckAndGetTypeName(cc.Node, cc.Model) is { } typeName)
-                    {
-                        cc.ReportIssue(Rule, cc.Node, typeName);
-                    }
-                },
-                Language.SyntaxKind.ObjectCreationExpressions);
-        });
+                        var arguments = Language.Syntax.ArgumentExpressions(cc.Node);
+                        var literalsArguments = arguments.OfType<TLiteralExpression>();
+
+                        if (literalsArguments.Any(x => IsValueEqualTo(x, EpochYear)
+                                                        && literalsArguments.Count(x => IsValueEqualTo(x, EpochMonth)) == 2)
+                            && CheckAndGetTypeName(cc.Node, cc.Model) is { } name
+                            && IsEpochCtor(cc.Node, cc.Model))
+                        {
+                            cc.ReportIssue(Rule, cc.Node, name);
+                        }
+                        else if (arguments.Count() == 1
+                            && ((literalsArguments.Count() == 1 && IsValueEqualTo(literalsArguments.First(), EpochTicks))
+                                || (Language.FindConstantValue(cc.Model, arguments.First()) is long ticks && ticks == EpochTicks))
+                            && CheckAndGetTypeName(cc.Node, cc.Model) is { } typeName)
+                        {
+                            cc.ReportIssue(Rule, cc.Node, typeName);
+                        }
+                    },
+                    Language.SyntaxKind.ObjectCreationExpressions);
+            });
 
     protected static bool IsValueEqualTo(TLiteralExpression literal, long value) =>
         long.TryParse(literal.ChildTokens().First().ValueText, out var parsedValue) && parsedValue == value;

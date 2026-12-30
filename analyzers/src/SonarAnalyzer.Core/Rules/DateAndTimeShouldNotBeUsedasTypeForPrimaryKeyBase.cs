@@ -40,21 +40,21 @@ public abstract class DateAndTimeShouldNotBeUsedasTypeForPrimaryKeyBase<TSyntaxK
 
     protected override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationStartAction(startContext =>
-        {
-            if (ShouldRegisterAction(startContext.Compilation))
             {
-                startContext.RegisterNodeAction(
-                    Language.GeneratedCodeRecognizer,
-                    nodeContext =>
-                    {
-                        foreach (var propertyType in TypeNodesOfTemporalKeyProperties(nodeContext))
+                if (ShouldRegisterAction(startContext.Compilation))
+                {
+                    startContext.RegisterNodeAction(
+                        Language.GeneratedCodeRecognizer,
+                        nodeContext =>
                         {
-                            nodeContext.ReportIssue(Rule, propertyType, Language.Syntax.NodeIdentifier(propertyType)?.ValueText);
-                        }
-                    },
-                    Language.SyntaxKind.ClassDeclaration);
-            }
-        });
+                            foreach (var propertyType in TypeNodesOfTemporalKeyProperties(nodeContext))
+                            {
+                                nodeContext.ReportIssue(Rule, propertyType, Language.Syntax.NodeIdentifier(propertyType)?.ValueText);
+                            }
+                        },
+                        Language.SyntaxKind.ClassDeclaration);
+                }
+            });
 
     protected static bool IsKeyPropertyBasedOnName(string propertyName, string className) =>
         propertyName.Equals("Id", StringComparison.InvariantCultureIgnoreCase)

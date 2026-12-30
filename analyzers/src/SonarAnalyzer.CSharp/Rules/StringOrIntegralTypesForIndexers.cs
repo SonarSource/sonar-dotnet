@@ -34,28 +34,28 @@ namespace SonarAnalyzer.CSharp.Rules
 
         protected override void Initialize(SonarAnalysisContext context) =>
             context.RegisterNodeAction(c =>
-            {
-                var indexerDeclaration = (IndexerDeclarationSyntax)c.Node;
-                if (indexerDeclaration.ParameterList.Parameters.Count != 1)
                 {
-                    return;
-                }
+                    var indexerDeclaration = (IndexerDeclarationSyntax)c.Node;
+                    if (indexerDeclaration.ParameterList.Parameters.Count != 1)
+                    {
+                        return;
+                    }
 
-                var parameter = indexerDeclaration.ParameterList.Parameters.First();
+                    var parameter = indexerDeclaration.ParameterList.Parameters.First();
 
-                var parameterSymbol = c.Model.GetDeclaredSymbol(parameter);
-                if (parameterSymbol.Type is null
-                    || parameterSymbol.Type.TypeKind == TypeKind.Dynamic
-                    || parameterSymbol.Type.IsAny(AllowedIndexerTypes)
-                    || parameterSymbol.IsParams
-                    || IsGenericTypeParameter(parameterSymbol))
-                {
-                    return;
-                }
+                    var parameterSymbol = c.Model.GetDeclaredSymbol(parameter);
+                    if (parameterSymbol.Type is null
+                        || parameterSymbol.Type.TypeKind == TypeKind.Dynamic
+                        || parameterSymbol.Type.IsAny(AllowedIndexerTypes)
+                        || parameterSymbol.IsParams
+                        || IsGenericTypeParameter(parameterSymbol))
+                    {
+                        return;
+                    }
 
-                c.ReportIssue(Rule, parameter.Type);
-            },
-            SyntaxKind.IndexerDeclaration);
+                    c.ReportIssue(Rule, parameter.Type);
+                },
+                SyntaxKind.IndexerDeclaration);
 
         private static bool IsGenericTypeParameter(IParameterSymbol parameterSymbol) =>
             parameterSymbol.ContainingType.ConstructedFrom.TypeParameters.Any(parameterSymbol.Type.Equals);
