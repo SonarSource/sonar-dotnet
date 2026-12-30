@@ -69,14 +69,14 @@ public class UnchangedLocalVariablesShouldBeConstTest
             .WithAdditionalFilePath(AnalysisScaffolding.CreateSonarProjectConfig(TestContext, ProjectType.Product))
             .WithConcurrentAnalysis(false) // With concurrent analysis the issues are not raised
             .AddReferences(
-            [
-                AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcCore,
-                AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcViewFeatures,
-                AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcRazor,
-                AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcAbstractions,
-                ..NuGetMetadataReference.MicrosoftExtensionsConfigurationAbstractions("9.0.1"),
-                ..NuGetMetadataReference.MicrosoftAspNetCoreMvcRazorRuntime("2.3.0"),
-            ])
+                [
+                    AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcCore,
+                    AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcViewFeatures,
+                    AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcRazor,
+                    AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcAbstractions,
+                    ..NuGetMetadataReference.MicrosoftExtensionsConfigurationAbstractions("9.0.1"),
+                    ..NuGetMetadataReference.MicrosoftAspNetCoreMvcRazorRuntime("2.3.0"),
+                ])
             .WithOptions(LanguageOptions.CSharpLatest)
             .Verify();
 

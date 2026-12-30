@@ -27,14 +27,14 @@ public class ControllersReuseClientTest
     private readonly VerifierBuilder builder = new VerifierBuilder<ControllersReuseClient>()
         .WithBasePath("AspNet")
         .AddReferences(
-        [
-            AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcAbstractions,
-            AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcCore,
-            AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcViewFeatures,
-            .. MetadataReferenceFacade.SystemThreadingTasks,
-            .. NuGetMetadataReference.SystemNetHttp(),
-            .. NuGetMetadataReference.MicrosoftExtensionsHttp()
-        ]);
+            [
+                AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcAbstractions,
+                AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcCore,
+                AspNetCoreMetadataReference.MicrosoftAspNetCoreMvcViewFeatures,
+                .. MetadataReferenceFacade.SystemThreadingTasks,
+                .. NuGetMetadataReference.SystemNetHttp(),
+                .. NuGetMetadataReference.MicrosoftExtensionsHttp()
+            ]);
 
     [TestMethod]
     public void ControllersReuseClient_CS() =>

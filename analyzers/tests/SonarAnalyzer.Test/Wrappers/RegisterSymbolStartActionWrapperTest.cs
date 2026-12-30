@@ -75,10 +75,10 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterCodeBlockAction(block =>
-                    {
-                        var node = block.CodeBlock.ToString();
-                        visitedCodeBlocks.Add(node);
-                    }),
+                            {
+                                var node = block.CodeBlock.ToString();
+                                visitedCodeBlocks.Add(node);
+                            }),
                     SymbolKind.NamedType)
             ],
             options: null,
@@ -117,10 +117,10 @@ public class RegisterSymbolStartActionWrapperTest
                         }
 
                         x.RegisterCodeBlockAction(block =>
-                        {
-                            var node = block.CodeBlock.ToString();
-                            visitedCodeBlocks.Add(node);
-                        });
+                            {
+                                var node = block.CodeBlock.ToString();
+                                visitedCodeBlocks.Add(node);
+                            });
                     },
                     SymbolKind.NamedType)
             ],
@@ -148,11 +148,11 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterCodeBlockStartAction<CS.SyntaxKind>(blockStart =>
-                    {
-                        var node = blockStart.CodeBlock.ToString();
-                        visited.Add(node);
-                        blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), CS.SyntaxKind.InvocationExpression);
-                    }),
+                            {
+                                var node = blockStart.CodeBlock.ToString();
+                                visited.Add(node);
+                                blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), CS.SyntaxKind.InvocationExpression);
+                            }),
                     SymbolKind.NamedType)
             ],
             options: null,
@@ -183,11 +183,11 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterCodeBlockStartAction<VB.SyntaxKind>(blockStart =>
-                    {
-                        var node = blockStart.CodeBlock.ToString();
-                        visited.Add(node);
-                        blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), VB.SyntaxKind.InvocationExpression);
-                    }),
+                            {
+                                var node = blockStart.CodeBlock.ToString();
+                                visited.Add(node);
+                                blockStart.RegisterSyntaxNodeAction(nodeContext => visited.Add(nodeContext.Node.ToString()), VB.SyntaxKind.InvocationExpression);
+                            }),
                     SymbolKind.NamedType)
             ],
             options: null,
@@ -224,10 +224,10 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterOperationAction(operationContext =>
-                    {
-                        var operation = operationContext.Operation.Syntax.ToString();
-                        visited.Add(operation);
-                    },
+                            {
+                                var operation = operationContext.Operation.Syntax.ToString();
+                                visited.Add(operation);
+                            },
                             OperationKind.Invocation),
                     SymbolKind.NamedType)
             ],
@@ -255,10 +255,10 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterOperationBlockAction(operationBlockContext =>
-                    {
-                        var operation = operationBlockContext.OperationBlocks.First().Syntax.ToString();
-                        visited.Add(operation);
-                    }),
+                            {
+                                var operation = operationBlockContext.OperationBlocks.First().Syntax.ToString();
+                                visited.Add(operation);
+                            }),
                     SymbolKind.NamedType)
             ],
             options: null,
@@ -285,11 +285,11 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterOperationBlockStartAction(operationBlockStartContext =>
-                    {
-                        var operation = operationBlockStartContext.OperationBlocks.First().Syntax.ToString();
-                        visited.Add(operation);
-                        operationBlockStartContext.RegisterOperationAction(operationContext => visited.Add(operationContext.Operation.Syntax.ToString()), OperationKind.Invocation);
-                    }),
+                            {
+                                var operation = operationBlockStartContext.OperationBlocks.First().Syntax.ToString();
+                                visited.Add(operation);
+                                operationBlockStartContext.RegisterOperationAction(operationContext => visited.Add(operationContext.Operation.Syntax.ToString()), OperationKind.Invocation);
+                            }),
                     SymbolKind.NamedType)
             ],
             options: null,
@@ -316,10 +316,10 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterSymbolEndAction(symbolContext =>
-                    {
-                        var symbolName = symbolContext.Symbol.Name;
-                        visited.Add(symbolName);
-                    }),
+                            {
+                                var symbolName = symbolContext.Symbol.Name;
+                                visited.Add(symbolName);
+                            }),
                     SymbolKind.NamedType)
             ],
             options: null,
@@ -346,10 +346,10 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterSyntaxNodeAction(syntaxNodeContext =>
-                    {
-                        var nodeName = syntaxNodeContext.Node.ToString();
-                        visited.Add(nodeName);
-                    },
+                            {
+                                var nodeName = syntaxNodeContext.Node.ToString();
+                                visited.Add(nodeName);
+                            },
                             CS.SyntaxKind.InvocationExpression,
                             CS.SyntaxKind.EqualsValueClause),
                     SymbolKind.NamedType)
@@ -382,10 +382,10 @@ public class RegisterSymbolStartActionWrapperTest
             [
                 new TestDiagnosticAnalyzer(
                     x => x.RegisterSyntaxNodeAction(syntaxNodeContext =>
-                    {
-                        var nodeName = syntaxNodeContext.Node.ToString();
-                        visited.Add(nodeName);
-                    },
+                            {
+                                var nodeName = syntaxNodeContext.Node.ToString();
+                                visited.Add(nodeName);
+                            },
                             VB.SyntaxKind.InvocationExpression),
                     SymbolKind.NamedType)
             ],

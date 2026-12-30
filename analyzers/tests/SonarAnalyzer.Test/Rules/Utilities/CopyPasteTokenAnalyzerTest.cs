@@ -34,70 +34,70 @@ public class CopyPasteTokenAnalyzerTest
     [TestMethod]
     public void Verify_Unique_CS() =>
         Verify("Unique.cs", x =>
-        {
-            x.Should().HaveCount(102);
-            x.Count(token => token.TokenValue == "$str").Should().Be(9);
-            x.Count(token => token.TokenValue == "$num").Should().Be(1);
-            x.Count(token => token.TokenValue == "$char").Should().Be(2);
-        });
+            {
+                x.Should().HaveCount(102);
+                x.Count(token => token.TokenValue == "$str").Should().Be(9);
+                x.Count(token => token.TokenValue == "$num").Should().Be(1);
+                x.Count(token => token.TokenValue == "$char").Should().Be(2);
+            });
 
     [TestMethod]
     public void Verify_Unique_CSharp11() =>
         Verify("Unique.CSharp11.cs", x =>
-        {
-            x.Should().HaveCount(155);
-            x.Count(token => token.TokenValue == "$str").Should().Be(16);
-            x.Count(token => token.TokenValue == "$num").Should().Be(1);
-            x.Count(token => token.TokenValue == "$char").Should().Be(2);
-        });
+            {
+                x.Should().HaveCount(155);
+                x.Count(token => token.TokenValue == "$str").Should().Be(16);
+                x.Count(token => token.TokenValue == "$num").Should().Be(1);
+                x.Count(token => token.TokenValue == "$char").Should().Be(2);
+            });
 
     [TestMethod]
     public void Verify_Unique_CSharp12() =>
         Verify("Unique.CSharp12.cs", x =>
-        {
-            x.Should().HaveCount(81);
-            x.Count(token => token.TokenValue == "$str").Should().Be(4);
-            x.Count(token => token.TokenValue == "$num").Should().Be(4);
-            x.Count(token => token.TokenValue == "$char").Should().Be(4);
-        });
+            {
+                x.Should().HaveCount(81);
+                x.Count(token => token.TokenValue == "$str").Should().Be(4);
+                x.Count(token => token.TokenValue == "$num").Should().Be(4);
+                x.Count(token => token.TokenValue == "$char").Should().Be(4);
+            });
 
     [TestMethod]
     public void Verify_Unique_VB() =>
         Verify("Unique.vb", x =>
-        {
-            x.Should().HaveCount(88);
-            x.Where(token => token.TokenValue == "$str").Should().HaveCount(3);
-            x.Where(token => token.TokenValue == "$num").Should().HaveCount(7);
-            x.Should().ContainSingle(token => token.TokenValue == "$char");
-        });
+            {
+                x.Should().HaveCount(88);
+                x.Where(token => token.TokenValue == "$str").Should().HaveCount(3);
+                x.Where(token => token.TokenValue == "$num").Should().HaveCount(7);
+                x.Should().ContainSingle(token => token.TokenValue == "$char");
+            });
 
     [TestMethod]
     public void Verify_Duplicated_CS() =>
         Verify("Duplicated.cs", x =>
-        {
-            x.Should().HaveCount(39);
-            x.Where(token => token.TokenValue == "$num").Should().HaveCount(2);
-        });
+            {
+                x.Should().HaveCount(39);
+                x.Where(token => token.TokenValue == "$num").Should().HaveCount(2);
+            });
 
     [TestMethod]
     public void Verify_Duplicated_CS_GlobalUsings() =>
         CreateBuilder(ProjectType.Product, "Duplicated.CSharp10.cs")
             .VerifyUtilityAnalyzer<CopyPasteTokenInfo>(x =>
-            {
-                x.Should().ContainSingle();
-                var info = x.Single();
-                info.FilePath.Should().Be(Path.Combine(BasePath, "Duplicated.CSharp10.cs"));
-                info.TokenInfo.Should().HaveCount(39);
-                info.TokenInfo.Where(token => token.TokenValue == "$num").Should().HaveCount(2);
-            });
+                {
+                    x.Should().ContainSingle();
+                    var info = x.Single();
+                    info.FilePath.Should().Be(Path.Combine(BasePath, "Duplicated.CSharp10.cs"));
+                    info.TokenInfo.Should().HaveCount(39);
+                    info.TokenInfo.Where(token => token.TokenValue == "$num").Should().HaveCount(2);
+                });
 
     [TestMethod]
     public void Verify_DuplicatedDifferentLiterals_CS() =>
         Verify("DuplicatedDifferentLiterals.cs", x =>
-        {
-            x.Should().HaveCount(39);
-            x.Where(token => token.TokenValue == "$num").Should().HaveCount(2);
-        });
+            {
+                x.Should().HaveCount(39);
+                x.Where(token => token.TokenValue == "$num").Should().HaveCount(2);
+            });
 
     [TestMethod]
     public void Verify_NotRunForTestProject_CS() =>

@@ -96,8 +96,9 @@ public class SonarSyntaxNodeReportingContextTest
             //  ^^^^^^^    {{IsRedundantPrimaryConstructorBaseTypeContext is False, ContainingSymbol is Method Derived.Derived(int)}}
             """;
         new VerifierBuilder()
-            .AddAnalyzer(() => new TestAnalyzer([SyntaxKindEx.PrimaryConstructorBaseType], c =>
-                $"IsRedundantPrimaryConstructorBaseTypeContext is {c.IsRedundantPrimaryConstructorBaseTypeContext()}, ContainingSymbol is {c.ContainingSymbol.Kind} {c.ContainingSymbol.ToDisplayString()}"))
+            .AddAnalyzer(() =>
+                new TestAnalyzer([SyntaxKindEx.PrimaryConstructorBaseType], c =>
+                    $"IsRedundantPrimaryConstructorBaseTypeContext is {c.IsRedundantPrimaryConstructorBaseTypeContext()}, ContainingSymbol is {c.ContainingSymbol.Kind} {c.ContainingSymbol.ToDisplayString()}"))
             .WithOptions(LanguageOptions.FromCSharp12)
             .AddSnippet(snippet)
             .Verify();

@@ -46,8 +46,8 @@ internal abstract class DummyUtilityAnalyzer : UtilityAnalyzerBase
 
     protected sealed override void Initialize(SonarAnalysisContext context) =>
         context.RegisterCompilationAction(c =>
-        {
-            using var output = File.Create(protobufPath);
-            message?.WriteDelimitedTo(output);
-        });
+            {
+                using var output = File.Create(protobufPath);
+                message?.WriteDelimitedTo(output);
+            });
 }

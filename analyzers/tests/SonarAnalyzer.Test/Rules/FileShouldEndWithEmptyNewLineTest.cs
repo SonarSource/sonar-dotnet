@@ -25,9 +25,9 @@ namespace SonarAnalyzer.Test.Rules
         [TestMethod]
         public void FileShouldEndWithEmptyNewLine() =>
             new VerifierBuilder<FileShouldEndWithEmptyNewLine>().AddPaths(
-                    "FileShouldEndWithEmptyNewLine_EmptyLine.cs",
-                    "FileShouldEndWithEmptyNewLine_NoEmptyLine.cs",
-                    "FileShouldEndWithEmptyNewLine_EmptyFile.cs")
+                "FileShouldEndWithEmptyNewLine_EmptyLine.cs",
+                "FileShouldEndWithEmptyNewLine_NoEmptyLine.cs",
+                "FileShouldEndWithEmptyNewLine_EmptyFile.cs")
                 .WithAutogenerateConcurrentFiles(false)
                 .Verify();
     }

@@ -39,10 +39,10 @@ public class BaseArgumentListSyntaxExtensionsTest
     [TestMethod]
     public void GivenListWithNotNamedArguments_GetArgumentByName_ReturnsNull() =>
         SyntaxFactory.ArgumentList(SyntaxFactory.SeparatedList(
-                [
-                    CreateNotNamedArgument("p1"),
-                    CreateNotNamedArgument("p2")
-                ]))
+            [
+                CreateNotNamedArgument("p1"),
+                CreateNotNamedArgument("p2")
+            ]))
             .GetArgumentByName("p1")
             .Should().BeNull();
 

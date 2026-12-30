@@ -31,13 +31,13 @@ namespace SonarAnalyzer.Test.Rules
         [TestMethod]
         public void DoNotMarkEnumsWithFlags_InvalidEnumType() =>
             builder.AddSnippet(
-"""
-[System.Flags]
-public enum InvalidStringEnum : string // Noncompliant
-{
-    MyValue = "toto" // Secondary
-}
-""")
+                """
+                [System.Flags]
+                public enum InvalidStringEnum : string // Noncompliant
+                {
+                    MyValue = "toto" // Secondary
+                }
+                """)
                 .WithErrorBehavior(CompilationErrorBehavior.Ignore)
                 .Verify();
     }

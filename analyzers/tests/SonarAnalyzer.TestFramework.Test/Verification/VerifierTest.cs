@@ -924,10 +924,10 @@ public class VerifierTest
         var wasInvoked = false;
         new VerifierBuilder().AddAnalyzer(() => new DummyUtilityAnalyzerCS(protobufPath, message)).AddSnippet("// Nothing to see here").WithProtobufPath(protobufPath)
             .VerifyUtilityAnalyzer<LogInfo>(x =>
-            {
-                x.Should().ContainSingle().Which.Text.Should().Be("Lorem Ipsum");
-                wasInvoked = true;
-            });
+                {
+                    x.Should().ContainSingle().Which.Text.Should().Be("Lorem Ipsum");
+                    wasInvoked = true;
+                });
         wasInvoked.Should().BeTrue();
     }
 
@@ -939,10 +939,10 @@ public class VerifierTest
         var wasInvoked = false;
         new VerifierBuilder().AddAnalyzer(() => new DummyUtilityAnalyzerVB(protobufPath, message)).AddSnippet("' Nothing to see here").WithProtobufPath(protobufPath)
             .VerifyUtilityAnalyzer<LogInfo>(x =>
-            {
-                x.Should().ContainSingle().Which.Text.Should().Be("Lorem Ipsum");
-                wasInvoked = true;
-            });
+                {
+                    x.Should().ContainSingle().Which.Text.Should().Be("Lorem Ipsum");
+                    wasInvoked = true;
+                });
         wasInvoked.Should().BeTrue();
     }
 

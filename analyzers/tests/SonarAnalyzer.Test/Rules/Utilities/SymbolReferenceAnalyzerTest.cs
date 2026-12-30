@@ -36,33 +36,33 @@ public class SymbolReferenceAnalyzerTest
     [DataRow(ProjectType.Test)]
     public void Verify_Method_PreciseLocation_CS(ProjectType projectType) =>
         Verify("Method.cs", projectType, x =>
-        {
-            x.Select(x => x.Declaration.StartLine).Should().BeEquivalentTo([1, 3, 5, 7]);   // class 'Sample' on line 1, method 'Method' on line 3, method 'method' on line 5 and method 'Go' on line 7
-            var methodDeclaration = x.Single(x => x.Declaration.StartLine == 3);
-            methodDeclaration.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 3, EndLine = 3, StartOffset = 16, EndOffset = 22 });
-            methodDeclaration.Reference.Should().Equal(new TextRange { StartLine = 9, EndLine = 9, StartOffset = 8, EndOffset = 14 });
-        });
+            {
+                x.Select(x => x.Declaration.StartLine).Should().BeEquivalentTo([1, 3, 5, 7]);   // class 'Sample' on line 1, method 'Method' on line 3, method 'method' on line 5 and method 'Go' on line 7
+                var methodDeclaration = x.Single(x => x.Declaration.StartLine == 3);
+                methodDeclaration.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 3, EndLine = 3, StartOffset = 16, EndOffset = 22 });
+                methodDeclaration.Reference.Should().Equal(new TextRange { StartLine = 9, EndLine = 9, StartOffset = 8, EndOffset = 14 });
+            });
 
     [TestMethod]
     [DataRow(ProjectType.Product)]
     [DataRow(ProjectType.Test)]
     public void Verify_Method_PreciseLocation_VB(ProjectType projectType) =>
         Verify("Method.vb", projectType, x =>
-        {
-            x.Select(x => x.Declaration.StartLine).Should().BeEquivalentTo([1, 3, 6, 10]);
+            {
+                x.Select(x => x.Declaration.StartLine).Should().BeEquivalentTo([1, 3, 6, 10]);
 
-            var procedureDeclaration = x.Single(x => x.Declaration.StartLine == 3);
-            procedureDeclaration.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 3, EndLine = 3, StartOffset = 15, EndOffset = 21 });
-            procedureDeclaration.Reference.Should().BeEquivalentTo(
-                [
-                    new TextRange { StartLine = 11, EndLine = 11, StartOffset = 8, EndOffset = 14 },
-                    new TextRange { StartLine = 13, EndLine = 13, StartOffset = 8, EndOffset = 14 }
-                ]);
+                var procedureDeclaration = x.Single(x => x.Declaration.StartLine == 3);
+                procedureDeclaration.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 3, EndLine = 3, StartOffset = 15, EndOffset = 21 });
+                procedureDeclaration.Reference.Should().BeEquivalentTo(
+                    [
+                        new TextRange { StartLine = 11, EndLine = 11, StartOffset = 8, EndOffset = 14 },
+                        new TextRange { StartLine = 13, EndLine = 13, StartOffset = 8, EndOffset = 14 }
+                    ]);
 
-            var functionDeclaration = x.Single(x => x.Declaration.StartLine == 6);
-            functionDeclaration.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 6, EndLine = 6, StartOffset = 13, EndOffset = 23 });
-            functionDeclaration.Reference.Should().Equal(new TextRange { StartLine = 12, EndLine = 12, StartOffset = 8, EndOffset = 18 });
-        });
+                var functionDeclaration = x.Single(x => x.Declaration.StartLine == 6);
+                functionDeclaration.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 6, EndLine = 6, StartOffset = 13, EndOffset = 23 });
+                functionDeclaration.Reference.Should().Equal(new TextRange { StartLine = 12, EndLine = 12, StartOffset = 8, EndOffset = 18 });
+            });
 
     [TestMethod]
     [DataRow(ProjectType.Product)]
@@ -138,45 +138,46 @@ public class SymbolReferenceAnalyzerTest
     public void Verify_Method_Partial_CS(ProjectType projectType)
     {
         var builder = CreateBuilder(projectType, "Method_Partial1.cs", "Method_Partial2.cs");
-        builder.VerifyUtilityAnalyzer<SymbolReferenceInfo>(x => x.OrderBy(x => x.FilePath).Should().SatisfyRespectively(
-            p1 =>
-            {
-                p1.FilePath.Should().Be(Path.Combine(BasePath, "Method_Partial1.cs"));
-                p1.Reference.Should().HaveCount(7, because: "a class, 5 partial methods, and a referencing method are declared");
+        builder.VerifyUtilityAnalyzer<SymbolReferenceInfo>(x =>
+            x.OrderBy(x => x.FilePath).Should().SatisfyRespectively(
+                p1 =>
+                {
+                    p1.FilePath.Should().Be(Path.Combine(BasePath, "Method_Partial1.cs"));
+                    p1.Reference.Should().HaveCount(7, because: "a class, 5 partial methods, and a referencing method are declared");
 
-                var unimplementedReference = p1.Reference[1];
-                unimplementedReference.Declaration.StartLine.Should().Be(5, because: "the Unimplemented() method is declared here");
-                unimplementedReference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(14, because: "The reference to Unimplemented() happens here");
+                    var unimplementedReference = p1.Reference[1];
+                    unimplementedReference.Declaration.StartLine.Should().Be(5, because: "the Unimplemented() method is declared here");
+                    unimplementedReference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(14, because: "The reference to Unimplemented() happens here");
 
-                var implemented1Reference = p1.Reference[2];
-                implemented1Reference.Declaration.StartLine.Should().Be(6, because: "the Implemented1() method is declared here");
-                implemented1Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(15, because: "The reference to Implemented1() happens here");
+                    var implemented1Reference = p1.Reference[2];
+                    implemented1Reference.Declaration.StartLine.Should().Be(6, because: "the Implemented1() method is declared here");
+                    implemented1Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(15, because: "The reference to Implemented1() happens here");
 
-                var implemented2Reference = p1.Reference[3];
-                implemented2Reference.Declaration.StartLine.Should().Be(7, because: "the Implemented2() method is declared here");
-                implemented2Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(16, because: "The reference to Implemented2() happens here");
+                    var implemented2Reference = p1.Reference[3];
+                    implemented2Reference.Declaration.StartLine.Should().Be(7, because: "the Implemented2() method is declared here");
+                    implemented2Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(16, because: "The reference to Implemented2() happens here");
 
-                var declaredAndImplementedReference = p1.Reference[4];
-                declaredAndImplementedReference.Declaration.StartLine.Should().Be(9, because: "the DeclaredAndImplemented() method is declared here");
-                declaredAndImplementedReference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(18, because: "The reference to DeclaredAndImplemented() happens here");
+                    var declaredAndImplementedReference = p1.Reference[4];
+                    declaredAndImplementedReference.Declaration.StartLine.Should().Be(9, because: "the DeclaredAndImplemented() method is declared here");
+                    declaredAndImplementedReference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(18, because: "The reference to DeclaredAndImplemented() happens here");
 
-                var declaredAndImplementedReference2 = p1.Reference[5];
-                declaredAndImplementedReference2.Declaration.StartLine.Should().Be(10, because: "the DeclaredAndImplemented() method is implemented here");
-                declaredAndImplementedReference2.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(18, because: "The reference to DeclaredAndImplemented() happens here");
-            },
-            p2 =>
-            {
-                p2.FilePath.Should().Be(Path.Combine(BasePath, "Method_Partial2.cs"));
-                p2.Reference.Should().HaveCount(4, because: "a class, 2 partial methods, and a referencing method are declared");
+                    var declaredAndImplementedReference2 = p1.Reference[5];
+                    declaredAndImplementedReference2.Declaration.StartLine.Should().Be(10, because: "the DeclaredAndImplemented() method is implemented here");
+                    declaredAndImplementedReference2.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(18, because: "The reference to DeclaredAndImplemented() happens here");
+                },
+                p2 =>
+                {
+                    p2.FilePath.Should().Be(Path.Combine(BasePath, "Method_Partial2.cs"));
+                    p2.Reference.Should().HaveCount(4, because: "a class, 2 partial methods, and a referencing method are declared");
 
-                var implemented1Reference = p2.Reference[1];
-                implemented1Reference.Declaration.StartLine.Should().Be(5, because: "the Implemented1() method is declared here");
-                implemented1Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference2() once").Subject.StartLine.Should().Be(11, because: "The reference to Implemented1() happens here");
+                    var implemented1Reference = p2.Reference[1];
+                    implemented1Reference.Declaration.StartLine.Should().Be(5, because: "the Implemented1() method is declared here");
+                    implemented1Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference2() once").Subject.StartLine.Should().Be(11, because: "The reference to Implemented1() happens here");
 
-                var implemented2Reference = p2.Reference[2];
-                implemented2Reference.Declaration.StartLine.Should().Be(6, because: "the Implemented2() method is declared here");
-                implemented2Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference2() once").Subject.StartLine.Should().Be(12, because: "The reference to Implemented2() happens here");
-            }));
+                    var implemented2Reference = p2.Reference[2];
+                    implemented2Reference.Declaration.StartLine.Should().Be(6, because: "the Implemented2() method is declared here");
+                    implemented2Reference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference2() once").Subject.StartLine.Should().Be(12, because: "The reference to Implemented2() happens here");
+                }));
     }
 
     [TestMethod]
@@ -231,31 +232,32 @@ public class SymbolReferenceAnalyzerTest
     public void Verify_Property_Partial_CS(ProjectType projectType)
     {
         var builder = CreateBuilder(projectType, "Property_Partial1.cs", "Property_Partial2.cs");
-        builder.VerifyUtilityAnalyzer<SymbolReferenceInfo>(x => x.OrderBy(x => x.FilePath).Should().SatisfyRespectively(
-            p1 =>
-            {
-                p1.FilePath.Should().Be(Path.Combine(BasePath, "Property_Partial1.cs"));
-                p1.Reference.Should().HaveCount(5, because: "a class, three properties, and a method are declared");
-                var secondReference = p1.Reference[1];
-                secondReference.Declaration.StartLine.Should().Be(5, because: "the property is declared here");
-                secondReference.Reference.Should().ContainSingle(because: "the property is referenced inside Reference1() once").Subject.StartLine.Should().Be(12, because: "The reference to Property happens here");
+        builder.VerifyUtilityAnalyzer<SymbolReferenceInfo>(x =>
+            x.OrderBy(x => x.FilePath).Should().SatisfyRespectively(
+                p1 =>
+                {
+                    p1.FilePath.Should().Be(Path.Combine(BasePath, "Property_Partial1.cs"));
+                    p1.Reference.Should().HaveCount(5, because: "a class, three properties, and a method are declared");
+                    var secondReference = p1.Reference[1];
+                    secondReference.Declaration.StartLine.Should().Be(5, because: "the property is declared here");
+                    secondReference.Reference.Should().ContainSingle(because: "the property is referenced inside Reference1() once").Subject.StartLine.Should().Be(12, because: "The reference to Property happens here");
 
-                var declaredAndImplementedReference = p1.Reference[2];
-                declaredAndImplementedReference.Declaration.StartLine.Should().Be(7, because: "the DeclaredAndImplemented property is declared here");
-                declaredAndImplementedReference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(13, because: "The reference to DeclaredAndImplemented happens here");
+                    var declaredAndImplementedReference = p1.Reference[2];
+                    declaredAndImplementedReference.Declaration.StartLine.Should().Be(7, because: "the DeclaredAndImplemented property is declared here");
+                    declaredAndImplementedReference.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(13, because: "The reference to DeclaredAndImplemented happens here");
 
-                var declaredAndImplementedReference2 = p1.Reference[3];
-                declaredAndImplementedReference2.Declaration.StartLine.Should().Be(8, because: "the DeclaredAndImplemented property is implemented here");
-                declaredAndImplementedReference2.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(13, because: "The reference to DeclaredAndImplemented happens here");
-            },
-            p2 =>
-            {
-                p2.FilePath.Should().Be(Path.Combine(BasePath, "Property_Partial2.cs"));
-                p2.Reference.Should().HaveCount(3, because: "a class, a property, and a method are declared");
-                var secondReference = p2.Reference[1];
-                secondReference.Declaration.StartLine.Should().Be(5, because: "the property is declared here");
-                secondReference.Reference.Should().ContainSingle(because: "the property is referenced inside Reference2() once").Subject.StartLine.Should().Be(9, because: "The reference to Property happens here");
-            }));
+                    var declaredAndImplementedReference2 = p1.Reference[3];
+                    declaredAndImplementedReference2.Declaration.StartLine.Should().Be(8, because: "the DeclaredAndImplemented property is implemented here");
+                    declaredAndImplementedReference2.Reference.Should().ContainSingle(because: "the method is referenced inside Reference1() once").Subject.StartLine.Should().Be(13, because: "The reference to DeclaredAndImplemented happens here");
+                },
+                p2 =>
+                {
+                    p2.FilePath.Should().Be(Path.Combine(BasePath, "Property_Partial2.cs"));
+                    p2.Reference.Should().HaveCount(3, because: "a class, a property, and a method are declared");
+                    var secondReference = p2.Reference[1];
+                    secondReference.Declaration.StartLine.Should().Be(5, because: "the property is declared here");
+                    secondReference.Reference.Should().ContainSingle(because: "the property is referenced inside Reference2() once").Subject.StartLine.Should().Be(9, because: "The reference to Property happens here");
+                }));
     }
 
     [TestMethod]
@@ -266,19 +268,19 @@ public class SymbolReferenceAnalyzerTest
             .VerifyUtilityAnalyzer<SymbolReferenceInfo>(x =>
                 x.OrderBy(x => x.FilePath)
                     .Should().SatisfyRespectively(
-                    x =>
-                    {
-                        x.FilePath.Should().Be(Path.Combine(BasePath, "PartialConstructor.cs"));
-                        VerifyReferences(x.Reference, 2, 1);
-                        VerifyReferences(x.Reference, 2, 3);
-                    },
-                    x =>
-                    {
-                        x.FilePath.Should().Be(Path.Combine(BasePath, "PartialConstructor.Partial.cs"));
-                        VerifyReferences(x.Reference, 3, 1);
-                        VerifyReferences(x.Reference, 3, 8);
-                        VerifyReferences(x.Reference, 3, 10, 11);
-                    }));
+                        x =>
+                        {
+                            x.FilePath.Should().Be(Path.Combine(BasePath, "PartialConstructor.cs"));
+                            VerifyReferences(x.Reference, 2, 1);
+                            VerifyReferences(x.Reference, 2, 3);
+                        },
+                        x =>
+                        {
+                            x.FilePath.Should().Be(Path.Combine(BasePath, "PartialConstructor.Partial.cs"));
+                            VerifyReferences(x.Reference, 3, 1);
+                            VerifyReferences(x.Reference, 3, 8);
+                            VerifyReferences(x.Reference, 3, 10, 11);
+                        }));
 
     [TestMethod]
     [DataRow(ProjectType.Product)]
@@ -288,19 +290,19 @@ public class SymbolReferenceAnalyzerTest
         .VerifyUtilityAnalyzer<SymbolReferenceInfo>(x =>
             x.OrderBy(x => x.FilePath)
                 .Should().SatisfyRespectively(
-                x =>
-                {
-                    x.FilePath.Should().Be(Path.Combine(BasePath, "PartialEvent.cs"));
-                    VerifyReferences(x.Reference, 6, 3);
-                    VerifyReferences(x.Reference, 6, 5);
-                    VerifyReferences(x.Reference, 6, 6);
-                },
-                x =>
-                {
-                    x.FilePath.Should().Be(Path.Combine(BasePath, "PartialEvent.Partial.cs"));
-                    VerifyReferences(x.Reference, 2, 3);
-                    VerifyReferences(x.Reference, 2, 7);
-                }));
+                    x =>
+                    {
+                        x.FilePath.Should().Be(Path.Combine(BasePath, "PartialEvent.cs"));
+                        VerifyReferences(x.Reference, 6, 3);
+                        VerifyReferences(x.Reference, 6, 5);
+                        VerifyReferences(x.Reference, 6, 6);
+                    },
+                    x =>
+                    {
+                        x.FilePath.Should().Be(Path.Combine(BasePath, "PartialEvent.Partial.cs"));
+                        VerifyReferences(x.Reference, 2, 3);
+                        VerifyReferences(x.Reference, 2, 7);
+                    }));
 
     [TestMethod]
     [DataRow(ProjectType.Product)]
@@ -386,51 +388,51 @@ public class SymbolReferenceAnalyzerTest
     [DataRow(ProjectType.Test)]
     public void Verify_PrimaryConstructor_PreciseLocation_CSharp12(ProjectType projectType) =>
         Verify("PrimaryConstructor.cs", projectType, x =>
-        {
-            x.Select(x => x.Declaration.StartLine).Should().BeEquivalentTo([1, 3, 6, 6, 8, 8, 10, 11, 12, 14, 17, 17, 19, 20, 21, 21, 23, 23, 25]);
+            {
+                x.Select(x => x.Declaration.StartLine).Should().BeEquivalentTo([1, 3, 6, 6, 8, 8, 10, 11, 12, 14, 17, 17, 19, 20, 21, 21, 23, 23, 25]);
 
-            var primaryCtorParameter = x.Single(x => x.Declaration.StartLine == 8 && x.Declaration.StartOffset == 19); // b1, primary ctor
-            primaryCtorParameter.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 8, EndLine = 8, StartOffset = 19, EndOffset = 21 });
-            primaryCtorParameter.Reference.Should().BeEquivalentTo(
-                [
-                    new TextRange { StartLine = 10, EndLine = 10, StartOffset = 24, EndOffset = 26 }, // Field
-                    new TextRange { StartLine = 11, EndLine = 11, StartOffset = 41, EndOffset = 43 }, // Property
-                    new TextRange { StartLine = 12, EndLine = 12, StartOffset = 21, EndOffset = 23 }  // b1
-                ]);
+                var primaryCtorParameter = x.Single(x => x.Declaration.StartLine == 8 && x.Declaration.StartOffset == 19); // b1, primary ctor
+                primaryCtorParameter.Declaration.Should().BeEquivalentTo(new TextRange { StartLine = 8, EndLine = 8, StartOffset = 19, EndOffset = 21 });
+                primaryCtorParameter.Reference.Should().BeEquivalentTo(
+                    [
+                        new TextRange { StartLine = 10, EndLine = 10, StartOffset = 24, EndOffset = 26 }, // Field
+                        new TextRange { StartLine = 11, EndLine = 11, StartOffset = 41, EndOffset = 43 }, // Property
+                        new TextRange { StartLine = 12, EndLine = 12, StartOffset = 21, EndOffset = 23 }  // b1
+                    ]);
 
-            var ctorDeclaration = x.Single(x => x.Declaration.StartLine == 17 && x.Declaration.StartOffset == 6); // B
-            ctorDeclaration.Reference.Should().BeEmpty(); // FN, not reporting constructor 'B' and 'this' (line 21)
+                var ctorDeclaration = x.Single(x => x.Declaration.StartLine == 17 && x.Declaration.StartOffset == 6); // B
+                ctorDeclaration.Reference.Should().BeEmpty(); // FN, not reporting constructor 'B' and 'this' (line 21)
 
-            var fieldNameEqualToParameter = x.Single(x => x.Declaration.StartLine == 12 && x.Declaration.StartOffset == 16); // b1, field
-            fieldNameEqualToParameter.Reference.Should().Equal(
-                new TextRange { StartLine = 14, EndLine = 14, StartOffset = 20, EndOffset = 22 }); // b1, returned by Method
+                var fieldNameEqualToParameter = x.Single(x => x.Declaration.StartLine == 12 && x.Declaration.StartOffset == 16); // b1, field
+                fieldNameEqualToParameter.Reference.Should().Equal(
+                    new TextRange { StartLine = 14, EndLine = 14, StartOffset = 20, EndOffset = 22 }); // b1, returned by Method
 
-            var ctorParameterDeclaration = x.Single(x => x.Declaration.StartLine == 21 && x.Declaration.StartOffset == 17); // b1, internal ctor
-            ctorParameterDeclaration.Reference.Should().Equal(
-                new TextRange { StartLine = 21, EndLine = 21, StartOffset = 36, EndOffset = 38 }); // b1, this parameter
+                var ctorParameterDeclaration = x.Single(x => x.Declaration.StartLine == 21 && x.Declaration.StartOffset == 17); // b1, internal ctor
+                ctorParameterDeclaration.Reference.Should().Equal(
+                    new TextRange { StartLine = 21, EndLine = 21, StartOffset = 36, EndOffset = 38 }); // b1, this parameter
 
-            var primaryCtorParameterB = x.Single(x => x.Declaration.StartLine == 17 && x.Declaration.StartOffset == 12); // b1, primary ctor B
-            primaryCtorParameterB.Reference.Should().BeEquivalentTo(
-                [
-                    new TextRange { StartLine = 19, EndLine = 19, StartOffset = 24, EndOffset = 26 }, // Field
-                    new TextRange { StartLine = 20, EndLine = 20, StartOffset = 41, EndOffset = 43 }, // Property
-                    new TextRange { StartLine = 25, EndLine = 25, StartOffset = 20, EndOffset = 22 }  // returned by Method
-                ]);
+                var primaryCtorParameterB = x.Single(x => x.Declaration.StartLine == 17 && x.Declaration.StartOffset == 12); // b1, primary ctor B
+                primaryCtorParameterB.Reference.Should().BeEquivalentTo(
+                    [
+                        new TextRange { StartLine = 19, EndLine = 19, StartOffset = 24, EndOffset = 26 }, // Field
+                        new TextRange { StartLine = 20, EndLine = 20, StartOffset = 41, EndOffset = 43 }, // Property
+                        new TextRange { StartLine = 25, EndLine = 25, StartOffset = 20, EndOffset = 22 }  // returned by Method
+                    ]);
 
-            var classADeclaration = x.Single(x => x.Declaration.StartLine == 1 && x.Declaration.StartOffset == 13); // A
-            classADeclaration.Reference.Should().BeEquivalentTo(
-                [
-                    new TextRange { StartLine = 6, EndLine = 6, StartOffset = 34, EndOffset = 35 },  // primary ctor default parameter
-                    new TextRange { StartLine = 23, EndLine = 23, StartOffset = 25, EndOffset = 26 } // lambda default parameter
-                ]);
+                var classADeclaration = x.Single(x => x.Declaration.StartLine == 1 && x.Declaration.StartOffset == 13); // A
+                classADeclaration.Reference.Should().BeEquivalentTo(
+                    [
+                        new TextRange { StartLine = 6, EndLine = 6, StartOffset = 34, EndOffset = 35 },  // primary ctor default parameter
+                        new TextRange { StartLine = 23, EndLine = 23, StartOffset = 25, EndOffset = 26 } // lambda default parameter
+                    ]);
 
-            var constFieldDeclaration = x.Single(x => x.Declaration.StartLine == 3 && x.Declaration.StartOffset == 21); // I
-            constFieldDeclaration.Reference.Should().BeEquivalentTo(
-                [
-                    new TextRange { StartLine = 6, EndLine = 6, StartOffset = 36, EndOffset = 37 },  // primary ctor default parameter
-                    new TextRange { StartLine = 23, EndLine = 23, StartOffset = 27, EndOffset = 28 } // lambda default parameter
-                ]);
-        });
+                var constFieldDeclaration = x.Single(x => x.Declaration.StartLine == 3 && x.Declaration.StartOffset == 21); // I
+                constFieldDeclaration.Reference.Should().BeEquivalentTo(
+                    [
+                        new TextRange { StartLine = 6, EndLine = 6, StartOffset = 36, EndOffset = 37 },  // primary ctor default parameter
+                        new TextRange { StartLine = 23, EndLine = 23, StartOffset = 27, EndOffset = 28 } // lambda default parameter
+                    ]);
+            });
 
     private void Verify(string fileName, ProjectType projectType, int expectedDeclarationCount, int assertedDeclarationLine, params int[] assertedDeclarationLineReferences) =>
         Verify(fileName, projectType, x => VerifyReferences(x, expectedDeclarationCount, assertedDeclarationLine, assertedDeclarationLineReferences));
